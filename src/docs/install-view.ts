@@ -145,13 +145,13 @@ export function App() {
   );
 }`;
 
-    const htmlCode = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/dist/tokens.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/dist/fonts.css" />
+    const htmlCode = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/dist/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/dist/fonts.css" />
 <script type="module">
   // jsDelivr resuelve lit y lucide automáticamente con /+esm
-  import 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/+esm';
+  import 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/+esm';
   // Opcional: toda la colección de iconos
-  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/dist/icons.js/+esm';
+  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/dist/icons.js/+esm';
   registerAllIcons();
 </script>
 
