@@ -18,18 +18,19 @@ export default defineConfig(({ mode }) => {
         entry: {
           'jv-ui': resolve(import.meta.dirname, 'src/index.ts'),
           'angular/index': resolve(import.meta.dirname, 'src/angular/index.ts'),
+          icons: resolve(import.meta.dirname, 'src/icons/index.ts'),
         },
         formats: ['es'],
       },
       rollupOptions: {
-        external: [/^lit/, /^@angular\//],
+        external: [/^lit/, /^lucide/, /^@angular\//],
       },
       sourcemap: true,
     },
     plugins: [
       dts({
         include: ['src'],
-        exclude: ['src/playground/**', 'src/docs/**', 'src/vite-env.d.ts'],
+        exclude: ['src/playground/**', 'src/docs/**', 'src/vite-env.d.ts', 'src/**/*.test.ts'],
         bundleTypes: false,
       }),
       {

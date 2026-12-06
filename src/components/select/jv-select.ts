@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 
 export interface JvSelectOption {
@@ -102,7 +103,6 @@ export class JvSelect extends LitElement {
       }
 
       .chevron {
-        font-size: 0.7rem;
         color: var(--jv-ink-muted, #475569);
         transition: transform var(--jv-transition-fast, 140ms ease);
       }
@@ -299,7 +299,7 @@ export class JvSelect extends LitElement {
             <span class=${selected ? '' : 'placeholder'}>
               ${selected ? selected.label : this.placeholder}
             </span>
-            <span class="chevron ${this.open ? 'open' : ''}" aria-hidden="true">▼</span>
+            <jv-icon class="chevron ${this.open ? 'open' : ''}" name="chevron-down" size="sm"></jv-icon>
           </button>
 
           ${this.open
@@ -319,7 +319,7 @@ export class JvSelect extends LitElement {
                         @click=${() => this.selectOption(opt)}
                       >
                         <span>${opt.label}</span>
-                        ${opt.value === this.value ? html`<span>✓</span>` : nothing}
+                        ${opt.value === this.value ? html`<jv-icon name="check" size="sm"></jv-icon>` : nothing}
                       </button>
                     `
                   )}

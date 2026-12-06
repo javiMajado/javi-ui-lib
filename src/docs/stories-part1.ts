@@ -3,6 +3,65 @@ import type { ComponentStory } from './types.js';
 
 export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
   {
+    id: 'icon',
+    tag: 'jv-icon',
+    title: 'Icon',
+    category: 'Fundamentos',
+    description:
+      'Iconos SVG en línea con currentColor (heredan color y tamaño). Set completo de Lucide (+2.500, licencia ISC) bajo demanda mediante registerIcons() o registerAllIcons().',
+    controls: [
+      {
+        key: 'name',
+        label: 'Name',
+        type: 'select',
+        options: ['check', 'x', 'search', 'bell', 'settings', 'user', 'calendar', 'download', 'upload', 'trash-2', 'pencil', 'heart', 'star', 'coffee', 'rocket', 'circle-check', 'triangle-alert', 'info'],
+      },
+      { key: 'size', label: 'Size', type: 'select', options: ['xs', 'sm', 'md', 'lg', 'xl', '48'] },
+      { key: 'strokeWidth', label: 'Stroke width', type: 'select', options: ['1', '1.5', '2', '2.5', '3'] },
+      { key: 'label', label: 'Label (accesible)', type: 'text' },
+    ],
+    defaultArgs: { name: 'rocket', size: 'xl', strokeWidth: '2', label: '' },
+    renderPreview: (args) => html`
+      <span style="color:var(--jv-primary);display:inline-flex;gap:1rem;align-items:center;">
+        <jv-icon
+          name=${args.name as string}
+          size=${args.size as string}
+          stroke-width=${args.strokeWidth as string}
+          label=${args.label as string}
+        ></jv-icon>
+        <jv-button variant="outline"><jv-icon slot="prefix" name=${args.name as string} size="sm"></jv-icon>Con icono</jv-button>
+      </span>
+    `,
+    renderVariants: () => html`
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:0.5rem;">
+        ${['house', 'search', 'bell', 'mail', 'user', 'users', 'settings', 'calendar', 'clock', 'chart-column', 'file-text', 'folder', 'download', 'upload', 'pencil', 'trash-2', 'copy', 'share-2', 'lock', 'eye', 'filter', 'funnel', 'star', 'heart', 'coffee', 'rocket', 'circle-check', 'triangle-alert', 'circle-x', 'info'].map(
+          (n) => html`<div style="display:flex;flex-direction:column;align-items:center;gap:0.4rem;padding:0.75rem 0.25rem;border:1px solid var(--jv-border-color);border-radius:var(--jv-radius-md);font-size:0.72rem;color:var(--jv-ink-muted);text-align:center;">
+            <jv-icon name=${n} size="lg" style="color:var(--jv-ink)"></jv-icon><span>${n}</span>
+          </div>`
+        )}
+      </div>
+    `,
+    getCode: (args, lang) => {
+      const attrs = [`name="${args.name}"`, `size="${args.size}"`];
+      if (args.strokeWidth !== '2') attrs.push(`stroke-width="${args.strokeWidth}"`);
+      if (args.label) attrs.push(`label="${args.label}"`);
+      const tag = `<jv-icon ${attrs.join(' ')}></jv-icon>`;
+      const reg =
+        lang === 'angular'
+          ? `// main.ts\nimport { registerIcons } from '@javimajado1/jv-ui';\nimport { Rocket, Bell } from 'lucide';\nregisterIcons({ Rocket, Bell });\n\n// template\n`
+          : `<script type="module">\n  import { registerIcons } from '@javimajado1/jv-ui';\n  import { Rocket, Bell } from 'lucide';\n  registerIcons({ Rocket, Bell });\n</script>\n\n`;
+      return reg + tag;
+    },
+    props: [
+      { name: 'name', type: 'string', defaultVal: "''", description: 'Nombre del icono en kebab-case o PascalCase (chevron-down / ChevronDown).' },
+      { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'xl' | number | string", defaultVal: "'md'", description: '12 / 16 / 20 / 24 / 32 px, un número en px o cualquier longitud CSS.' },
+      { name: 'stroke-width', type: 'number', defaultVal: '2', description: 'Grosor del trazo.' },
+      { name: 'label', type: 'string', defaultVal: "''", description: 'Si se indica, el icono se anuncia como imagen (role="img"); si no, es decorativo (aria-hidden).' },
+    ],
+    events: [],
+    slots: [],
+  },
+  {
     id: 'button',
     tag: 'jv-button',
     title: 'Button',

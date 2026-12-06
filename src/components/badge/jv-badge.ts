@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 
 export type JvBadgeVariant =
@@ -142,9 +143,7 @@ export class JvBadge extends LitElement {
               class="remove-btn jv-focus-ring"
               aria-label="Eliminar etiqueta"
               @click=${this.onRemove}
-            >
-              ✕
-            </button>`
+            ><jv-icon name="x" size="sm"></jv-icon></button>`
           : nothing}
       </span>
     `;

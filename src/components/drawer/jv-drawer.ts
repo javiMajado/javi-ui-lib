@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 
 @customElement('jv-drawer')
@@ -176,9 +177,7 @@ export class JvDrawer extends LitElement {
               class="close-btn jv-focus-ring"
               aria-label="Cerrar drawer"
               @click=${() => this.close('button')}
-            >
-              ✕
-            </button>
+            ><jv-icon name="x" size="sm"></jv-icon></button>
           </header>
           <div class="body">
             <slot></slot>

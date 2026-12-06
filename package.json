@@ -19,7 +19,9 @@
     "ui-library",
     "angular",
     "corporate",
-    "dark-mode"
+    "dark-mode",
+    "icons",
+    "lucide"
   ],
   "type": "module",
   "sideEffects": [
@@ -39,6 +41,10 @@
     "./angular": {
       "types": "./dist/angular/index.d.ts",
       "import": "./dist/angular/index.js"
+    },
+    "./icons": {
+      "types": "./dist/icons/index.d.ts",
+      "import": "./dist/icons.js"
     },
     "./package.json": "./package.json"
   },
@@ -63,15 +69,19 @@
     "pack:lib": "npm run build && npm pack",
     "prepublishOnly": "npm run build",
     "build:types": "tsc --emitDeclarationOnly",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
-    "lit": "^3.3.3"
+    "lit": "^3.3.3",
+    "lucide": "^1.88.0"
   },
   "devDependencies": {
     "@typescript/typescript6": "^6.0.2",
+    "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
-    "vite-plugin-dts": "^5.1.2"
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "^5.1.2"
   }
 }

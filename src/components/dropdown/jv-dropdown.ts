@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 
 export interface JvDropdownItem {
@@ -135,7 +136,7 @@ export class JvDropdown extends LitElement {
         <slot name="trigger">
           <button type="button" class="default-trigger jv-focus-ring">
             <span>${this.label}</span>
-            <span aria-hidden="true">▾</span>
+            <jv-icon name="chevron-down" size="sm"></jv-icon>
           </button>
         </slot>
       </div>

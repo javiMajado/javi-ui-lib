@@ -1,6 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 
 @customElement('jv-accordion-item')
@@ -107,7 +108,7 @@ export class JvAccordionItem extends LitElement {
           @click=${this.toggle}
         >
           <span>${this.title}<slot name="title"></slot></span>
-          <span class="icon" aria-hidden="true">▾</span>
+          <jv-icon class="icon" name="chevron-down" size="sm"></jv-icon>
         </button>
         <div class="content">
           <slot></slot>

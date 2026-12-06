@@ -1,8 +1,11 @@
 // Estilos / Tema
 export * from './utils/theme.js';
 export * from './utils/events.js';
+export * from './icons/icon-registry.js';
+export { CORE_ICONS } from './icons/core-icons.js';
 
 // Fundamentos
+export * from './components/icon/jv-icon.js';
 export * from './components/button/jv-button.js';
 export * from './components/badge/jv-badge.js';
 export * from './components/avatar/jv-avatar.js';

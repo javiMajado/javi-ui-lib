@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 
 @customElement('jv-input')
@@ -214,9 +215,7 @@ export class JvInput extends LitElement {
                 class="clear-btn"
                 aria-label="Limpiar campo"
                 @click=${this.handleClear}
-              >
-                ✕
-              </button>`
+              ><jv-icon name="x" size="sm"></jv-icon></button>`
             : nothing}
           <slot name="suffix"></slot>
         </div>

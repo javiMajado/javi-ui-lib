@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 
 export interface JvTableColumn {
@@ -54,6 +55,17 @@ export class JvTable extends LitElement {
         padding: 0.75rem 1rem;
         border-bottom: var(--jv-border-width, 1px) solid var(--jv-border-color, #e2e8f0);
         white-space: nowrap;
+      }
+
+      .sort-icon {
+        opacity: 0.45;
+        transition: opacity var(--jv-transition-fast, 140ms ease);
+      }
+
+      .sort-btn:hover .sort-icon,
+      .sort-icon.active {
+        opacity: 1;
+        color: var(--jv-primary, #4338ca);
       }
 
       tbody td {
@@ -138,13 +150,28 @@ export class JvTable extends LitElement {
             <tr>
               ${this.columns.map(
                 (col) => html`
-                  <th style="text-align: ${col.align ?? 'left'}">
+                  <th
+                    style="text-align: ${col.align ?? 'left'}"
+                    aria-sort=${col.sortable
+                      ? this.sortKey === col.key
+                        ? this.sortDir === 'asc'
+                          ? 'ascending'
+                          : 'descending'
+                        : 'none'
+                      : nothing}
+                  >
                     ${col.sortable
                       ? html`<button type="button" class="sort-btn" @click=${() => this.toggleSort(col)}>
                           <span>${col.label}</span>
-                          <span>
-                            ${this.sortKey === col.key ? (this.sortDir === 'asc' ? '▲' : '▼') : '⇅'}
-                          </span>
+                          <jv-icon
+                            class="sort-icon ${this.sortKey === col.key ? 'active' : ''}"
+                            name=${this.sortKey === col.key
+                              ? this.sortDir === 'asc'
+                                ? 'arrow-up'
+                                : 'arrow-down'
+                              : 'arrow-up-down'}
+                            size="14"
+                          ></jv-icon>
                         </button>`
                       : col.label}
                   </th>

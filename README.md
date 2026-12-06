@@ -29,6 +29,43 @@ setTheme('dark'); // 'light' | 'dark' | 'system'
 toggleTheme();
 ```
 
+## Iconos
+
+`<jv-icon>` pinta iconos SVG en línea con `currentColor`: heredan el color y el tamaño del texto. Usa la colección de [Lucide](https://lucide.dev/icons) (más de 2.500 iconos, licencia ISC).
+
+```html
+<jv-icon name="bell"></jv-icon>
+<jv-icon name="circle-check" size="lg" label="Completado"></jv-icon>
+<jv-button><jv-icon slot="prefix" name="download" size="sm"></jv-icon>Exportar</jv-button>
+```
+
+- `size`: `xs` 12px, `sm` 16px, `md` 20px (por defecto), `lg` 24px, `xl` 32px, un número en px o cualquier longitud CSS.
+- `label`: si lo pones, el icono se anuncia a lectores de pantalla; si no, es decorativo.
+- Los iconos que usan los propios componentes (check, x, chevrons, flechas, alertas…) vienen ya registrados.
+
+**Registrar solo los que uses** (recomendado; el bundler descarta el resto):
+
+```ts
+import { registerIcons } from '@javimajado1/jv-ui';
+import { Bell, Download, CircleCheck } from 'lucide';
+
+registerIcons({ Bell, Download, CircleCheck }); // name="bell", "download", "circle-check"
+```
+
+**Registrar todos** (prototipos o uso desde CDN):
+
+```ts
+import { registerAllIcons } from '@javimajado1/jv-ui/icons';
+registerAllIcons();
+```
+
+**Usar otro set de iconos** (Material, el de tu empresa…) con un resolver:
+
+```ts
+import { addIconResolver } from '@javimajado1/jv-ui';
+addIconResolver((name) => misIconos[name]); // formato [tag, attrs][] sobre un viewBox 24x24
+```
+
 ## Storybook / Explorador de Componentes y Scripts
 
 ```bash
@@ -142,7 +179,7 @@ export class JvValueAccessorDirective implements ControlValueAccessor {
 
 ## Catálogo de Componentes
 
-- **Fundamentos:** `<jv-button>`, `<jv-badge>`, `<jv-avatar>`, `<jv-spinner>`, `<jv-divider>`
+- **Fundamentos:** `<jv-icon>`, `<jv-button>`, `<jv-badge>`, `<jv-avatar>`, `<jv-spinner>`, `<jv-divider>`
 - **Formularios:** `<jv-input>`, `<jv-textarea>`, `<jv-select>`, `<jv-checkbox>`, `<jv-switch>`, `<jv-radio-group>`, `<jv-radio>`
 - **Layout y Superficies:** `<jv-card>`, `<jv-modal>`, `<jv-drawer>`, `<jv-tabs>`, `<jv-tab>`, `<jv-tab-panel>`, `<jv-accordion>`, `<jv-accordion-item>`
 - **Feedback y Navegación:** `<jv-alert>`, `jvToast()`, `<jv-tooltip>`, `<jv-dropdown>`, `<jv-table>`

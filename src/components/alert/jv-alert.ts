@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 
 export type JvAlertVariant = 'info' | 'success' | 'warning' | 'danger' | 'neutral';
@@ -80,24 +81,19 @@ export class JvAlert extends LitElement {
       }
 
       .variant-info .badge-dot {
-        background: var(--jv-info, #0369a1);
-        color: var(--jv-on-info, #ffffff);
+        color: var(--jv-info, #0369a1);
       }
       .variant-success .badge-dot {
-        background: var(--jv-success, #15803d);
-        color: var(--jv-on-success, #ffffff);
+        color: var(--jv-success, #15803d);
       }
       .variant-warning .badge-dot {
-        background: var(--jv-warning, #b45309);
-        color: var(--jv-on-warning, #ffffff);
+        color: var(--jv-warning, #b45309);
       }
       .variant-danger .badge-dot {
-        background: var(--jv-danger, #dc2626);
-        color: var(--jv-on-danger, #ffffff);
+        color: var(--jv-danger, #dc2626);
       }
       .variant-neutral .badge-dot {
-        background: var(--jv-primary, #4338ca);
-        color: var(--jv-on-primary, #ffffff);
+        color: var(--jv-primary, #4338ca);
       }
 
       .title {
@@ -135,13 +131,13 @@ export class JvAlert extends LitElement {
   private getIcon(): string {
     switch (this.variant) {
       case 'success':
-        return '✓';
+        return 'circle-check';
       case 'warning':
-        return '!';
+        return 'triangle-alert';
       case 'danger':
-        return '✕';
+        return 'circle-x';
       default:
-        return 'i';
+        return 'info';
     }
   }
 
@@ -154,7 +150,7 @@ export class JvAlert extends LitElement {
     return html`
       <div class="alert variant-${this.variant}" role="alert">
         <div class="left">
-          <span class="badge-dot" aria-hidden="true">${this.getIcon()}</span>
+          <jv-icon class="badge-dot" name=${this.getIcon()} size="md"></jv-icon>
           <div>
             ${this.title ? html`<div class="title">${this.title}</div>` : nothing}
             <div class="desc"><slot></slot></div>
@@ -166,9 +162,7 @@ export class JvAlert extends LitElement {
               class="close-btn jv-focus-ring"
               aria-label="Cerrar alerta"
               @click=${this.dismiss}
-            >
-              ✕
-            </button>`
+            ><jv-icon name="x" size="sm"></jv-icon></button>`
           : nothing}
       </div>
     `;

@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 
 @customElement('jv-checkbox')
@@ -123,7 +124,11 @@ export class JvCheckbox extends LitElement {
             @change=${this.handleChange}
           />
           <span class="box" aria-hidden="true">
-            ${this.indeterminate ? '—' : this.checked ? '✓' : nothing}
+            ${this.indeterminate
+              ? html`<jv-icon name="minus" size="14" stroke-width="3"></jv-icon>`
+              : this.checked
+                ? html`<jv-icon name="check" size="14" stroke-width="3"></jv-icon>`
+                : nothing}
           </span>
           <span>${this.label}<slot></slot></span>
         </label>
