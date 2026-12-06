@@ -35,7 +35,7 @@ export const CHART_STORIES: ComponentStory[] = [
     title: 'Chart',
     category: 'Gráficos',
     description:
-      'Gráficos sobre Chart.js con el tema de jv-ui: paleta --jv-chart-1…8, tipografía y rejilla con los tokens, tooltips formateados en español y cambio automático claro/oscuro. Entrada aparte (@javimajado1/jv-ui/charts) con chart.js como dependencia opcional.',
+      'Gráficos sobre Chart.js con el tema de jv-ui: paleta --jv-chart-1…8, tipografía y rejilla con los tokens, tooltips formateados en español y cambio automático claro/oscuro. Entrada aparte (jv-ui-kit/charts) con chart.js como dependencia opcional.',
     controls: [
       { key: 'type', label: 'Type', type: 'select', options: ['bar', 'line', 'doughnut', 'pie', 'radar', 'polarArea'] },
       { key: 'multi', label: 'Dos series', type: 'boolean' },
@@ -88,7 +88,7 @@ export const CHART_STORIES: ComponentStory[] = [
       return lang === 'angular'
         ? `// npm install chart.js
 // main.ts
-import '@javimajado1/jv-ui/charts';
+import 'jv-ui-kit/charts';
 
 // plantilla
 <jv-chart ${attrs.join(' ')} [data]="ingresos" label="Ingresos mensuales"></jv-chart>
@@ -103,7 +103,7 @@ ingresos = {
 };`
         : `<jv-chart ${attrs.join(' ')} label="Ingresos mensuales"></jv-chart>
 <script type="module">
-  import '@javimajado1/jv-ui/charts';   // requiere chart.js
+  import 'jv-ui-kit/charts';   // requiere chart.js
   document.querySelector('jv-chart').data = {
     labels: ['Ene', 'Feb', 'Mar'],
     datasets: [{ label: 'Ingresos', data: [42000, 48000, 51000] }],

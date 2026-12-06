@@ -100,14 +100,14 @@ export class JvDocsInstall extends LitElement {
   }
 
   render() {
-    const packCmd = `npm run pack:lib\n# En tu proyecto web:\nnpm install ../ui-javi-lib/javimajado1-jv-ui-0.1.0.tgz`;
-    const linkCmd = `# En ui-javi-lib:\nnpm run build && npm link\n\n# En tu web:\nnpm link @javimajado1/jv-ui`;
+    const packCmd = `npm run pack:lib\n# En tu proyecto web:\nnpm install ../ui-javi-lib/jv-ui-kit-0.3.0.tgz`;
+    const linkCmd = `# En ui-javi-lib:\nnpm run build && npm link\n\n# En tu web:\nnpm link jv-ui-kit`;
     const gitCmd = `npm install git+https://github.com/javiMajado/javi-ui-lib.git#v0.1.0`;
 
-    const angularStyles = `@import '@javimajado1/jv-ui/tokens.css';\n@import '@javimajado1/jv-ui/fonts.css'; /* Inter y JetBrains Mono autoalojadas (opcional) */`;
-    const angularMain = `import '@javimajado1/jv-ui';`;
+    const angularStyles = `@import 'jv-ui-kit/tokens.css';\n@import 'jv-ui-kit/fonts.css'; /* Inter y JetBrains Mono autoalojadas (opcional) */`;
+    const angularMain = `import 'jv-ui-kit';`;
     const angularComponent = `import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { jvToast } from '@javimajado1/jv-ui';
+import { jvToast } from 'jv-ui-kit';
 
 @Component({
   selector: 'app-ejemplo',
@@ -133,9 +133,9 @@ export class EjemploComponent {
   }
 }`;
 
-    const reactCode = `import '@javimajado1/jv-ui/tokens.css';
-import '@javimajado1/jv-ui/fonts.css';
-import '@javimajado1/jv-ui';
+    const reactCode = `import 'jv-ui-kit/tokens.css';
+import 'jv-ui-kit/fonts.css';
+import 'jv-ui-kit';
 
 export function App() {
   return (
@@ -145,19 +145,19 @@ export function App() {
   );
 }`;
 
-    const htmlCode = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/dist/tokens.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/dist/fonts.css" />
+    const htmlCode = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/fonts.css" />
 <script type="module">
   // jsDelivr resuelve lit y lucide automáticamente con /+esm
-  import 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/+esm';
+  import 'https://cdn.jsdelivr.net/npm/jv-ui-kit@0/+esm';
   // Opcional: toda la colección de iconos
-  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/dist/icons.js/+esm';
+  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/icons.js/+esm';
   registerAllIcons();
 </script>
 
 <jv-button variant="primary">Hola mundo</jv-button>`;
 
-    const themeCode = `import { setTheme, toggleTheme } from '@javimajado1/jv-ui';
+    const themeCode = `import { setTheme, toggleTheme } from 'jv-ui-kit';
 
 setTheme('dark'); // 'light' | 'dark' | 'system'
 toggleTheme();
@@ -173,7 +173,7 @@ toggleTheme();
       <div class="hero">
         <h2>Guía de Instalación en tus Webs</h2>
         <p class="lead">
-          <code>@javimajado1/jv-ui</code> se distribuye como Web Components estándar con cero dependencias CSS externas.
+          <code>jv-ui-kit</code> se distribuye como Web Components estándar con cero dependencias CSS externas.
           Instálala en proyectos <strong>Angular</strong>, <strong>React</strong>, <strong>Vue</strong> o <strong>HTML estático</strong> en menos de 2 minutos.
         </p>
       </div>

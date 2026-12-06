@@ -23,7 +23,7 @@ import type { JvIconSet } from './icon-registry.js';
 
 /**
  * Iconos que usan los propios componentes de jv-ui. Se registran solos al importar `jv-icon`.
- * El resto de iconos de Lucide se registran a demanda (ver `@javimajado1/jv-ui/icons`).
+ * El resto de iconos de Lucide se registran a demanda (ver `jv-ui-kit/icons`).
  */
 export const CORE_ICONS: JvIconSet = {
   'arrow-down': ArrowDown,

@@ -48,8 +48,8 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
       const tag = `<jv-icon ${attrs.join(' ')}></jv-icon>`;
       const reg =
         lang === 'angular'
-          ? `// main.ts\nimport { registerIcons } from '@javimajado1/jv-ui';\nimport { Rocket, Bell } from 'lucide';\nregisterIcons({ Rocket, Bell });\n\n// template\n`
-          : `<script type="module">\n  import { registerIcons } from '@javimajado1/jv-ui';\n  import { Rocket, Bell } from 'lucide';\n  registerIcons({ Rocket, Bell });\n</script>\n\n`;
+          ? `// main.ts\nimport { registerIcons } from 'jv-ui-kit';\nimport { Rocket, Bell } from 'lucide';\nregisterIcons({ Rocket, Bell });\n\n// template\n`
+          : `<script type="module">\n  import { registerIcons } from 'jv-ui-kit';\n  import { Rocket, Bell } from 'lucide';\n  registerIcons({ Rocket, Bell });\n</script>\n\n`;
       return reg + tag;
     },
     props: [

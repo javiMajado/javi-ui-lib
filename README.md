@@ -1,15 +1,17 @@
-# @javimajado1/jv-ui
+# jv-ui-kit
 
-[![npm](https://img.shields.io/npm/v/@javimajado1/jv-ui)](https://www.npmjs.com/package/@javimajado1/jv-ui) [![license](https://img.shields.io/npm/l/@javimajado1/jv-ui)](./LICENSE)
+[![npm](https://img.shields.io/npm/v/jv-ui-kit)](https://www.npmjs.com/package/jv-ui-kit) [![license](https://img.shields.io/npm/l/jv-ui-kit)](./LICENSE)
 
 Librería de Web Components (**Lit + TypeScript + CSS Variables**) con estética **Corporate B2B SaaS** (Índigo Profundo & Teal), modo **Claro y Oscuro** desde el día 1 y cero dependencias de frameworks CSS externos. Reutilizable en **Angular**, React, Vue o HTML puro.
+
+> Antes se publicaba como `@javimajado1/jv-ui`; ese paquete queda obsoleto en favor de `jv-ui-kit`.
 
 ## Instalación
 
 Requiere **Node.js 22.12 o superior** (recomendado Node 24 LTS).
 
 ```bash
-npm install @javimajado1/jv-ui
+npm install jv-ui-kit
 ```
 
 ## Fuentes
@@ -17,8 +19,8 @@ npm install @javimajado1/jv-ui
 La librería está diseñada con **Inter** (texto) y **JetBrains Mono** (código). Se incluyen en el paquete, autoalojadas: sin peticiones a Google Fonts (mejor para el RGPD y sin depender de un tercero).
 
 ```css
-@import '@javimajado1/jv-ui/tokens.css';
-@import '@javimajado1/jv-ui/fonts.css';   /* opcional */
+@import 'jv-ui-kit/tokens.css';
+@import 'jv-ui-kit/fonts.css';   /* opcional */
 ```
 
 - Fuentes variables (pesos 100–900) en woff2, solo juegos `latin` y `latin-ext`. Una página típica descarga unos 48 kB de Inter, y 40 kB más si usa la monoespaciada.
@@ -37,7 +39,7 @@ La librería está diseñada con **Inter** (texto) y **JetBrains Mono** (código
 Cambiar de tema en tiempo de ejecución:
 
 ```ts
-import { setTheme, toggleTheme } from '@javimajado1/jv-ui';
+import { setTheme, toggleTheme } from 'jv-ui-kit';
 
 setTheme('dark'); // 'light' | 'dark' | 'system'
 toggleTheme();
@@ -60,7 +62,7 @@ toggleTheme();
 **Registrar solo los que uses** (recomendado; el bundler descarta el resto):
 
 ```ts
-import { registerIcons } from '@javimajado1/jv-ui';
+import { registerIcons } from 'jv-ui-kit';
 import { Bell, Download, CircleCheck } from 'lucide';
 
 registerIcons({ Bell, Download, CircleCheck }); // name="bell", "download", "circle-check"
@@ -69,14 +71,14 @@ registerIcons({ Bell, Download, CircleCheck }); // name="bell", "download", "cir
 **Registrar todos** (prototipos o uso desde CDN):
 
 ```ts
-import { registerAllIcons } from '@javimajado1/jv-ui/icons';
+import { registerAllIcons } from 'jv-ui-kit/icons';
 registerAllIcons();
 ```
 
 **Usar otro set de iconos** (Material, el de tu empresa…) con un resolver:
 
 ```ts
-import { addIconResolver } from '@javimajado1/jv-ui';
+import { addIconResolver } from 'jv-ui-kit';
 addIconResolver((name) => misIconos[name]); // formato [tag, attrs][] sobre un viewBox 24x24
 ```
 
@@ -92,7 +94,7 @@ npm install chart.js   # solo si usas <jv-chart>
 ```
 
 ```ts
-import '@javimajado1/jv-ui/charts';
+import 'jv-ui-kit/charts';
 ```
 
 ```html
@@ -131,20 +133,20 @@ npm run pack:lib    # Compila y genera el paquete .tgz listo para instalar en tu
 1. Instala el paquete (o enlázalo localmente con `npm link` / monorepo / `file:../ui-javi-lib`):
 
 ```bash
-npm install @javimajado1/jv-ui
+npm install jv-ui-kit
 ```
 
 2. Importa los estilos de tokens en `src/styles.css` (o `angular.json`):
 
 ```css
-@import '@javimajado1/jv-ui/tokens.css';
-@import '@javimajado1/jv-ui/fonts.css'; /* Inter y JetBrains Mono autoalojadas (opcional) */
+@import 'jv-ui-kit/tokens.css';
+@import 'jv-ui-kit/fonts.css'; /* Inter y JetBrains Mono autoalojadas (opcional) */
 ```
 
 3. Registra los componentes una vez en `src/main.ts` (o donde prefieras):
 
 ```ts
-import '@javimajado1/jv-ui';
+import 'jv-ui-kit';
 ```
 
 4. Habilita `CUSTOM_ELEMENTS_SCHEMA` en tus componentes standalone (o módulo):
@@ -232,4 +234,4 @@ export class JvValueAccessorDirective implements ControlValueAccessor {
 - **Formularios:** `<jv-input>`, `<jv-textarea>`, `<jv-select>`, `<jv-checkbox>`, `<jv-switch>`, `<jv-radio-group>`, `<jv-radio>`
 - **Layout y Superficies:** `<jv-card>`, `<jv-modal>`, `<jv-drawer>`, `<jv-tabs>`, `<jv-tab>`, `<jv-tab-panel>`, `<jv-accordion>`, `<jv-accordion-item>`, `<jv-stepper>`, `<jv-step>`
 - **Feedback y Navegación:** `<jv-alert>`, `jvToast()`, `jvConfirm()`, `<jv-tooltip>`, `<jv-dropdown>`, `<jv-table>` (buscador, filtros, paginación, selección, celdas con iconos y acciones), `<jv-paginator>`
-- **Gráficos:** `<jv-chart>` (Chart.js, entrada `@javimajado1/jv-ui/charts`), `<jv-sparkline>`
+- **Gráficos:** `<jv-chart>` (Chart.js, entrada `jv-ui-kit/charts`), `<jv-sparkline>`

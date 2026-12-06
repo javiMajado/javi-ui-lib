@@ -1,6 +1,6 @@
-# Guía de Instalación y Uso de `@javimajado1/jv-ui`
+# Guía de Instalación y Uso de `jv-ui-kit`
 
-Esta guía explica cómo instalar y utilizar **`@javimajado1/jv-ui`** en tus proyectos web (especialmente **Angular**, y también **React**, **Vue** o **HTML puro**), tanto en desarrollo local como en repositorios privados o npm.
+Esta guía explica cómo instalar y utilizar **`jv-ui-kit`** en tus proyectos web (especialmente **Angular**, y también **React**, **Vue** o **HTML puro**), tanto en desarrollo local como en repositorios privados o npm.
 
 ---
 
@@ -10,7 +10,7 @@ Esta guía explica cómo instalar y utilizar **`@javimajado1/jv-ui`** en tus pro
 
 ### Opción recomendada — Desde npm
 ```bash
-npm install @javimajado1/jv-ui
+npm install jv-ui-kit
 ```
 
 ### Opción A — Instalación local con `.tgz` (para probar cambios sin publicar)
@@ -20,10 +20,10 @@ En la carpeta de `ui-javi-lib`, genera el paquete distribuible:
 npm run pack:lib
 ```
 
-Esto compila `dist/` y genera un archivo `javimajado1-jv-ui-0.1.0.tgz`. Luego, en la carpeta de tu proyecto web (por ejemplo tu app Angular):
+Esto compila `dist/` y genera un archivo `jv-ui-kit-0.3.0.tgz`. Luego, en la carpeta de tu proyecto web (por ejemplo tu app Angular):
 
 ```bash
-npm install ../ui-javi-lib/javimajado1-jv-ui-0.1.0.tgz
+npm install ../ui-javi-lib/jv-ui-kit-0.3.0.tgz
 ```
 
 > Cada vez que actualices la librería, vuelve a ejecutar `npm run pack:lib` y reinstala el `.tgz` (o usa la Opción B).
@@ -36,7 +36,7 @@ npm install ../ui-javi-lib/javimajado1-jv-ui-0.1.0.tgz
    ```
 2. En tu proyecto consumidor:
    ```bash
-   npm link @javimajado1/jv-ui
+   npm link jv-ui-kit
    ```
 
 ### Opción C — Desde un repositorio Git (GitHub / GitLab / Bitbucket)
@@ -54,15 +54,15 @@ npm install git+https://github.com/javiMajado/javi-ui-lib.git#v0.1.0
 En el archivo `src/styles.css` (o `src/styles.scss`) de tu proyecto Angular:
 
 ```css
-@import '@javimajado1/jv-ui/tokens.css';
-@import '@javimajado1/jv-ui/fonts.css'; /* Inter y JetBrains Mono autoalojadas (opcional) */
+@import 'jv-ui-kit/tokens.css';
+@import 'jv-ui-kit/fonts.css'; /* Inter y JetBrains Mono autoalojadas (opcional) */
 ```
 
 ### Paso 2: Registrar los Web Components al arrancar
 En `src/main.ts`:
 
 ```ts
-import '@javimajado1/jv-ui';
+import 'jv-ui-kit';
 ```
 
 *(Esto registra automáticamente todas las etiquetas `<jv-button>`, `<jv-input>`, `<jv-card>`, etc. en el navegador).*
@@ -72,7 +72,7 @@ Añade `CUSTOM_ELEMENTS_SCHEMA` en el decorador `@Component`:
 
 ```ts
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { jvToast } from '@javimajado1/jv-ui';
+import { jvToast } from 'jv-ui-kit';
 
 @Component({
   selector: 'app-usuarios',
@@ -132,12 +132,12 @@ export class UsuariosComponent {
 ```
 
 ### Paso 4 (Opcional): Usar `formControlName` / `[(ngModel)]` con Reactive Forms
-Crea una directiva standalone en tu app Angular apoyándote en el helper `@javimajado1/jv-ui/angular`:
+Crea una directiva standalone en tu app Angular apoyándote en el helper `jv-ui-kit/angular`:
 
 ```ts
 import { Directive, ElementRef, forwardRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { bindJvControlValueAccessor, type JvFormControlElement } from '@javimajado1/jv-ui/angular';
+import { bindJvControlValueAccessor, type JvFormControlElement } from 'jv-ui-kit/angular';
 
 @Directive({
   selector:
@@ -199,9 +199,9 @@ export class JvValueAccessorDirective implements ControlValueAccessor, OnInit, O
 
 ### React / Next.js (18 / 19)
 ```tsx
-import '@javimajado1/jv-ui/tokens.css';
-import '@javimajado1/jv-ui/fonts.css';
-import '@javimajado1/jv-ui';
+import 'jv-ui-kit/tokens.css';
+import 'jv-ui-kit/fonts.css';
+import 'jv-ui-kit';
 
 export function App() {
   return (
@@ -221,8 +221,8 @@ En `vite.config.ts` configura `isCustomElement: (tag) => tag.startsWith('jv-')`:
 
 ```vue
 <script setup lang="ts">
-import '@javimajado1/jv-ui/tokens.css';
-import '@javimajado1/jv-ui';
+import 'jv-ui-kit/tokens.css';
+import 'jv-ui-kit';
 </script>
 
 <template>
@@ -234,13 +234,13 @@ import '@javimajado1/jv-ui';
 Carga la librería directamente desde jsDelivr, sin instalar nada:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/dist/tokens.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/dist/fonts.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/fonts.css" />
 <script type="module">
   // jsDelivr resuelve lit y lucide automáticamente con /+esm
-  import 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/+esm';
+  import 'https://cdn.jsdelivr.net/npm/jv-ui-kit@0/+esm';
   // Opcional: toda la colección de iconos
-  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0/dist/icons.js/+esm';
+  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/icons.js/+esm';
   registerAllIcons();
 </script>
 
@@ -253,7 +253,7 @@ Carga la librería directamente desde jsDelivr, sin instalar nada:
 
 ### Cambiar entre Light / Dark / System
 ```ts
-import { setTheme, toggleTheme } from '@javimajado1/jv-ui';
+import { setTheme, toggleTheme } from 'jv-ui-kit';
 
 setTheme('dark');   // 'light' | 'dark' | 'system'
 toggleTheme();      // Alterna entre claro y oscuro
@@ -295,7 +295,7 @@ Después de importar `tokens.css`, sobrescribe solo las variables que necesites 
 **Registrar solo los que uses** (recomendado; el bundler descarta el resto):
 
 ```ts
-import { registerIcons } from '@javimajado1/jv-ui';
+import { registerIcons } from 'jv-ui-kit';
 import { Bell, Download, CircleCheck } from 'lucide';
 
 registerIcons({ Bell, Download, CircleCheck }); // name="bell", "download", "circle-check"
@@ -304,14 +304,14 @@ registerIcons({ Bell, Download, CircleCheck }); // name="bell", "download", "cir
 **Registrar todos** (prototipos o uso desde CDN):
 
 ```ts
-import { registerAllIcons } from '@javimajado1/jv-ui/icons';
+import { registerAllIcons } from 'jv-ui-kit/icons';
 registerAllIcons();
 ```
 
 **Usar otro set de iconos** (Material, el de tu empresa…) con un resolver:
 
 ```ts
-import { addIconResolver } from '@javimajado1/jv-ui';
+import { addIconResolver } from 'jv-ui-kit';
 addIconResolver((name) => misIconos[name]); // formato [tag, attrs][] sobre un viewBox 24x24
 ```
 
@@ -329,7 +329,7 @@ npm install chart.js   # solo si usas <jv-chart>
 ```
 
 ```ts
-import '@javimajado1/jv-ui/charts';
+import 'jv-ui-kit/charts';
 ```
 
 ```html
@@ -358,8 +358,8 @@ import '@javimajado1/jv-ui/charts';
 La librería está diseñada con **Inter** (texto) y **JetBrains Mono** (código). Se incluyen en el paquete, autoalojadas: sin peticiones a Google Fonts (mejor para el RGPD y sin depender de un tercero).
 
 ```css
-@import '@javimajado1/jv-ui/tokens.css';
-@import '@javimajado1/jv-ui/fonts.css';   /* opcional */
+@import 'jv-ui-kit/tokens.css';
+@import 'jv-ui-kit/fonts.css';   /* opcional */
 ```
 
 - Fuentes variables (pesos 100–900) en woff2, solo juegos `latin` y `latin-ext`. Una página típica descarga unos 48 kB de Inter, y 40 kB más si usa la monoespaciada.

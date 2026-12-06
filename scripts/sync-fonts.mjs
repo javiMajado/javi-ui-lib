@@ -22,7 +22,7 @@ const SUBSETS = ['latin', 'latin-ext'];
 
 let out = `/* jv-ui — fuentes autoalojadas (generado por scripts/sync-fonts.mjs, no editar a mano).
    Inter y JetBrains Mono, SIL Open Font License 1.1 (ver fonts/*-OFL.txt).
-   Uso: @import '@javimajado1/jv-ui/fonts.css';  */\n`;
+   Uso: @import 'jv-ui-kit/fonts.css';  */\n`;
 
 for (const f of FAMILIES) {
   const pkgDir = dirname(require.resolve(`${f.pkg}/package.json`));

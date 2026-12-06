@@ -310,7 +310,7 @@ export class JvDocsApp extends LitElement {
     return html`
       <aside class="sidebar">
         <div class="logo">
-          <h1 class="logo-title">ui-javi-lib</h1>
+          <h1 class="logo-title">jv-ui-kit</h1>
           <jv-badge variant="primary" size="sm">v0.1.0</jv-badge>
         </div>
 
@@ -555,7 +555,7 @@ export class JvDocsApp extends LitElement {
         <div class="main-area">
           <header class="topbar">
             <div class="breadcrumb">
-              <span>ui-javi-lib</span>
+              <span>jv-ui-kit</span>
               <span>/</span>
               ${currentStory ? html`<span>${currentStory.category}</span><span>/</span>` : nothing}
               <strong>${pageTitle}</strong>
