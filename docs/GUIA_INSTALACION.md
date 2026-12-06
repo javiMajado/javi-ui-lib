@@ -1,0 +1,279 @@
+# Guía de Instalación y Uso de `@javimajado/jv-ui`
+
+Esta guía explica cómo instalar y utilizar **`@javimajado/jv-ui`** en tus proyectos web (especialmente **Angular**, y también **React**, **Vue** o **HTML puro**), tanto en desarrollo local como en repositorios privados o npm.
+
+---
+
+## 1. Cómo instalar la librería en tus webs
+
+> Requisitos: **Node.js 22.12 o superior** (recomendado Node 24 LTS).
+
+### Opción recomendada — Desde npm
+```bash
+npm install @javimajado/jv-ui
+```
+
+### Opción A — Instalación local con `.tgz` (para probar cambios sin publicar)
+En la carpeta de `ui-javi-lib`, genera el paquete distribuible:
+
+```bash
+npm run pack:lib
+```
+
+Esto compila `dist/` y genera un archivo `javimajado-jv-ui-0.1.0.tgz`. Luego, en la carpeta de tu proyecto web (por ejemplo tu app Angular):
+
+```bash
+npm install ../ui-javi-lib/javimajado-jv-ui-0.1.0.tgz
+```
+
+> Cada vez que actualices la librería, vuelve a ejecutar `npm run pack:lib` y reinstala el `.tgz` (o usa la Opción B).
+
+### Opción B — Enlace local en vivo (`npm link`) para desarrollar en paralelo
+1. En `ui-javi-lib`:
+   ```bash
+   npm run build
+   npm link
+   ```
+2. En tu proyecto consumidor:
+   ```bash
+   npm link @javimajado/jv-ui
+   ```
+
+### Opción C — Desde un repositorio Git (GitHub / GitLab / Bitbucket)
+Sube `ui-javi-lib` a Git (incluyendo `dist/` o con script `prepare`) e instala directamente desde la URL del repo o tag:
+
+```bash
+npm install git+https://github.com/javiMajado/javi-ui-lib.git#v0.1.0
+```
+
+---
+
+## 2. Configuración en Angular (16, 17, 18, 19+)
+
+### Paso 1: Importar los Design Tokens (estilos globales)
+En el archivo `src/styles.css` (o `src/styles.scss`) de tu proyecto Angular:
+
+```css
+@import '@javimajado/jv-ui/tokens.css';
+```
+
+### Paso 2: Registrar los Web Components al arrancar
+En `src/main.ts`:
+
+```ts
+import '@javimajado/jv-ui';
+```
+
+*(Esto registra automáticamente todas las etiquetas `<jv-button>`, `<jv-input>`, `<jv-card>`, etc. en el navegador).*
+
+### Paso 3: Usar en cualquier componente Standalone
+Añade `CUSTOM_ELEMENTS_SCHEMA` en el decorador `@Component`:
+
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { jvToast } from '@javimajado/jv-ui';
+
+@Component({
+  selector: 'app-usuarios',
+  standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <jv-card title="Alta de usuario" subtitle="Formulario corporativo">
+      <div style="display: grid; gap: 1rem;">
+        <jv-input
+          label="Nombre completo"
+          placeholder="Ej. Laura Gómez"
+          [value]="nombre"
+          (jv-input)="nombre = $any($event).detail.value"
+          required
+        ></jv-input>
+
+        <jv-select
+          label="Departamento"
+          [options]="departamentos"
+          [value]="departamento"
+          (jv-change)="departamento = $any($event).detail.value"
+        ></jv-select>
+
+        <jv-switch
+          [checked]="activo"
+          label="Usuario activo"
+          (jv-change)="activo = $any($event).detail.checked"
+        ></jv-switch>
+      </div>
+
+      <div slot="footer" style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+        <jv-button variant="neutral">Cancelar</jv-button>
+        <jv-button variant="primary" (jv-click)="guardar()">Guardar</jv-button>
+      </div>
+    </jv-card>
+  `,
+})
+export class UsuariosComponent {
+  nombre = '';
+  departamento = 'ing';
+  activo = true;
+
+  departamentos = [
+    { label: 'Ingeniería', value: 'ing' },
+    { label: 'Finanzas', value: 'fin' },
+    { label: 'Operaciones', value: 'ops' },
+  ];
+
+  guardar() {
+    jvToast({
+      title: 'Usuario guardado',
+      message: `${this.nombre || 'Nuevo usuario'} (${this.departamento})`,
+      variant: 'success',
+    });
+  }
+}
+```
+
+### Paso 4 (Opcional): Usar `formControlName` / `[(ngModel)]` con Reactive Forms
+Crea una directiva standalone en tu app Angular apoyándote en el helper `@javimajado/jv-ui/angular`:
+
+```ts
+import { Directive, ElementRef, forwardRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { bindJvControlValueAccessor, type JvFormControlElement } from '@javimajado/jv-ui/angular';
+
+@Directive({
+  selector:
+    'jv-input[formControlName], jv-input[ngModel], jv-textarea[formControlName], jv-textarea[ngModel], jv-select[formControlName], jv-select[ngModel], jv-radio-group[formControlName], jv-radio-group[ngModel], jv-checkbox[formControlName], jv-checkbox[ngModel], jv-switch[formControlName], jv-switch[ngModel]',
+  standalone: true,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => JvValueAccessorDirective),
+      multi: true,
+    },
+  ],
+})
+export class JvValueAccessorDirective implements ControlValueAccessor, OnInit, OnDestroy {
+  private el = inject(ElementRef<JvFormControlElement>).nativeElement;
+  private isBoolean = this.el.tagName === 'JV-CHECKBOX' || this.el.tagName === 'JV-SWITCH';
+  private onChange: (val: unknown) => void = () => {};
+  private onTouched: () => void = () => {};
+  private unbind?: () => void;
+
+  ngOnInit() {
+    this.unbind = bindJvControlValueAccessor(
+      this.el,
+      this.isBoolean,
+      (val) => this.onChange(val),
+      () => this.onTouched()
+    );
+  }
+
+  ngOnDestroy() {
+    this.unbind?.();
+  }
+
+  writeValue(val: unknown): void {
+    if (this.isBoolean) {
+      this.el.checked = Boolean(val);
+    } else {
+      this.el.value = (val as string) ?? '';
+    }
+  }
+
+  registerOnChange(fn: (val: unknown) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.el.disabled = isDisabled;
+  }
+}
+```
+
+---
+
+## 3. Uso en React, Vue y HTML puro
+
+### React / Next.js (18 / 19)
+```tsx
+import '@javimajado/jv-ui/tokens.css';
+import '@javimajado/jv-ui';
+
+export function App() {
+  return (
+    <jv-card title="Panel React">
+      <jv-button variant="primary" onClick={() => alert('Click!')}>
+        Acción
+      </jv-button>
+    </jv-card>
+  );
+}
+```
+
+> Nota: Para escuchar eventos personalizados en React 18 usa `ref` + `addEventListener('jv-change', ...)`; en React 19 funcionan directamente `onjv-change` / `onJv-change`.
+
+### Vue 3
+En `vite.config.ts` configura `isCustomElement: (tag) => tag.startsWith('jv-')`:
+
+```vue
+<script setup lang="ts">
+import '@javimajado/jv-ui/tokens.css';
+import '@javimajado/jv-ui';
+</script>
+
+<template>
+  <jv-button variant="primary" @jv-click="console.log('hola')">Guardar</jv-button>
+</template>
+```
+
+### HTML estático / Sin bundler
+Importa los archivos mediante `importmap` (para resolver `lit` en el navegador sin bundler):
+
+```html
+<script type="importmap">
+  {
+    "imports": {
+      "lit": "https://esm.sh/lit@3",
+      "lit/": "https://esm.sh/lit@3/",
+      "@javimajado/jv-ui": "https://esm.sh/@javimajado/jv-ui@0.1.0"
+    }
+  }
+</script>
+<link rel="stylesheet" href="https://esm.sh/@javimajado/jv-ui@0.1.0/tokens.css" />
+<script type="module">
+  import '@javimajado/jv-ui';
+</script>
+
+<jv-button variant="primary">Hola mundo</jv-button>
+```
+
+---
+
+## 4. Modo Oscuro y Personalización por Web
+
+### Cambiar entre Light / Dark / System
+```ts
+import { setTheme, toggleTheme } from '@javimajado/jv-ui';
+
+setTheme('dark');   // 'light' | 'dark' | 'system'
+toggleTheme();      // Alterna entre claro y oscuro
+```
+
+O directamente en HTML:
+```html
+<html data-theme="dark">
+```
+
+### Adaptar colores corporativos en cada web
+Después de importar `tokens.css`, sobrescribe solo las variables que necesites en el CSS global de tu web:
+
+```css
+:root {
+  --jv-primary: #1e3a8a;
+  --jv-primary-hover: #1e40af;
+  --jv-secondary: #0f766e;
+  --jv-radius-md: 6px;
+}
+```

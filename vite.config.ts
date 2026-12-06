@@ -1,0 +1,47 @@
+import { defineConfig } from 'vite';
+import dts from 'vite-plugin-dts';
+import { resolve } from 'node:path';
+import { copyFileSync, mkdirSync } from 'node:fs';
+
+export default defineConfig(({ mode }) => {
+  const isPlayground = mode === 'playground';
+
+  if (isPlayground) {
+    return {
+      base: './',
+    };
+  }
+
+  return {
+    build: {
+      lib: {
+        entry: {
+          'jv-ui': resolve(import.meta.dirname, 'src/index.ts'),
+          'angular/index': resolve(import.meta.dirname, 'src/angular/index.ts'),
+        },
+        formats: ['es'],
+      },
+      rollupOptions: {
+        external: [/^lit/, /^@angular\//],
+      },
+      sourcemap: true,
+    },
+    plugins: [
+      dts({
+        include: ['src'],
+        exclude: ['src/playground/**', 'src/docs/**', 'src/vite-env.d.ts'],
+        bundleTypes: false,
+      }),
+      {
+        name: 'copy-tokens-css',
+        closeBundle() {
+          mkdirSync(resolve(import.meta.dirname, 'dist'), { recursive: true });
+          copyFileSync(
+            resolve(import.meta.dirname, 'src/styles/tokens.css'),
+            resolve(import.meta.dirname, 'dist/tokens.css')
+          );
+        },
+      },
+    ],
+  };
+});

@@ -1,0 +1,77 @@
+{
+  "name": "@javimajado/jv-ui",
+  "version": "0.1.0",
+  "description": "Librería de componentes Web Components (Lit) con estética Corporate B2B SaaS y Design Tokens claro/oscuro, reutilizable en Angular, React, Vue y HTML.",
+  "author": "Javi Majado (https://github.com/javiMajado)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/javiMajado/javi-ui-lib.git"
+  },
+  "homepage": "https://github.com/javiMajado/javi-ui-lib#readme",
+  "bugs": {
+    "url": "https://github.com/javiMajado/javi-ui-lib/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "web-components",
+    "lit",
+    "design-system",
+    "ui-library",
+    "angular",
+    "corporate",
+    "dark-mode"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./dist/**/*.js",
+    "./src/**/*.ts"
+  ],
+  "main": "./dist/jv-ui.js",
+  "module": "./dist/jv-ui.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/jv-ui.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./angular": {
+      "types": "./dist/angular/index.d.ts",
+      "import": "./dist/angular/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "README.md",
+    "LICENSE",
+    "docs/GUIA_INSTALACION.md"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "vite",
+    "storybook": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:docs": "vite build --mode playground --outDir docs-dist",
+    "pack:lib": "npm run build && npm pack",
+    "prepublishOnly": "npm run build",
+    "build:types": "tsc --emitDeclarationOnly",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "@typescript/typescript6": "^6.0.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-dts": "^5.1.2"
+  }
+}

@@ -1,0 +1,148 @@
+# @javimajado/jv-ui
+
+[![npm](https://img.shields.io/npm/v/@javimajado/jv-ui)](https://www.npmjs.com/package/@javimajado/jv-ui) [![license](https://img.shields.io/npm/l/@javimajado/jv-ui)](./LICENSE)
+
+Librería de Web Components (**Lit + TypeScript + CSS Variables**) con estética **Corporate B2B SaaS** (Índigo Profundo & Teal), modo **Claro y Oscuro** desde el día 1 y cero dependencias de frameworks CSS externos. Reutilizable en **Angular**, React, Vue o HTML puro.
+
+## Instalación
+
+Requiere **Node.js 22.12 o superior** (recomendado Node 24 LTS).
+
+```bash
+npm install @javimajado/jv-ui
+```
+
+## Sistema de Diseño (Tokens)
+
+- **Primario (Índigo Profundo):** `--jv-primary` (`#4338ca` / Dark `#4f46e5`)
+- **Secundario (Teal Corporativo):** `--jv-secondary` (`#0f766e` / Dark `#0d9488`)
+- **Acento:** `--jv-accent` (`#2563eb` / Dark `#3b82f6`)
+- **Bordes:** `--jv-border-width: 1px`, `--jv-border-color` (`#e2e8f0` / Dark `#334155`), radios `6px` / `8px` / `12px`
+- **Sombras:** multicapa suaves y discretas (`--jv-shadow-sm`, `--jv-shadow-md`, `--jv-shadow-lg`)
+
+Cambiar de tema en tiempo de ejecución:
+
+```ts
+import { setTheme, toggleTheme } from '@javimajado/jv-ui';
+
+setTheme('dark'); // 'light' | 'dark' | 'system'
+toggleTheme();
+```
+
+## Storybook / Explorador de Componentes y Scripts
+
+```bash
+npm install
+npm run storybook   # Abre el explorador interactivo estilo Storybook + Guía de Instalación
+npm run build       # Compila la librería en dist/
+npm run build:docs  # Genera la web estática de documentación en docs-dist/
+npm run pack:lib    # Compila y genera el paquete .tgz listo para instalar en tus webs
+```
+
+> Consulta la guía paso a paso completa en [docs/GUIA_INSTALACION.md](./docs/GUIA_INSTALACION.md).
+
+## Integración en Angular (16–19+)
+
+1. Instala el paquete (o enlázalo localmente con `npm link` / monorepo / `file:../ui-javi-lib`):
+
+```bash
+npm install @javimajado/jv-ui
+```
+
+2. Importa los estilos de tokens en `src/styles.css` (o `angular.json`):
+
+```css
+@import '@javimajado/jv-ui/tokens.css';
+```
+
+3. Registra los componentes una vez en `src/main.ts` (o donde prefieras):
+
+```ts
+import '@javimajado/jv-ui';
+```
+
+4. Habilita `CUSTOM_ELEMENTS_SCHEMA` en tus componentes standalone (o módulo):
+
+```ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-demo',
+  standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: `
+    <jv-card title="Hola desde Angular">
+      <jv-input
+        label="Usuario"
+        [value]="username"
+        (jv-input)="username = $any($event).detail.value"
+      ></jv-input>
+      <jv-button variant="primary" (jv-click)="guardar()">Guardar</jv-button>
+    </jv-card>
+  `,
+})
+export class DemoComponent {
+  username = '';
+  guardar() {
+    console.log(this.username);
+  }
+}
+```
+
+5. **(Opcional) Directiva `ControlValueAccessor` para `formControlName` / `[(ngModel)]`:**
+
+```ts
+import { Directive, ElementRef, forwardRef, HostListener, inject } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+
+@Directive({
+  selector: 'jv-input[formControlName], jv-input[ngModel], jv-textarea[formControlName], jv-select[formControlName], jv-radio-group[formControlName]',
+  standalone: true,
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => JvValueAccessorDirective),
+      multi: true,
+    },
+  ],
+})
+export class JvValueAccessorDirective implements ControlValueAccessor {
+  private el = inject(ElementRef<HTMLElement & { value: string; disabled: boolean }>);
+  private onChange: (val: string) => void = () => {};
+  private onTouched: () => void = () => {};
+
+  writeValue(val: string | null): void {
+    this.el.nativeElement.value = val ?? '';
+  }
+
+  registerOnChange(fn: (val: string) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.el.nativeElement.disabled = isDisabled;
+  }
+
+  @HostListener('jv-input', ['$event'])
+  @HostListener('jv-change', ['$event'])
+  handleValue(event: CustomEvent<{ value: string }>) {
+    this.onChange(event.detail?.value ?? '');
+  }
+
+  @HostListener('focusout')
+  handleBlur() {
+    this.onTouched();
+  }
+}
+```
+
+## Catálogo de Componentes
+
+- **Fundamentos:** `<jv-button>`, `<jv-badge>`, `<jv-avatar>`, `<jv-spinner>`, `<jv-divider>`
+- **Formularios:** `<jv-input>`, `<jv-textarea>`, `<jv-select>`, `<jv-checkbox>`, `<jv-switch>`, `<jv-radio-group>`, `<jv-radio>`
+- **Layout y Superficies:** `<jv-card>`, `<jv-modal>`, `<jv-drawer>`, `<jv-tabs>`, `<jv-tab>`, `<jv-tab-panel>`, `<jv-accordion>`, `<jv-accordion-item>`
+- **Feedback y Navegación:** `<jv-alert>`, `jvToast()`, `<jv-tooltip>`, `<jv-dropdown>`, `<jv-table>`
