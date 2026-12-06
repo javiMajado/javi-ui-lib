@@ -1,0 +1,57 @@
+/** Textos de la interfaz de jv-ui-kit. Los que llevan datos son funciones. */
+export interface JvStrings {
+  common: {
+    close: string;
+    cancel: string;
+    confirm: string;
+    delete: string;
+    clear: string;
+    loading: string;
+    menu: string;
+    yes: string;
+    no: string;
+    avatar: string;
+  };
+  select: { placeholder: string };
+  badge: { remove: string };
+  alert: { close: string };
+  drawer: { label: string; close: string };
+  modal: { close: string; dialog: string };
+  table: {
+    search: string;
+    empty: string;
+    noResults: (query: string) => string;
+    noMatches: string;
+    selected: (count: number) => string;
+    clearSelection: string;
+    selectAll: string;
+    selectRow: string;
+    selectColumn: string;
+  };
+  paginator: {
+    label: string;
+    /** Conector del resumen «1–10 de 230». */
+    of: string;
+    rows: string;
+    first: string;
+    previous: string;
+    next: string;
+    last: string;
+    page: (n: number) => string;
+  };
+  stepper: {
+    label: string;
+    step: (n: number) => string;
+    position: (index: number, total: number) => string;
+    completed: string;
+    error: string;
+    optional: string;
+  };
+  chart: { label: string; series: (n: number) => string };
+  sparkline: { trend: (from: string, to: string) => string };
+}
+
+/** Objeto parcial anidado: para sobrescribir solo algunos textos. */
+export type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends (...args: never[]) => unknown ? T[K] : T[K] extends object ? DeepPartial<T[K]> : T[K];
+};

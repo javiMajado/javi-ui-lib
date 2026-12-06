@@ -1,6 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import { I18nController } from '../../i18n/config.js';
 
 export type JvAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type JvAvatarShape = 'square' | 'rounded' | 'circle';
@@ -8,6 +9,7 @@ export type JvAvatarStatus = '' | 'online' | 'offline' | 'busy' | 'away';
 
 @customElement('jv-avatar')
 export class JvAvatar extends LitElement {
+  private readonly i18n = new I18nController(this);
   @property({ type: String }) src = '';
   @property({ type: String }) alt = '';
   @property({ type: String }) name = '';
@@ -131,7 +133,7 @@ export class JvAvatar extends LitElement {
         <div
           class="avatar size-${this.size} shape-${this.shape}"
           role="img"
-          aria-label=${this.alt || this.name || 'Avatar'}
+          aria-label=${this.alt || this.name || this.i18n.t.common.avatar}
         >
           ${showImg
             ? html`<img

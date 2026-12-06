@@ -3,9 +3,11 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
+import { I18nController } from '../../i18n/config.js';
 
 @customElement('jv-drawer')
 export class JvDrawer extends LitElement {
+  private readonly i18n = new I18nController(this);
   @property({ type: Boolean, reflect: true }) open = false;
   @property({ type: String }) title = '';
   @property({ type: String, reflect: true }) placement: 'right' | 'left' | 'bottom' = 'right';
@@ -169,13 +171,13 @@ export class JvDrawer extends LitElement {
 
     return html`
       <div class="backdrop place-${this.placement}" @click=${this.handleBackdropClick}>
-        <aside class="panel size-${this.size}" role="dialog" aria-modal="true" aria-label=${this.title || 'Panel lateral'}>
+        <aside class="panel size-${this.size}" role="dialog" aria-modal="true" aria-label=${this.title || this.i18n.t.drawer.label}>
           <header class="header">
             <h2 class="title">${this.title}<slot name="header"></slot></h2>
             <button
               type="button"
               class="close-btn jv-focus-ring"
-              aria-label="Cerrar drawer"
+              aria-label=${this.i18n.t.drawer.close}
               @click=${() => this.close('button')}
             ><jv-icon name="x" size="sm"></jv-icon></button>
           </header>

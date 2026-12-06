@@ -3,6 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
+import { I18nController } from '../../i18n/config.js';
 
 export interface JvSelectOption {
   label: string;
@@ -14,6 +15,7 @@ export interface JvSelectOption {
 export class JvSelect extends LitElement {
   static shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
+  private readonly i18n = new I18nController(this);
   static formAssociated = true;
 
   private internals: ElementInternals | null = null;
@@ -21,7 +23,8 @@ export class JvSelect extends LitElement {
   @property({ type: String }) label = '';
   @property({ type: String }) value = '';
   @property({ type: String }) name = '';
-  @property({ type: String }) placeholder = 'Selecciona una opción...';
+  /** Por defecto, el del idioma configurado. */
+  @property({ type: String }) placeholder = '';
   @property({ type: String }) hint = '';
   @property({ type: String }) error = '';
   @property({ type: Array }) options: JvSelectOption[] = [];
@@ -299,7 +302,7 @@ export class JvSelect extends LitElement {
             @keydown=${this.handleKeyDown}
           >
             <span class=${selected ? '' : 'placeholder'}>
-              ${selected ? selected.label : this.placeholder}
+              ${selected ? selected.label : this.placeholder || this.i18n.t.select.placeholder}
             </span>
             <jv-icon class="chevron ${this.open ? 'open' : ''}" name="chevron-down" size="sm"></jv-icon>
           </button>

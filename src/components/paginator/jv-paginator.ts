@@ -5,6 +5,7 @@ import { emitEvent } from '../../utils/events.js';
 import { clampPage, pageCount, pageWindow } from '../table/table-pipeline.js';
 import '../icon/jv-icon.js';
 import '../select/jv-select.js';
+import { I18nController } from '../../i18n/config.js';
 
 export interface JvPageChangeDetail {
   page: number;
@@ -18,6 +19,7 @@ export interface JvPageChangeDetail {
  */
 @customElement('jv-paginator')
 export class JvPaginator extends LitElement {
+  private readonly i18n = new I18nController(this);
   @property({ type: Number }) total = 0;
   @property({ type: Number, reflect: true }) page = 1;
   @property({ type: Number, attribute: 'page-size' }) pageSize = 10;
@@ -152,7 +154,8 @@ export class JvPaginator extends LitElement {
     const page = clampPage(this.page, this.total, this.pageSize);
     const from = this.total === 0 ? 0 : (page - 1) * this.pageSize + 1;
     const to = Math.min(page * this.pageSize, this.total);
-    const fmt = (n: number) => n.toLocaleString('es-ES');
+    const t = this.i18n.t.paginator;
+    const fmt = (n: number) => n.toLocaleString(this.i18n.locale);
     // Lista vacía = sin selector. Si el tamaño actual no está entre las opciones, se añade.
     const options =
       this.pageSizeOptions.length === 0 || this.pageSizeOptions.includes(this.pageSize)
@@ -160,20 +163,20 @@ export class JvPaginator extends LitElement {
         : [...this.pageSizeOptions, this.pageSize].sort((a, b) => a - b);
 
     return html`
-      <nav aria-label="Paginación">
+      <nav aria-label=${t.label}>
         ${this.hideSummary
           ? nothing
           : html`<span class="summary" aria-live="polite"
-              ><strong>${fmt(from)}–${fmt(to)}</strong> de ${fmt(this.total)}</span
+              ><strong>${fmt(from)}–${fmt(to)}</strong> ${t.of} ${fmt(this.total)}</span
             >`}
         <ul class="pages">
           <li>
-            <button class="jv-focus-ring" aria-label="Primera página" ?disabled=${page <= 1} @click=${() => this.goTo(1)}>
+            <button class="jv-focus-ring" aria-label=${t.first} ?disabled=${page <= 1} @click=${() => this.goTo(1)}>
               <jv-icon name="chevrons-left" size="sm"></jv-icon>
             </button>
           </li>
           <li>
-            <button class="jv-focus-ring" aria-label="Página anterior" ?disabled=${page <= 1} @click=${() => this.goTo(page - 1)}>
+            <button class="jv-focus-ring" aria-label=${t.previous} ?disabled=${page <= 1} @click=${() => this.goTo(page - 1)}>
               <jv-icon name="chevron-left" size="sm"></jv-icon>
             </button>
           </li>
@@ -183,7 +186,7 @@ export class JvPaginator extends LitElement {
               : html`<li>
                   <button
                     class="num jv-focus-ring"
-                    aria-label=${`Página ${p}`}
+                    aria-label=${t.page(p)}
                     aria-current=${p === page ? 'page' : nothing}
                     @click=${() => this.goTo(p)}
                   >
@@ -192,19 +195,19 @@ export class JvPaginator extends LitElement {
                 </li>`
           )}
           <li>
-            <button class="jv-focus-ring" aria-label="Página siguiente" ?disabled=${page >= count} @click=${() => this.goTo(page + 1)}>
+            <button class="jv-focus-ring" aria-label=${t.next} ?disabled=${page >= count} @click=${() => this.goTo(page + 1)}>
               <jv-icon name="chevron-right" size="sm"></jv-icon>
             </button>
           </li>
           <li>
-            <button class="jv-focus-ring" aria-label="Última página" ?disabled=${page >= count} @click=${() => this.goTo(count)}>
+            <button class="jv-focus-ring" aria-label=${t.last} ?disabled=${page >= count} @click=${() => this.goTo(count)}>
               <jv-icon name="chevrons-right" size="sm"></jv-icon>
             </button>
           </li>
         </ul>
         ${options.length
           ? html`<label class="size">
-              Filas
+              ${t.rows}
               <jv-select
                 .options=${options.map((o) => ({ label: String(o), value: String(o) }))}
                 .value=${String(this.pageSize)}

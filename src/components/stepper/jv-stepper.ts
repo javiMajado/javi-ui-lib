@@ -6,6 +6,7 @@ import '../icon/jv-icon.js';
 import './jv-step.js';
 import type { JvStep } from './jv-step.js';
 import { canNavigateTo, findNavigable, stepStatus, type NavState, type StepStatus } from './stepper-logic.js';
+import { I18nController } from '../../i18n/config.js';
 
 export interface JvStepChangeDetail {
   value: string;
@@ -25,6 +26,7 @@ export interface JvStepChangeDetail {
  */
 @customElement('jv-stepper')
 export class JvStepper extends LitElement {
+  private readonly i18n = new I18nController(this);
   /** Valor del paso activo. */
   @property({ type: String, reflect: true }) value = '';
   @property({ type: String, reflect: true }) orientation: 'horizontal' | 'vertical' = 'horizontal';
@@ -358,22 +360,23 @@ export class JvStepper extends LitElement {
   }
 
   render() {
+    const t = this.i18n.t;
     const nav = this.navState();
     const vertical = this.orientation === 'vertical';
     return html`
-      <ol aria-label="Progreso" @keydown=${this.onKeydown}>
+      <ol aria-label=${t.stepper.label} @keydown=${this.onKeydown}>
         ${this.steps.map((step, i) => {
           const status = stepStatus(nav, i);
           const navigable = i === nav.active || canNavigateTo(nav, i);
-          const label = step.label || `Paso ${i + 1}`;
+          const label = step.label || t.stepper.step(i + 1);
           return html`
             <li class="s-${status}">
               <button
                 class="head jv-focus-ring"
                 type="button"
                 aria-current=${i === nav.active ? 'step' : nothing}
-                aria-label=${`${label}. Paso ${i + 1} de ${this.steps.length}${
-                  status === 'completed' ? ', completado' : status === 'error' ? ', con errores' : ''
+                aria-label=${`${label}. ${t.stepper.position(i + 1, this.steps.length)}${
+                  status === 'completed' ? `, ${t.stepper.completed}` : status === 'error' ? `, ${t.stepper.error}` : ''
                 }`}
                 ?disabled=${!navigable}
                 @click=${() => this.goToIndex(i)}
@@ -382,7 +385,7 @@ export class JvStepper extends LitElement {
                 <span class="text" aria-hidden="true">
                   <span class="label">${label}</span>
                   ${step.description || step.optional
-                    ? html`<span class="desc">${step.description || 'Opcional'}</span>`
+                    ? html`<span class="desc">${step.description || t.stepper.optional}</span>`
                     : nothing}
                 </span>
               </button>

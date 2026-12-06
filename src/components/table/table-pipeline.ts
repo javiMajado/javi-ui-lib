@@ -65,23 +65,32 @@ export function filterRows<T extends JvTableRow>(
   });
 }
 
-const collator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
+const collators = new Map<string, Intl.Collator>();
+function collatorFor(locale: string): Intl.Collator {
+  let c = collators.get(locale);
+  if (!c) {
+    c = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });
+    collators.set(locale, c);
+  }
+  return c;
+}
 
-export function compareValues(a: unknown, b: unknown): number {
+export function compareValues(a: unknown, b: unknown, locale = 'es'): number {
   const emptyA = a === null || a === undefined || a === '';
   const emptyB = b === null || b === undefined || b === '';
   if (emptyA || emptyB) return emptyA === emptyB ? 0 : emptyA ? 1 : -1;
   if (typeof a === 'number' && typeof b === 'number') return a - b;
   if (a instanceof Date && b instanceof Date) return a.getTime() - b.getTime();
   if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b);
-  return collator.compare(String(a), String(b));
+  return collatorFor(locale).compare(String(a), String(b));
 }
 
 /** Orden estable; los vacíos van siempre al final. */
 export function sortRows<T extends JvTableRow>(
   rows: readonly T[],
   column: JvTableColumn<T> | undefined,
-  direction: JvSortDirection
+  direction: JvSortDirection,
+  locale = 'es'
 ): T[] {
   if (!column) return [...rows];
   const dir = direction === 'asc' ? 1 : -1;
@@ -92,7 +101,7 @@ export function sortRows<T extends JvTableRow>(
       const emptyX = x.v === null || x.v === undefined || x.v === '';
       const emptyY = y.v === null || y.v === undefined || y.v === '';
       if (emptyX !== emptyY) return emptyX ? 1 : -1;
-      return compareValues(x.v, y.v) * dir || x.i - y.i;
+      return compareValues(x.v, y.v, locale) * dir || x.i - y.i;
     })
     .map((x) => x.row);
 }

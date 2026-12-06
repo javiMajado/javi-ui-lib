@@ -1,13 +1,16 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import { I18nController } from '../../i18n/config.js';
 
 @customElement('jv-spinner')
 export class JvSpinner extends LitElement {
+  private readonly i18n = new I18nController(this);
   @property({ type: String, reflect: true }) size: 'sm' | 'md' | 'lg' = 'md';
   @property({ type: String, reflect: true }) variant: 'primary' | 'secondary' | 'ink' | 'accent' =
     'primary';
-  @property({ type: String }) label = 'Cargando...';
+  /** Texto accesible. Por defecto, el del idioma configurado. */
+  @property({ type: String }) label = '';
 
   static styles = [
     baseStyles,
@@ -72,7 +75,7 @@ export class JvSpinner extends LitElement {
       <span
         class="spinner size-${this.size} variant-${this.variant}"
         role="status"
-        aria-label=${this.label}
+        aria-label=${this.label || this.i18n.t.common.loading}
       ></span>
     `;
   }

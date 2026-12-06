@@ -3,11 +3,13 @@ import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
+import { I18nController } from '../../i18n/config.js';
 
 @customElement('jv-input')
 export class JvInput extends LitElement {
   static shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
+  private readonly i18n = new I18nController(this);
   static formAssociated = true;
 
   private internals: ElementInternals | null = null;
@@ -215,7 +217,7 @@ export class JvInput extends LitElement {
             ? html`<button
                 type="button"
                 class="clear-btn"
-                aria-label="Limpiar campo"
+                aria-label=${this.i18n.t.common.clear}
                 @click=${this.handleClear}
               ><jv-icon name="x" size="sm"></jv-icon></button>`
             : nothing}

@@ -13,7 +13,7 @@ Funcionan igual en Angular, React, Vue o HTML sin framework.
 [![TypeScript](https://img.shields.io/badge/tipos-TypeScript-2563eb)](https://www.npmjs.com/package/jv-ui-kit)
 [![Lit](https://img.shields.io/badge/Web%20Components-Lit%203-4338ca)](https://lit.dev)
 
-[Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Componentes](#componentes) · [Frameworks](#uso-con-frameworks) · [Gráficos](#gráficos) · [Temas](#temas-y-personalización) · [Guía completa](https://github.com/javiMajado/javi-ui-lib/blob/main/docs/GUIA_INSTALACION.md)
+[Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Componentes](#componentes) · [Frameworks](#uso-con-frameworks) · [Gráficos](#gráficos) · [Temas](#temas-y-personalización) · [Idioma](#idioma) · [Guía completa](https://github.com/javiMajado/javi-ui-lib/blob/main/docs/GUIA_INSTALACION.md)
 
 </div>
 
@@ -27,7 +27,7 @@ Funcionan igual en Angular, React, Vue o HTML sin framework.
 - **2.500 iconos incluidos** (Lucide), cargando solo los que uses.
 - **Accesible.** Navegación con teclado, foco atrapado en modales, `aria-sort` en tablas, tooltips que se cierran con Escape, gráficos con su tabla de datos para lectores de pantalla.
 - **Tipado completo y ligero.** TypeScript estricto, ESM, sin dependencias de CSS externas. Chart.js solo se carga si usas gráficos.
-- **En español.** Textos, formatos de número, moneda y fechas (`es-ES`) listos de serie.
+- **En español y en inglés.** Textos y formatos de número, moneda y fechas configurables con una línea; puedes añadir más idiomas.
 
 ## Instalación
 
@@ -298,6 +298,32 @@ Para adaptar la librería a tu marca, sobrescribe las variables que necesites de
 | Tipografía | `--jv-font-sans`, `--jv-font-mono` |
 
 Cada variable tiene su versión oscura, así que tus cambios funcionan en los dos temas.
+
+## Idioma
+
+Los componentes vienen en **español** por defecto e incluyen **inglés**. Un solo ajuste cambia los textos y el formato de números, monedas y fechas de toda la librería, y los componentes ya montados se actualizan solos:
+
+```ts
+import { configureJvUi } from 'jv-ui-kit';
+
+configureJvUi({ locale: 'en-US' });   // textos en inglés, números 1,234.5
+configureJvUi({ locale: 'auto' });    // idioma de <html lang> o del navegador
+```
+
+Puedes cambiar textos sueltos o añadir idiomas:
+
+```ts
+configureJvUi({ strings: { table: { search: 'Buscar clientes…' } } });
+
+import { registerJvLocale } from 'jv-ui-kit';
+registerJvLocale('pt', {
+  common: { cancel: 'Cancelar', close: 'Fechar' },
+  table: { selected: (n) => `${n} selecionadas` },
+});
+configureJvUi({ locale: 'pt-BR' });   // lo que no traduzcas sale en inglés
+```
+
+Las props de cada componente (`cancel-text`, `empty-text`, `search-placeholder`…) siguen teniendo prioridad sobre el catálogo.
 
 ## Fuentes
 

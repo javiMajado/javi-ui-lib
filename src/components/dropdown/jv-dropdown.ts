@@ -3,6 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
+import { I18nController } from '../../i18n/config.js';
 
 export interface JvDropdownItem {
   label: string;
@@ -14,8 +15,10 @@ export interface JvDropdownItem {
 
 @customElement('jv-dropdown')
 export class JvDropdown extends LitElement {
+  private readonly i18n = new I18nController(this);
   @property({ type: Array }) items: JvDropdownItem[] = [];
-  @property({ type: String }) label = 'Menú';
+  /** Texto del botón por defecto. Por defecto, el del idioma configurado. */
+  @property({ type: String }) label = '';
   @property({ type: String, reflect: true }) placement: 'bottom-start' | 'bottom-end' =
     'bottom-start';
   @state() private open = false;
@@ -135,7 +138,7 @@ export class JvDropdown extends LitElement {
       <div @click=${this.toggle}>
         <slot name="trigger">
           <button type="button" class="default-trigger jv-focus-ring">
-            <span>${this.label}</span>
+            <span>${this.label || this.i18n.t.common.menu}</span>
             <jv-icon name="chevron-down" size="sm"></jv-icon>
           </button>
         </slot>

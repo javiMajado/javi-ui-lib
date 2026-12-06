@@ -1,7 +1,59 @@
 import { html } from 'lit';
 import type { ComponentStory } from './types.js';
+import { configureJvUi } from '../i18n/config.js';
 
 export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
+  {
+    id: 'i18n',
+    tag: 'configureJvUi()',
+    title: 'Idioma (i18n)',
+    category: 'Fundamentos',
+    description:
+      'Textos y formato de números en español (por defecto) o inglés, con cambio en vivo. El idioma elegido aquí se aplica a todo el explorador.',
+    controls: [
+      { key: 'locale', label: 'Locale', type: 'select', options: ['es-ES', 'en-US', 'en-GB', 'de-DE'] },
+      { key: 'search', label: 'Texto del buscador (opcional)', type: 'text' },
+    ],
+    defaultArgs: { locale: 'es-ES', search: '' },
+    renderPreview: (args) => {
+      configureJvUi({ locale: args.locale as string, strings: { table: { search: (args.search as string) || undefined } } });
+      return html`
+        <div style="width:100%;display:grid;gap:1rem;">
+          <jv-table
+            searchable
+            selectable="multiple"
+            page-size="2"
+            .pageSizeOptions=${[2, 5]}
+            .selectedKeys=${[1]}
+            .columns=${[
+              { key: 'cliente', label: 'Cliente', type: 'avatar' },
+              { key: 'mrr', label: 'MRR', type: 'number' },
+              { key: 'alta', label: 'Alta' },
+              { key: 'sso', label: 'SSO', type: 'boolean', align: 'center' },
+            ]}
+            .data=${[
+              { id: 1, cliente: 'Iberia Tech', mrr: 12500.5, alta: new Date(2026, 2, 14), sso: true },
+              { id: 2, cliente: 'Norte Finanzas', mrr: 890, alta: new Date(2025, 10, 3), sso: false },
+              { id: 3, cliente: 'Grupo Levante', mrr: 1890.25, alta: new Date(2026, 6, 1), sso: true },
+            ]}
+          ></jv-table>
+          <jv-stepper value="b" style="max-width:520px;">
+            <jv-step value="a" label=""></jv-step><jv-step value="b" label=""></jv-step><jv-step value="c" optional></jv-step>
+          </jv-stepper>
+        </div>
+      `;
+    },
+    getCode: (args) =>
+      `import { configureJvUi } from 'jv-ui-kit';\n\nconfigureJvUi({ locale: '${args.locale}'${args.search ? `, strings: { table: { search: '${args.search}' } }` : ''} });\n\n// Otros idiomas:\n// registerJvLocale('pt', { common: { cancel: 'Cancelar' }, … });`,
+    props: [
+      { name: 'locale', type: "string | 'auto'", defaultVal: "'es-ES'", description: 'Idioma de los textos y formato de números, fechas y orden alfabético.' },
+      { name: 'strings', type: 'DeepPartial<JvStrings>', defaultVal: '{}', description: 'Textos a sobrescribir; el resto sale del catálogo del idioma.' },
+      { name: 'registerJvLocale(lang, strings)', type: 'función', defaultVal: '—', description: 'Añade un idioma; lo que no traduzcas sale en inglés.' },
+      { name: 'getStrings() / getLocale()', type: 'función', defaultVal: '—', description: 'Textos y locale actuales (para tus propios componentes).' },
+    ],
+    events: [],
+    slots: [],
+  },
   {
     id: 'icon',
     tag: 'jv-icon',

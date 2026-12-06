@@ -366,3 +366,31 @@ La librería está diseñada con **Inter** (texto) y **JetBrains Mono** (código
 - `font-display: swap`: el texto se ve al instante con la fuente del sistema y cambia cuando Inter está lista.
 - Si no importas `fonts.css`, los componentes usan Inter si ya está en el sistema o la cargas tú, y si no, la fuente del sistema.
 - Licencia: SIL Open Font License 1.1 (en `dist/fonts/`).
+
+---
+
+## 8. Idioma
+
+Los componentes vienen en **español** por defecto e incluyen **inglés**. Un solo ajuste cambia los textos y el formato de números, monedas y fechas de toda la librería, y los componentes ya montados se actualizan solos:
+
+```ts
+import { configureJvUi } from 'jv-ui-kit';
+
+configureJvUi({ locale: 'en-US' });   // textos en inglés, números 1,234.5
+configureJvUi({ locale: 'auto' });    // idioma de <html lang> o del navegador
+```
+
+Puedes cambiar textos sueltos o añadir idiomas:
+
+```ts
+configureJvUi({ strings: { table: { search: 'Buscar clientes…' } } });
+
+import { registerJvLocale } from 'jv-ui-kit';
+registerJvLocale('pt', {
+  common: { cancel: 'Cancelar', close: 'Fechar' },
+  table: { selected: (n) => `${n} selecionadas` },
+});
+configureJvUi({ locale: 'pt-BR' });   // lo que no traduzcas sale en inglés
+```
+
+Las props de cada componente (`cancel-text`, `empty-text`, `search-placeholder`…) siguen teniendo prioridad sobre el catálogo.

@@ -19,6 +19,7 @@ import {
   resolveCssVarColors,
   type JvChartValueFormat,
 } from './chart-theme.js';
+import { I18nController } from '../i18n/config.js';
 
 Chart.register(...registerables);
 
@@ -38,6 +39,7 @@ export interface JvChartClickDetail {
  */
 @customElement('jv-chart')
 export class JvChart extends LitElement {
+  private readonly i18n = new I18nController(this, () => this.refresh());
   @property({ type: String, reflect: true }) type: ChartType = 'bar';
   @property({ attribute: false }) data: ChartData = { labels: [], datasets: [] };
   @property({ attribute: false }) options: ChartOptions = {};
@@ -46,7 +48,8 @@ export class JvChart extends LitElement {
   @property({ type: String }) height = '300px';
   /** Descripción accesible del gráfico. */
   @property({ type: String }) label = '';
-  @property({ type: String }) locale = 'es-ES';
+  /** Formato regional. Por defecto, el locale global (configureJvUi). */
+  @property({ type: String }) locale = '';
   @property({ type: String, attribute: 'value-format' }) valueFormat: JvChartValueFormat = 'number';
   @property({ type: String }) currency = 'EUR';
   /** Formateador propio para ejes y tooltips (sustituye a value-format). */
@@ -120,7 +123,7 @@ export class JvChart extends LitElement {
 
   private config() {
     const theme = readChartTheme(this);
-    const format = this.formatter ?? makeFormatter(this.locale, this.valueFormat, this.currency);
+    const format = this.formatter ?? makeFormatter(this.locale || this.i18n.locale, this.valueFormat, this.currency);
     const cs = getComputedStyle(this);
     const resolved = resolveCssVarColors(this.data as never, (name) => cs.getPropertyValue(name).trim());
     const data = colorizeData(this.type, resolved, theme, { area: this.area }) as ChartData;
@@ -176,7 +179,7 @@ export class JvChart extends LitElement {
       <thead>
         <tr>
           <th></th>
-          ${sets.map((d, i) => html`<th scope="col">${d.label ?? `Serie ${i + 1}`}</th>`)}
+          ${sets.map((d, i) => html`<th scope="col">${d.label ?? this.i18n.t.chart.series(i + 1)}</th>`)}
         </tr>
       </thead>
       <tbody>
@@ -193,7 +196,7 @@ export class JvChart extends LitElement {
   render() {
     return html`
       <div class="wrap" style="height:${this.height}">
-        <canvas role="img" aria-label=${this.label || 'Gráfico'}></canvas>
+        <canvas role="img" aria-label=${this.label || this.i18n.t.chart.label}></canvas>
       </div>
       ${this.renderDataTable()}
     `;

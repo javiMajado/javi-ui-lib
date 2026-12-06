@@ -1,6 +1,7 @@
 import { LitElement, css, svg, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { sparkGeometry } from './sparkline-path.js';
+import { I18nController } from '../../i18n/config.js';
 
 const W = 100;
 
@@ -12,6 +13,7 @@ const W = 100;
  */
 @customElement('jv-sparkline')
 export class JvSparkline extends LitElement {
+  private readonly i18n = new I18nController(this);
   /** Valores: array o texto separado por comas. */
   @property({
     converter: {
@@ -54,7 +56,9 @@ export class JvSparkline extends LitElement {
     if (!vals.length) return nothing;
     const min = this.min ?? (this.type === 'bar' ? Math.min(0, ...vals) : undefined);
     const g = sparkGeometry(vals, W, this.height, { min, max: this.max, pad: 2 });
-    const label = this.label || `Tendencia de ${vals[0].toLocaleString('es-ES')} a ${vals[vals.length - 1].toLocaleString('es-ES')}`;
+    const loc = this.i18n.locale;
+    const label =
+      this.label || this.i18n.t.sparkline.trend(vals[0].toLocaleString(loc), vals[vals.length - 1].toLocaleString(loc));
     const last = g.points[g.points.length - 1];
     const gid = `g${Math.random().toString(36).slice(2, 8)}`;
     return html`<svg

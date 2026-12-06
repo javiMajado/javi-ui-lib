@@ -4,6 +4,7 @@ import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import '../button/jv-button.js';
 import { emitEvent } from '../../utils/events.js';
+import { I18nController } from '../../i18n/config.js';
 
 export type JvModalCloseReason = 'button' | 'backdrop' | 'escape' | 'confirm' | 'cancel';
 export type JvModalTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
@@ -31,6 +32,7 @@ function deepActiveElement(): HTMLElement | null {
  */
 @customElement('jv-modal')
 export class JvModal extends LitElement {
+  private readonly i18n = new I18nController(this);
   @property({ type: Boolean, reflect: true }) open = false;
   @property({ type: String }) title = '';
   @property({ type: String, reflect: true }) size: 'sm' | 'md' | 'lg' = 'md';
@@ -41,7 +43,8 @@ export class JvModal extends LitElement {
 
   /** Texto del botón de confirmación. Si se indica, se pintan los botones integrados. */
   @property({ type: String, attribute: 'confirm-text' }) confirmText = '';
-  @property({ type: String, attribute: 'cancel-text' }) cancelText = 'Cancelar';
+  /** Texto de Cancelar. Por defecto, el del idioma configurado. */
+  @property({ type: String, attribute: 'cancel-text' }) cancelText = '';
   @property({ type: String, attribute: 'confirm-variant' }) confirmVariant: 'primary' | 'secondary' | 'danger' = 'primary';
   @property({ type: Boolean, attribute: 'confirm-disabled' }) confirmDisabled = false;
   /** Oculta el botón Cancelar (diálogos de solo aceptar). */
@@ -369,7 +372,7 @@ export class JvModal extends LitElement {
               : html`<button
                   type="button"
                   class="close-btn jv-focus-ring"
-                  aria-label="Cerrar"
+                  aria-label=${this.i18n.t.modal.close}
                   ?disabled=${this.busy}
                   @click=${() => this.dismiss('button')}
                 ><jv-icon name="x" size="sm"></jv-icon></button>`}
@@ -388,7 +391,7 @@ export class JvModal extends LitElement {
               ? html`${this.hideCancel
                     ? nothing
                     : html`<jv-button class="btn-cancel" variant="neutral" ?disabled=${this.busy} @jv-click=${this.cancel}
-                        >${this.cancelText}</jv-button
+                        >${this.cancelText || this.i18n.t.common.cancel}</jv-button
                       >`}
                   <jv-button
                     class="btn-confirm"

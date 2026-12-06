@@ -1,6 +1,7 @@
 // Estilos / Tema
 export * from './utils/theme.js';
 export * from './utils/events.js';
+export * from './i18n/index.js';
 export * from './icons/icon-registry.js';
 export { CORE_ICONS } from './icons/core-icons.js';
 

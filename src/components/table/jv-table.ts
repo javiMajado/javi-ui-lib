@@ -18,6 +18,7 @@ import type {
   JvTableFilters,
   JvTableRow,
 } from './table-types.js';
+import { I18nController } from '../../i18n/config.js';
 
 export * from './table-types.js';
 
@@ -52,6 +53,7 @@ export interface JvTableQueryDetail {
  */
 @customElement('jv-table')
 export class JvTable extends LitElement {
+  private readonly i18n = new I18nController(this);
   @property({ type: Array }) columns: JvTableColumn[] = [];
   @property({ type: Array }) data: JvTableRow[] = [];
   /** Campo que identifica cada fila (para la selección). Si falta, se usa la posición. */
@@ -60,15 +62,16 @@ export class JvTable extends LitElement {
   @property({ type: Boolean, reflect: true }) striped = true;
   @property({ type: Boolean, reflect: true }) hoverable = true;
   @property({ type: Boolean, reflect: true }) compact = false;
-  @property({ type: String, attribute: 'empty-text' }) emptyText = 'No hay registros disponibles.';
+  /** Texto sin datos. Por defecto, el del idioma configurado. */
+  @property({ type: String, attribute: 'empty-text' }) emptyText = '';
   /** Descripción de la tabla para lectores de pantalla. */
   @property({ type: String }) caption = '';
-  /** Formato regional para números. */
-  @property({ type: String }) locale = 'es-ES';
+  /** Formato regional para números y fechas. Por defecto, el locale global (configureJvUi). */
+  @property({ type: String }) locale = '';
 
   /** Muestra el buscador global en la barra superior. */
   @property({ type: Boolean, reflect: true }) searchable = false;
-  @property({ type: String, attribute: 'search-placeholder' }) searchPlaceholder = 'Buscar…';
+  @property({ type: String, attribute: 'search-placeholder' }) searchPlaceholder = '';
   /** Texto de búsqueda actual. */
   @property({ type: String }) query = '';
   /** Filtros por columna: `{ estado: 'Activo', plan: ['Pro', 'Enterprise'] }` o predicados. */
@@ -417,7 +420,9 @@ export class JvTable extends LitElement {
     if (this.lazy) return this.data;
     const filtered = filterRows(this.data, this.columns, this.query, this.filters);
     const col = this.columns.find((c) => c.key === this.sortKey);
-    return this.sortKey ? sortRows(filtered, col ?? { key: this.sortKey, label: '' }, this.sortDir) : filtered;
+    return this.sortKey
+      ? sortRows(filtered, col ?? { key: this.sortKey, label: '' }, this.sortDir, this.locale || this.i18n.locale)
+      : filtered;
   }
 
   private get total(): number {
@@ -538,8 +543,9 @@ export class JvTable extends LitElement {
   private formatValue(col: JvTableColumn, row: JvTableRow, value: unknown): string {
     if (col.format) return col.format(value, row);
     if (value === null || value === undefined || value === '') return '';
-    if (typeof value === 'number') return value.toLocaleString(this.locale);
-    if (value instanceof Date) return value.toLocaleDateString(this.locale);
+    const locale = this.locale || this.i18n.locale;
+    if (typeof value === 'number') return value.toLocaleString(locale);
+    if (value instanceof Date) return value.toLocaleDateString(locale);
     return String(value);
   }
 
@@ -586,8 +592,8 @@ export class JvTable extends LitElement {
       }
       case 'boolean':
         return value
-          ? html`<jv-icon class="yes" name="check" size="sm" label="Sí"></jv-icon>`
-          : html`<jv-icon class="no" name="minus" size="sm" label="No"></jv-icon>`;
+          ? html`<jv-icon class="yes" name="check" size="sm" label=${this.i18n.t.common.yes}></jv-icon>`
+          : html`<jv-icon class="no" name="minus" size="sm" label=${this.i18n.t.common.no}></jv-icon>`;
       case 'avatar': {
         const src = col.avatarSrc ? String(getValue(row, col.avatarSrc) ?? '') : '';
         return html`<span class="cell person"
@@ -617,7 +623,7 @@ export class JvTable extends LitElement {
         ? html`<th class="sel">
             <input
               type="checkbox"
-              aria-label="Seleccionar todas las filas visibles"
+              aria-label=${this.i18n.t.table.selectAll}
               .checked=${rows.length > 0 && selectedVisible === rows.length}
               .indeterminate=${selectedVisible > 0 && selectedVisible < rows.length}
               ?disabled=${rows.length === 0}
@@ -625,7 +631,7 @@ export class JvTable extends LitElement {
             />
           </th>`
         : this.selectable === 'single'
-          ? html`<th class="sel"><span class="jv-sr-only">Seleccionar</span></th>`
+          ? html`<th class="sel"><span class="jv-sr-only">${this.i18n.t.table.selectColumn}</span></th>`
           : nothing}
       ${this.columns.map((col) => {
         const sorted = this.sortKey === col.key;
@@ -666,13 +672,14 @@ export class JvTable extends LitElement {
       )}`;
     }
     if (!rows.length) {
+      const t = this.i18n.t;
       const filtered = this.query.trim() !== '' || Object.values(this.filters).some((f) => f !== '' && f != null);
       return html`<tr class="empty">
         <td colspan=${colspan}>
           <slot name="empty">
             <span class="empty-inner">
               <jv-icon name=${filtered ? 'search-x' : 'inbox'} size="xl" stroke-width="1.5"></jv-icon>
-              <span>${filtered && this.query ? `Sin resultados para «${this.query}».` : filtered ? 'Ningún registro cumple los filtros.' : this.emptyText}</span>
+              <span>${filtered && this.query ? t.table.noResults(this.query) : filtered ? t.table.noMatches : this.emptyText || t.table.empty}</span>
             </span>
           </slot>
         </td>
@@ -693,7 +700,7 @@ export class JvTable extends LitElement {
               <input
                 type=${this.selectable === 'single' ? 'radio' : 'checkbox'}
                 name="jv-table-sel"
-                aria-label="Seleccionar fila"
+                aria-label=${this.i18n.t.table.selectRow}
                 .checked=${selected}
                 @change=${(e: Event) => this.toggleRow(row, index, (e.target as HTMLInputElement).checked)}
               />
@@ -720,8 +727,8 @@ export class JvTable extends LitElement {
             ? html`<jv-input
                 class="search"
                 type="search"
-                placeholder=${this.searchPlaceholder}
-                aria-label=${this.searchPlaceholder}
+                placeholder=${this.searchPlaceholder || this.i18n.t.table.search}
+                aria-label=${this.searchPlaceholder || this.i18n.t.table.search}
                 .value=${this.query}
                 clearable
                 @jv-input=${this.onSearch}
@@ -737,10 +744,10 @@ export class JvTable extends LitElement {
       </div>
 
       <div class="bulk" ?hidden=${this.selectable !== 'multiple' || selectedCount === 0} role="status">
-        <span>${selectedCount === 1 ? '1 fila seleccionada' : `${selectedCount} filas seleccionadas`}</span>
+        <span>${this.i18n.t.table.selected(selectedCount)}</span>
         <span class="spacer"></span>
         <slot name="bulk-actions"></slot>
-        <button type="button" class="link jv-focus-ring" @click=${() => this.clearSelection()}>Quitar selección</button>
+        <button type="button" class="link jv-focus-ring" @click=${() => this.clearSelection()}>${this.i18n.t.table.clearSelection}</button>
       </div>
 
       <div

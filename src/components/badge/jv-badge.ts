@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
+import { I18nController } from '../../i18n/config.js';
 
 export type JvBadgeVariant =
   | 'primary'
@@ -16,6 +17,7 @@ export type JvBadgeVariant =
 
 @customElement('jv-badge')
 export class JvBadge extends LitElement {
+  private readonly i18n = new I18nController(this);
   @property({ type: String, reflect: true }) variant: JvBadgeVariant = 'accent';
   @property({ type: String, reflect: true }) size: 'sm' | 'md' = 'md';
   @property({ type: Boolean, reflect: true }) pill = false;
@@ -141,7 +143,7 @@ export class JvBadge extends LitElement {
           ? html`<button
               type="button"
               class="remove-btn jv-focus-ring"
-              aria-label="Eliminar etiqueta"
+              aria-label=${this.i18n.t.badge.remove}
               @click=${this.onRemove}
             ><jv-icon name="x" size="sm"></jv-icon></button>`
           : nothing}

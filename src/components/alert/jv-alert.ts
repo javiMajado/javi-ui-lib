@@ -3,11 +3,13 @@ import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
+import { I18nController } from '../../i18n/config.js';
 
 export type JvAlertVariant = 'info' | 'success' | 'warning' | 'danger' | 'neutral';
 
 @customElement('jv-alert')
 export class JvAlert extends LitElement {
+  private readonly i18n = new I18nController(this);
   @property({ type: String, reflect: true }) variant: JvAlertVariant = 'info';
   @property({ type: String }) title = '';
   @property({ type: Boolean }) dismissible = false;
@@ -160,7 +162,7 @@ export class JvAlert extends LitElement {
           ? html`<button
               type="button"
               class="close-btn jv-focus-ring"
-              aria-label="Cerrar alerta"
+              aria-label=${this.i18n.t.alert.close}
               @click=${this.dismiss}
             ><jv-icon name="x" size="sm"></jv-icon></button>`
           : nothing}

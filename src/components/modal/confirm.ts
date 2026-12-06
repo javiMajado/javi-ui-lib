@@ -1,5 +1,6 @@
 import './jv-modal.js';
 import type { JvModal, JvModalTone } from './jv-modal.js';
+import { getStrings } from '../../i18n/config.js';
 
 export interface JvConfirmOptions {
   title: string;
@@ -30,8 +31,9 @@ export function jvConfirm(options: JvConfirmOptions): Promise<boolean> {
   const modal = document.createElement('jv-modal') as JvModal;
   modal.title = options.title;
   modal.size = options.size ?? 'sm';
-  modal.confirmText = options.confirmText ?? (danger ? 'Eliminar' : 'Confirmar');
-  modal.cancelText = options.cancelText ?? 'Cancelar';
+  const t = getStrings();
+  modal.confirmText = options.confirmText ?? (danger ? t.common.delete : t.common.confirm);
+  modal.cancelText = options.cancelText ?? t.common.cancel;
   modal.confirmVariant = danger ? 'danger' : 'primary';
   modal.icon = options.icon ?? (danger ? 'triangle-alert' : '');
   modal.tone = options.tone ?? (danger ? 'danger' : 'neutral');
