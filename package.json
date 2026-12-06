@@ -1,6 +1,6 @@
 {
   "name": "@javimajado1/jv-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Librería de componentes Web Components (Lit) con estética Corporate B2B SaaS y Design Tokens claro/oscuro, reutilizable en Angular, React, Vue y HTML.",
   "author": "Javi Majado (https://github.com/javiMajado)",
   "repository": {
