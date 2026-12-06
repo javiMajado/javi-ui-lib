@@ -2,7 +2,7 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [0.4.0] — 2026-12-06
 
 ### Añadido
 - **Idiomas**: `configureJvUi({ locale, strings })` con catálogos de español (por defecto) e inglés, `locale: 'auto'`, `registerJvLocale()` para añadir idiomas y cambio en vivo de los componentes montados. El locale también controla el formato de números, fechas y el orden alfabético de la tabla, el paginador, los gráficos y la sparkline.
@@ -59,6 +59,7 @@ Primera versión publicada como **`jv-ui-kit`** (antes `@javimajado1/jv-ui`). Pa
 
 - Primera versión: 20 componentes (botones, formularios, tarjetas, modal, drawer, pestañas, acordeón, alertas y toasts, tooltip, dropdown, tabla), design tokens con modo claro y oscuro y helpers para Angular.
 
+[0.4.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.4.0
 [0.3.1]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.3.1
 [0.3.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.3.0
 [0.2.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.2.0

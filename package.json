@@ -1,6 +1,6 @@
 {
   "name": "jv-ui-kit",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Componentes web (Lit) para aplicaciones de empresa: tabla de datos, formularios, modales, stepper, gráficos e iconos, con modo claro y oscuro. Funcionan en Angular, React, Vue y HTML.",
   "author": "Javi Majado (https://github.com/javiMajado)",
   "repository": {
