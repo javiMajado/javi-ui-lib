@@ -39,6 +39,7 @@ export const es: JvStrings = {
     last: 'Última página',
     page: (n) => `Página ${n}`,
   },
+  tabs: { close: 'Cerrar pestaña', scrollBack: 'Ver pestañas anteriores', scrollForward: 'Ver más pestañas' },
   stepper: {
     label: 'Progreso',
     step: (n) => `Paso ${n}`,

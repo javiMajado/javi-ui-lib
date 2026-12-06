@@ -205,35 +205,112 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     tag: 'jv-tabs',
     title: 'Tabs',
     category: 'Layout y Superficies',
-    description: 'Pestañas estilo segmented-control con paneles sincronizados automáticamente.',
-    controls: [{ key: 'value', label: 'Active Tab', type: 'select', options: ['general', 'seguridad', 'facturacion'] }],
-    defaultArgs: { value: 'general' },
+    description:
+      'Pestañas accesibles (patrón WAI-ARIA): flechas, Inicio y Fin, foco itinerante, variantes segmented / underline / pills, vertical, ancho completo, pestañas cerrables, scroll con muchas pestañas y carga diferida de paneles.',
+    controls: [
+      { key: 'variant', label: 'Variant', type: 'select', options: ['segmented', 'underline', 'pills'] },
+      { key: 'orientation', label: 'Orientation', type: 'select', options: ['horizontal', 'vertical'] },
+      { key: 'activation', label: 'Activation', type: 'select', options: ['auto', 'manual'] },
+      { key: 'fullWidth', label: 'Full width', type: 'boolean' },
+    ],
+    defaultArgs: { variant: 'underline', orientation: 'horizontal', activation: 'auto', fullWidth: false, value: 'general' },
     renderPreview: (args, updateArg, log) => html`
-      <div style="width:100%;max-width:520px;">
+      <div style="width:100%;max-width:620px;">
         <jv-tabs
           value=${args.value as string}
+          variant=${args.variant as string}
+          orientation=${args.orientation as string}
+          activation=${args.activation as string}
+          ?full-width=${Boolean(args.fullWidth)}
+          label="Ajustes de la organización"
           @jv-change=${(e: CustomEvent<{ value: string }>) => {
             updateArg('value', e.detail.value);
             log('jv-change', e.detail);
           }}
         >
-          <jv-tab slot="tab" name="general">General</jv-tab>
-          <jv-tab slot="tab" name="seguridad">Seguridad</jv-tab>
-          <jv-tab slot="tab" name="facturacion">Facturación</jv-tab>
+          <jv-tab name="general"><jv-icon name="settings" size="sm"></jv-icon>General</jv-tab>
+          <jv-tab name="seguridad"><jv-icon name="shield-check" size="sm"></jv-icon>Seguridad</jv-tab>
+          <jv-tab name="equipo"><jv-icon name="users" size="sm"></jv-icon>Equipo <jv-badge size="sm" pill variant="primary">12</jv-badge></jv-tab>
+          <jv-tab name="facturacion" disabled><jv-icon name="credit-card" size="sm"></jv-icon>Facturación</jv-tab>
 
-          <jv-tab-panel name="general">Configuración general de la organización y dominio corporativo.</jv-tab-panel>
-          <jv-tab-panel name="seguridad">Políticas SSO, SAML 2.0 y rotación de claves API.</jv-tab-panel>
-          <jv-tab-panel name="facturacion">Historial de facturas, método de pago y centro de costes.</jv-tab-panel>
+          <jv-tab-panel name="general">Nombre de la organización, dominio corporativo e idioma por defecto.</jv-tab-panel>
+          <jv-tab-panel name="seguridad">Políticas SSO, SAML 2.0, verificación en dos pasos y rotación de claves API.</jv-tab-panel>
+          <jv-tab-panel name="equipo">12 personas en 4 equipos. Invita a más desde aquí.</jv-tab-panel>
+          <jv-tab-panel name="facturacion">Historial de facturas y método de pago.</jv-tab-panel>
         </jv-tabs>
+        <p style="margin:0.75rem 0 0;font-size:0.8rem;color:var(--jv-ink-muted);">Prueba el teclado: Tab hasta las pestañas y luego ← → Inicio Fin.</p>
       </div>
     `,
-    getCode: (args, lang) =>
-      `<jv-tabs value="${args.value}"${lang === 'angular' ? ' (jv-change)="tab = $any($event).detail.value"' : ''}>\n  <jv-tab slot="tab" name="general">General</jv-tab>\n  <jv-tab slot="tab" name="seguridad">Seguridad</jv-tab>\n  <jv-tab-panel name="general">Contenido General</jv-tab-panel>\n  <jv-tab-panel name="seguridad">Contenido Seguridad</jv-tab-panel>\n</jv-tabs>`,
-    props: [{ name: 'value', type: 'string', defaultVal: "''", description: 'Nombre (`name`) de la pestaña activa.' }],
-    events: [{ name: 'jv-change', detail: '{ value: string }', description: 'Al cambiar de pestaña.' }],
+    renderVariants: (log) => html`
+      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem;width:100%;max-width:620px;">
+        <div>
+          <div style="font-size:0.8rem;color:var(--jv-ink-muted);margin-bottom:0.5rem;">Muchas pestañas cerrables (scroll con flechas, Supr para cerrar)</div>
+          <jv-tabs
+            variant="underline"
+            value="f3"
+            @jv-tab-close=${(e: CustomEvent<{ name: string }>) => {
+              const host = e.currentTarget as HTMLElement;
+              log('jv-tab-close', e.detail);
+              host.querySelectorAll(`[name="${e.detail.name}"]`).forEach((n) => n.remove());
+            }}
+          >
+            ${Array.from({ length: 9 }, (_, i) => html`<jv-tab name=${`f${i + 1}`} closable><jv-icon name="file-text" size="sm"></jv-icon>informe-${2026 - i}.pdf</jv-tab>`)}
+            ${Array.from({ length: 9 }, (_, i) => html`<jv-tab-panel name=${`f${i + 1}`}>Vista previa del informe de ${2026 - i}.</jv-tab-panel>`)}
+          </jv-tabs>
+        </div>
+        <div>
+          <div style="font-size:0.8rem;color:var(--jv-ink-muted);margin-bottom:0.5rem;">Pills a ancho completo</div>
+          <jv-tabs variant="pills" full-width>
+            <jv-tab name="dia">Día</jv-tab><jv-tab name="semana">Semana</jv-tab><jv-tab name="mes">Mes</jv-tab>
+            <jv-tab-panel name="dia">Agenda de hoy.</jv-tab-panel><jv-tab-panel name="semana">Vista semanal.</jv-tab-panel><jv-tab-panel name="mes">Vista mensual.</jv-tab-panel>
+          </jv-tabs>
+        </div>
+      </div>
+    `,
+    getCode: (args, lang) => {
+      const attrs = [`value="general"`];
+      if (args.variant !== 'segmented') attrs.push(`variant="${args.variant}"`);
+      if (args.orientation !== 'horizontal') attrs.push(`orientation="${args.orientation}"`);
+      if (args.activation !== 'auto') attrs.push(`activation="${args.activation}"`);
+      if (args.fullWidth) attrs.push('full-width');
+      if (lang === 'angular') attrs.push('(jv-change)="tab = $any($event).detail.value"');
+      return `<jv-tabs ${attrs.join(' ')}>
+  <jv-tab name="general"><jv-icon name="settings" size="sm"></jv-icon>General</jv-tab>
+  <jv-tab name="seguridad">Seguridad</jv-tab>
+  <jv-tab name="facturacion" disabled>Facturación</jv-tab>
+
+  <jv-tab-panel name="general">…</jv-tab-panel>
+  <jv-tab-panel name="seguridad">…</jv-tab-panel>
+  <jv-tab-panel name="facturacion">…</jv-tab-panel>
+</jv-tabs>
+
+<!-- Carga diferida: con lazy, el <template> se pinta al abrir la pestaña -->
+<jv-tabs lazy>
+  <jv-tab name="informes">Informes</jv-tab>
+  <jv-tab-panel name="informes">
+    <template><jv-chart type="bar"></jv-chart></template>
+  </jv-tab-panel>
+</jv-tabs>`;
+    },
+    props: [
+      { name: 'value', type: 'string', defaultVal: 'primera habilitada', description: 'Nombre (name) de la pestaña activa.' },
+      { name: 'variant', type: 'segmented | underline | pills', defaultVal: 'segmented', description: 'Estilo visual.' },
+      { name: 'orientation', type: 'horizontal | vertical', defaultVal: 'horizontal', description: 'En vertical, las pestañas van a la izquierda y se navega con ↑ ↓.' },
+      { name: 'activation', type: 'auto | manual', defaultVal: 'auto', description: 'auto: las flechas activan; manual: mueven el foco y se activa con Intro o Espacio.' },
+      { name: 'full-width', type: 'boolean', defaultVal: 'false', description: 'Pestañas a partes iguales en todo el ancho.' },
+      { name: 'lazy', type: 'boolean', defaultVal: 'false', description: 'Los paneles con <template> se pintan la primera vez que se abren.' },
+      { name: 'label', type: 'string', defaultVal: "''", description: 'Etiqueta accesible de la lista de pestañas.' },
+      { name: 'Nota de maquetación', type: '—', defaultVal: '—', description: 'Dentro de un grid o flex, dale al contenedor minmax(0, 1fr) o min-width: 0 para que la barra pueda desplazarse en lugar de ensanchar la página.' },
+      { name: 'jv-tab: name / disabled / closable', type: 'string / boolean', defaultVal: "'' / false", description: 'closable muestra una X (y Supr cierra la pestaña).' },
+      { name: 'select(name)', type: 'método', defaultVal: '—', description: 'Activa una pestaña desde código.' },
+    ],
+    events: [
+      { name: 'jv-change', detail: '{ value, previousValue }', description: 'Al cambiar de pestaña.' },
+      { name: 'jv-tab-close', detail: '{ name }', description: 'Al cerrar una pestaña. Cancelable; quitar los elementos es cosa tuya.' },
+      { name: 'jv-tab-show', detail: '{ name, first }', description: 'Desde jv-tab-panel al mostrarse (first = primera vez), para cargar datos bajo demanda.' },
+    ],
     slots: [
-      { name: 'tab', description: 'Elementos `<jv-tab>`.' },
-      { name: '(default)', description: 'Paneles `<jv-tab-panel>`.' },
+      { name: '(default)', description: 'Elementos <jv-tab> y <jv-tab-panel> (las pestañas se colocan solas en la barra).' },
     ],
   },
   {

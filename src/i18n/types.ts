@@ -39,6 +39,7 @@ export interface JvStrings {
     last: string;
     page: (n: number) => string;
   };
+  tabs: { close: string; scrollBack: string; scrollForward: string };
   stepper: {
     label: string;
     step: (n: number) => string;
