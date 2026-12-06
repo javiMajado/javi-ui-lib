@@ -1,6 +1,6 @@
-# @javimajado/jv-ui
+# @javimajado1/jv-ui
 
-[![npm](https://img.shields.io/npm/v/@javimajado/jv-ui)](https://www.npmjs.com/package/@javimajado/jv-ui) [![license](https://img.shields.io/npm/l/@javimajado/jv-ui)](./LICENSE)
+[![npm](https://img.shields.io/npm/v/@javimajado1/jv-ui)](https://www.npmjs.com/package/@javimajado1/jv-ui) [![license](https://img.shields.io/npm/l/@javimajado1/jv-ui)](./LICENSE)
 
 Librería de Web Components (**Lit + TypeScript + CSS Variables**) con estética **Corporate B2B SaaS** (Índigo Profundo & Teal), modo **Claro y Oscuro** desde el día 1 y cero dependencias de frameworks CSS externos. Reutilizable en **Angular**, React, Vue o HTML puro.
 
@@ -9,7 +9,7 @@ Librería de Web Components (**Lit + TypeScript + CSS Variables**) con estética
 Requiere **Node.js 22.12 o superior** (recomendado Node 24 LTS).
 
 ```bash
-npm install @javimajado/jv-ui
+npm install @javimajado1/jv-ui
 ```
 
 ## Sistema de Diseño (Tokens)
@@ -23,7 +23,7 @@ npm install @javimajado/jv-ui
 Cambiar de tema en tiempo de ejecución:
 
 ```ts
-import { setTheme, toggleTheme } from '@javimajado/jv-ui';
+import { setTheme, toggleTheme } from '@javimajado1/jv-ui';
 
 setTheme('dark'); // 'light' | 'dark' | 'system'
 toggleTheme();
@@ -46,19 +46,19 @@ npm run pack:lib    # Compila y genera el paquete .tgz listo para instalar en tu
 1. Instala el paquete (o enlázalo localmente con `npm link` / monorepo / `file:../ui-javi-lib`):
 
 ```bash
-npm install @javimajado/jv-ui
+npm install @javimajado1/jv-ui
 ```
 
 2. Importa los estilos de tokens en `src/styles.css` (o `angular.json`):
 
 ```css
-@import '@javimajado/jv-ui/tokens.css';
+@import '@javimajado1/jv-ui/tokens.css';
 ```
 
 3. Registra los componentes una vez en `src/main.ts` (o donde prefieras):
 
 ```ts
-import '@javimajado/jv-ui';
+import '@javimajado1/jv-ui';
 ```
 
 4. Habilita `CUSTOM_ELEMENTS_SCHEMA` en tus componentes standalone (o módulo):

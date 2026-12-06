@@ -1,6 +1,6 @@
-# Guía de Instalación y Uso de `@javimajado/jv-ui`
+# Guía de Instalación y Uso de `@javimajado1/jv-ui`
 
-Esta guía explica cómo instalar y utilizar **`@javimajado/jv-ui`** en tus proyectos web (especialmente **Angular**, y también **React**, **Vue** o **HTML puro**), tanto en desarrollo local como en repositorios privados o npm.
+Esta guía explica cómo instalar y utilizar **`@javimajado1/jv-ui`** en tus proyectos web (especialmente **Angular**, y también **React**, **Vue** o **HTML puro**), tanto en desarrollo local como en repositorios privados o npm.
 
 ---
 
@@ -10,7 +10,7 @@ Esta guía explica cómo instalar y utilizar **`@javimajado/jv-ui`** en tus proy
 
 ### Opción recomendada — Desde npm
 ```bash
-npm install @javimajado/jv-ui
+npm install @javimajado1/jv-ui
 ```
 
 ### Opción A — Instalación local con `.tgz` (para probar cambios sin publicar)
@@ -20,10 +20,10 @@ En la carpeta de `ui-javi-lib`, genera el paquete distribuible:
 npm run pack:lib
 ```
 
-Esto compila `dist/` y genera un archivo `javimajado-jv-ui-0.1.0.tgz`. Luego, en la carpeta de tu proyecto web (por ejemplo tu app Angular):
+Esto compila `dist/` y genera un archivo `javimajado1-jv-ui-0.1.0.tgz`. Luego, en la carpeta de tu proyecto web (por ejemplo tu app Angular):
 
 ```bash
-npm install ../ui-javi-lib/javimajado-jv-ui-0.1.0.tgz
+npm install ../ui-javi-lib/javimajado1-jv-ui-0.1.0.tgz
 ```
 
 > Cada vez que actualices la librería, vuelve a ejecutar `npm run pack:lib` y reinstala el `.tgz` (o usa la Opción B).
@@ -36,7 +36,7 @@ npm install ../ui-javi-lib/javimajado-jv-ui-0.1.0.tgz
    ```
 2. En tu proyecto consumidor:
    ```bash
-   npm link @javimajado/jv-ui
+   npm link @javimajado1/jv-ui
    ```
 
 ### Opción C — Desde un repositorio Git (GitHub / GitLab / Bitbucket)
@@ -54,14 +54,14 @@ npm install git+https://github.com/javiMajado/javi-ui-lib.git#v0.1.0
 En el archivo `src/styles.css` (o `src/styles.scss`) de tu proyecto Angular:
 
 ```css
-@import '@javimajado/jv-ui/tokens.css';
+@import '@javimajado1/jv-ui/tokens.css';
 ```
 
 ### Paso 2: Registrar los Web Components al arrancar
 En `src/main.ts`:
 
 ```ts
-import '@javimajado/jv-ui';
+import '@javimajado1/jv-ui';
 ```
 
 *(Esto registra automáticamente todas las etiquetas `<jv-button>`, `<jv-input>`, `<jv-card>`, etc. en el navegador).*
@@ -71,7 +71,7 @@ Añade `CUSTOM_ELEMENTS_SCHEMA` en el decorador `@Component`:
 
 ```ts
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { jvToast } from '@javimajado/jv-ui';
+import { jvToast } from '@javimajado1/jv-ui';
 
 @Component({
   selector: 'app-usuarios',
@@ -131,12 +131,12 @@ export class UsuariosComponent {
 ```
 
 ### Paso 4 (Opcional): Usar `formControlName` / `[(ngModel)]` con Reactive Forms
-Crea una directiva standalone en tu app Angular apoyándote en el helper `@javimajado/jv-ui/angular`:
+Crea una directiva standalone en tu app Angular apoyándote en el helper `@javimajado1/jv-ui/angular`:
 
 ```ts
 import { Directive, ElementRef, forwardRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { bindJvControlValueAccessor, type JvFormControlElement } from '@javimajado/jv-ui/angular';
+import { bindJvControlValueAccessor, type JvFormControlElement } from '@javimajado1/jv-ui/angular';
 
 @Directive({
   selector:
@@ -198,8 +198,8 @@ export class JvValueAccessorDirective implements ControlValueAccessor, OnInit, O
 
 ### React / Next.js (18 / 19)
 ```tsx
-import '@javimajado/jv-ui/tokens.css';
-import '@javimajado/jv-ui';
+import '@javimajado1/jv-ui/tokens.css';
+import '@javimajado1/jv-ui';
 
 export function App() {
   return (
@@ -219,8 +219,8 @@ En `vite.config.ts` configura `isCustomElement: (tag) => tag.startsWith('jv-')`:
 
 ```vue
 <script setup lang="ts">
-import '@javimajado/jv-ui/tokens.css';
-import '@javimajado/jv-ui';
+import '@javimajado1/jv-ui/tokens.css';
+import '@javimajado1/jv-ui';
 </script>
 
 <template>
@@ -237,13 +237,13 @@ Importa los archivos mediante `importmap` (para resolver `lit` en el navegador s
     "imports": {
       "lit": "https://esm.sh/lit@3",
       "lit/": "https://esm.sh/lit@3/",
-      "@javimajado/jv-ui": "https://esm.sh/@javimajado/jv-ui@0.1.0"
+      "@javimajado1/jv-ui": "https://esm.sh/@javimajado1/jv-ui@0.1.0"
     }
   }
 </script>
-<link rel="stylesheet" href="https://esm.sh/@javimajado/jv-ui@0.1.0/tokens.css" />
+<link rel="stylesheet" href="https://esm.sh/@javimajado1/jv-ui@0.1.0/tokens.css" />
 <script type="module">
-  import '@javimajado/jv-ui';
+  import '@javimajado1/jv-ui';
 </script>
 
 <jv-button variant="primary">Hola mundo</jv-button>
@@ -255,7 +255,7 @@ Importa los archivos mediante `importmap` (para resolver `lit` en el navegador s
 
 ### Cambiar entre Light / Dark / System
 ```ts
-import { setTheme, toggleTheme } from '@javimajado/jv-ui';
+import { setTheme, toggleTheme } from '@javimajado1/jv-ui';
 
 setTheme('dark');   // 'light' | 'dark' | 'system'
 toggleTheme();      // Alterna entre claro y oscuro

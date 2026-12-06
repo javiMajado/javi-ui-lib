@@ -100,14 +100,14 @@ export class JvDocsInstall extends LitElement {
   }
 
   render() {
-    const packCmd = `npm run pack:lib\n# En tu proyecto web:\nnpm install ../ui-javi-lib/javimajado-jv-ui-0.1.0.tgz`;
-    const linkCmd = `# En ui-javi-lib:\nnpm run build && npm link\n\n# En tu web:\nnpm link @javimajado/jv-ui`;
+    const packCmd = `npm run pack:lib\n# En tu proyecto web:\nnpm install ../ui-javi-lib/javimajado1-jv-ui-0.1.0.tgz`;
+    const linkCmd = `# En ui-javi-lib:\nnpm run build && npm link\n\n# En tu web:\nnpm link @javimajado1/jv-ui`;
     const gitCmd = `npm install git+https://github.com/javiMajado/javi-ui-lib.git#v0.1.0`;
 
-    const angularStyles = `@import '@javimajado/jv-ui/tokens.css';`;
-    const angularMain = `import '@javimajado/jv-ui';`;
+    const angularStyles = `@import '@javimajado1/jv-ui/tokens.css';`;
+    const angularMain = `import '@javimajado1/jv-ui';`;
     const angularComponent = `import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { jvToast } from '@javimajado/jv-ui';
+import { jvToast } from '@javimajado1/jv-ui';
 
 @Component({
   selector: 'app-ejemplo',
@@ -133,8 +133,8 @@ export class EjemploComponent {
   }
 }`;
 
-    const reactCode = `import '@javimajado/jv-ui/tokens.css';
-import '@javimajado/jv-ui';
+    const reactCode = `import '@javimajado1/jv-ui/tokens.css';
+import '@javimajado1/jv-ui';
 
 export function App() {
   return (
@@ -149,18 +149,18 @@ export function App() {
     "imports": {
       "lit": "https://esm.sh/lit@3",
       "lit/": "https://esm.sh/lit@3/",
-      "@javimajado/jv-ui": "https://esm.sh/@javimajado/jv-ui@0.1.0"
+      "@javimajado1/jv-ui": "https://esm.sh/@javimajado1/jv-ui@0.1.0"
     }
   }
 </script>
-<link rel="stylesheet" href="https://esm.sh/@javimajado/jv-ui@0.1.0/tokens.css" />
+<link rel="stylesheet" href="https://esm.sh/@javimajado1/jv-ui@0.1.0/tokens.css" />
 <script type="module">
-  import '@javimajado/jv-ui';
+  import '@javimajado1/jv-ui';
 </script>
 
 <jv-button variant="primary">Hola mundo</jv-button>`;
 
-    const themeCode = `import { setTheme, toggleTheme } from '@javimajado/jv-ui';
+    const themeCode = `import { setTheme, toggleTheme } from '@javimajado1/jv-ui';
 
 setTheme('dark'); // 'light' | 'dark' | 'system'
 toggleTheme();
@@ -176,7 +176,7 @@ toggleTheme();
       <div class="hero">
         <h2>Guía de Instalación en tus Webs</h2>
         <p class="lead">
-          <code>@javimajado/jv-ui</code> se distribuye como Web Components estándar con cero dependencias CSS externas.
+          <code>@javimajado1/jv-ui</code> se distribuye como Web Components estándar con cero dependencias CSS externas.
           Instálala en proyectos <strong>Angular</strong>, <strong>React</strong>, <strong>Vue</strong> o <strong>HTML estático</strong> en menos de 2 minutos.
         </p>
       </div>
