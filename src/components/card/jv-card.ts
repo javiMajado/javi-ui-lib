@@ -70,6 +70,15 @@ export class JvCard extends LitElement {
         gap: 1rem;
       }
 
+      .card-header > div {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      ::slotted([slot='header-actions']) {
+        flex-shrink: 0;
+      }
+
       .card-title {
         margin: 0;
         font-size: 1rem;

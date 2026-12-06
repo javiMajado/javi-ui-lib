@@ -291,27 +291,140 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     tag: 'jv-tooltip',
     title: 'Tooltip',
     category: 'Feedback y Navegación',
-    description: 'Etiqueta flotante informativa al pasar el cursor o enfocar con el teclado.',
+    description:
+      'Etiqueta flotante al pasar el ratón o enfocar con teclado. Se pinta en la capa superior (no la recortan contenedores), cambia de lado si no cabe, se cierra con Escape y admite contenido rico.',
     controls: [
       { key: 'text', label: 'Text', type: 'text' },
       { key: 'placement', label: 'Placement', type: 'select', options: ['top', 'bottom', 'left', 'right'] },
+      { key: 'delay', label: 'Delay (ms)', type: 'select', options: ['0', '150', '400', '800'] },
+      { key: 'disabled', label: 'Disabled', type: 'boolean' },
     ],
-    defaultArgs: { text: 'Exportar informe en PDF', placement: 'top' },
-    renderPreview: (args) => html`
-      <div style="padding:2rem;">
-        <jv-tooltip text=${args.text as string} placement=${args.placement as string}>
-          <jv-button variant="neutral">Pasa el ratón</jv-button>
+    defaultArgs: { text: 'Exportar informe en PDF', placement: 'top', delay: '150', disabled: false },
+    renderPreview: (args, _u, log) => html`
+      <div style="padding:2rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center;justify-content:center;">
+        <jv-tooltip
+          text=${args.text as string}
+          placement=${args.placement as string}
+          delay=${args.delay as string}
+          ?disabled=${Boolean(args.disabled)}
+          @jv-show=${() => log('jv-show')}
+          @jv-hide=${() => log('jv-hide')}
+        >
+          <jv-button variant="neutral"><jv-icon slot="prefix" name="download" size="sm"></jv-icon>Exportar</jv-button>
+        </jv-tooltip>
+        <jv-tooltip placement=${args.placement as string}>
+          <jv-button variant="ghost"><jv-icon slot="prefix" name="info" size="sm"></jv-icon>Contenido rico</jv-button>
+          <div slot="content" style="display:grid;gap:4px;">
+            <strong>Plan Enterprise</strong>
+            <span style="opacity:.8">SSO, auditoría y soporte 24/7.</span>
+          </div>
         </jv-tooltip>
       </div>
     `,
     getCode: (args) =>
-      `<jv-tooltip text="${args.text}" placement="${args.placement}">\n  <jv-button variant="neutral">Acción</jv-button>\n</jv-tooltip>`,
+      `<jv-tooltip text="${args.text}" placement="${args.placement}"${args.delay !== '150' ? ` delay="${args.delay}"` : ''}${args.disabled ? ' disabled' : ''}>\n  <jv-button variant="neutral">Exportar</jv-button>\n</jv-tooltip>\n\n<!-- Contenido rico -->\n<jv-tooltip>\n  <jv-button>Info</jv-button>\n  <div slot="content"><strong>Plan Enterprise</strong> SSO y auditoría.</div>\n</jv-tooltip>`,
     props: [
-      { name: 'text', type: 'string', defaultVal: "''", description: 'Texto del tooltip.' },
-      { name: 'placement', type: 'top | bottom | left | right', defaultVal: 'top', description: 'Posición relativa.' },
+      { name: 'text', type: 'string', defaultVal: "''", description: 'Texto del tooltip. También se anuncia a lectores de pantalla (aria-description del disparador).' },
+      { name: 'placement', type: 'top | bottom | left | right', defaultVal: 'top', description: 'Lado preferido; cambia al opuesto si no cabe.' },
+      { name: 'delay', type: 'number', defaultVal: '150', description: 'Retardo en ms antes de mostrarse.' },
+      { name: 'disabled', type: 'boolean', defaultVal: 'false', description: 'Desactiva el tooltip.' },
+      { name: 'open', type: 'boolean', defaultVal: 'false', description: 'Estado abierto; también con los métodos show() / hide().' },
     ],
-    events: [],
-    slots: [{ name: '(default)', description: 'Elemento disparador.' }],
+    events: [
+      { name: 'jv-show', detail: '—', description: 'Al mostrarse.' },
+      { name: 'jv-hide', detail: '—', description: 'Al ocultarse.' },
+    ],
+    slots: [
+      { name: '(default)', description: 'Elemento disparador.' },
+      { name: 'content', description: 'Contenido rico del tooltip (sustituye a text).' },
+    ],
+  },
+  {
+    id: 'stepper',
+    tag: 'jv-stepper',
+    title: 'Stepper',
+    category: 'Feedback y Navegación',
+    description:
+      'Asistente por pasos con modo lineal, estados (completado, error, deshabilitado), iconos, orientación horizontal o vertical y un evento cancelable para validar antes de avanzar.',
+    controls: [
+      { key: 'orientation', label: 'Orientation', type: 'select', options: ['horizontal', 'vertical'] },
+      { key: 'linear', label: 'Linear', type: 'boolean' },
+      { key: 'icons', label: 'Iconos en los pasos', type: 'boolean' },
+      { key: 'error', label: 'Error en «Plan»', type: 'boolean' },
+    ],
+    defaultArgs: { orientation: 'horizontal', linear: true, icons: true, error: false },
+    renderPreview: (args, _u, log) => {
+      type StepperApi = HTMLElement & { next(): boolean; prev(): boolean; reset(): void };
+      // El explorador vive en Shadow DOM: se localiza el stepper relativo al botón pulsado.
+      const st = (e: Event) =>
+        (e.currentTarget as HTMLElement).parentElement!.previousElementSibling as StepperApi;
+      return html`
+        <div style="width:100%;max-width:760px;">
+          <jv-stepper
+            class="doc-stepper"
+            orientation=${args.orientation as string}
+            ?linear=${Boolean(args.linear)}
+            @jv-step-change=${(e: CustomEvent) => log('jv-step-change', e.detail)}
+          >
+            <jv-step value="cuenta" label="Cuenta" description="Datos de acceso" icon=${args.icons ? 'user' : ''}>
+              <p style="margin:0 0 1rem;">Crea el usuario administrador de la organización.</p>
+            </jv-step>
+            <jv-step value="plan" label="Plan" description="Elige tu tarifa" icon=${args.icons ? 'layers' : ''} ?error=${Boolean(args.error)}>
+              <p style="margin:0 0 1rem;">Starter, Business o Enterprise.</p>
+            </jv-step>
+            <jv-step value="equipo" label="Equipo" optional icon=${args.icons ? 'users' : ''}>
+              <p style="margin:0 0 1rem;">Invita a tus compañeros (puedes hacerlo más tarde).</p>
+            </jv-step>
+            <jv-step value="pago" label="Pago" description="Facturación" icon=${args.icons ? 'credit-card' : ''}>
+              <p style="margin:0 0 1rem;">Método de pago y datos fiscales.</p>
+            </jv-step>
+          </jv-stepper>
+          <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.5rem;">
+            <jv-button variant="ghost" @jv-click=${(e: Event) => st(e).reset()}>Reiniciar</jv-button>
+            <jv-button variant="neutral" @jv-click=${(e: Event) => st(e).prev()}><jv-icon slot="prefix" name="chevron-left" size="sm"></jv-icon>Anterior</jv-button>
+            <jv-button variant="primary" @jv-click=${(e: Event) => st(e).next()}>Siguiente<jv-icon slot="suffix" name="chevron-right" size="sm"></jv-icon></jv-button>
+          </div>
+        </div>
+      `;
+    },
+    getCode: (args, lang) => {
+      const attrs = [`${lang === 'angular' ? '#stepper ' : ''}value="cuenta"`];
+      if (args.orientation === 'vertical') attrs.push('orientation="vertical"');
+      if (args.linear) attrs.push('linear');
+      if (lang === 'angular') attrs.push('(jv-step-change)="onStep($event)"');
+      const ic = (n: string) => (args.icons ? ` icon="${n}"` : '');
+      return `<jv-stepper ${attrs.join(' ')}>
+  <jv-step value="cuenta" label="Cuenta" description="Datos de acceso"${ic('user')}>…</jv-step>
+  <jv-step value="plan" label="Plan"${ic('layers')}>…</jv-step>
+  <jv-step value="equipo" label="Equipo" optional${ic('users')}>…</jv-step>
+  <jv-step value="pago" label="Pago"${ic('credit-card')}>…</jv-step>
+</jv-stepper>
+${lang === 'angular'
+  ? `<jv-button (jv-click)="stepper.next()">Siguiente</jv-button>
+
+// Validar antes de avanzar:
+onStep(e: CustomEvent) {
+  if (e.detail.previousValue === 'cuenta' && this.form.invalid) e.preventDefault();
+}`
+  : `<script>
+  stepper.addEventListener('jv-step-change', (e) => {
+    if (!formularioValido()) e.preventDefault(); // bloquea el cambio
+  });
+</script>`}`;
+    },
+    props: [
+      { name: 'value', type: 'string', defaultVal: 'primer paso', description: 'Valor del paso activo (value del jv-step o su posición 1, 2, 3…).' },
+      { name: 'orientation', type: 'horizontal | vertical', defaultVal: 'horizontal', description: 'En vertical, el contenido aparece bajo su cabecera.' },
+      { name: 'linear', type: 'boolean', defaultVal: 'false', description: 'Solo permite avanzar al siguiente o a pasos ya visitados.' },
+      { name: 'jv-step: label / description', type: 'string', defaultVal: "''", description: 'Texto de la cabecera del paso.' },
+      { name: 'jv-step: icon', type: 'string', defaultVal: "''", description: 'Icono del marcador (jv-icon); si no, número.' },
+      { name: 'jv-step: error / disabled / optional', type: 'boolean', defaultVal: 'false', description: 'Estados del paso.' },
+      { name: 'next() / prev() / goTo(v) / reset()', type: 'método', defaultVal: '—', description: 'Navegación programática; devuelven false si no se pudo.' },
+    ],
+    events: [
+      { name: 'jv-step-change', detail: '{ value, index, previousValue, previousIndex }', description: 'Antes de cambiar de paso. Cancelable con preventDefault().' },
+    ],
+    slots: [{ name: '(default)', description: 'Elementos <jv-step>; el contenido de cada uno se muestra cuando está activo.' }],
   },
   {
     id: 'dropdown',

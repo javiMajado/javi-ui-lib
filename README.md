@@ -181,5 +181,5 @@ export class JvValueAccessorDirective implements ControlValueAccessor {
 
 - **Fundamentos:** `<jv-icon>`, `<jv-button>`, `<jv-badge>`, `<jv-avatar>`, `<jv-spinner>`, `<jv-divider>`
 - **Formularios:** `<jv-input>`, `<jv-textarea>`, `<jv-select>`, `<jv-checkbox>`, `<jv-switch>`, `<jv-radio-group>`, `<jv-radio>`
-- **Layout y Superficies:** `<jv-card>`, `<jv-modal>`, `<jv-drawer>`, `<jv-tabs>`, `<jv-tab>`, `<jv-tab-panel>`, `<jv-accordion>`, `<jv-accordion-item>`
+- **Layout y Superficies:** `<jv-card>`, `<jv-modal>`, `<jv-drawer>`, `<jv-tabs>`, `<jv-tab>`, `<jv-tab-panel>`, `<jv-accordion>`, `<jv-accordion-item>`, `<jv-stepper>`, `<jv-step>`
 - **Feedback y Navegación:** `<jv-alert>`, `jvToast()`, `<jv-tooltip>`, `<jv-dropdown>`, `<jv-table>`

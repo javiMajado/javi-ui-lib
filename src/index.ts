@@ -26,6 +26,8 @@ export * from './components/modal/jv-modal.js';
 export * from './components/drawer/jv-drawer.js';
 export * from './components/tabs/jv-tabs.js';
 export * from './components/accordion/jv-accordion.js';
+export * from './components/stepper/jv-step.js';
+export * from './components/stepper/jv-stepper.js';
 
 // Feedback y Navegación
 export * from './components/alert/jv-alert.js';
