@@ -153,9 +153,11 @@ export class JvPaginator extends LitElement {
     const from = this.total === 0 ? 0 : (page - 1) * this.pageSize + 1;
     const to = Math.min(page * this.pageSize, this.total);
     const fmt = (n: number) => n.toLocaleString('es-ES');
-    const options = this.pageSizeOptions.includes(this.pageSize)
-      ? this.pageSizeOptions
-      : [...this.pageSizeOptions, this.pageSize].sort((a, b) => a - b);
+    // Lista vacía = sin selector. Si el tamaño actual no está entre las opciones, se añade.
+    const options =
+      this.pageSizeOptions.length === 0 || this.pageSizeOptions.includes(this.pageSize)
+        ? this.pageSizeOptions
+        : [...this.pageSizeOptions, this.pageSize].sort((a, b) => a - b);
 
     return html`
       <nav aria-label="Paginación">

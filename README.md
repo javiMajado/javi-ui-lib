@@ -1,237 +1,331 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/javiMajado/javi-ui-lib/main/docs/images/preview.png" alt="Panel de ejemplo construido con jv-ui-kit, en modo claro y oscuro" width="100%">
+
 # jv-ui-kit
 
-[![npm](https://img.shields.io/npm/v/jv-ui-kit)](https://www.npmjs.com/package/jv-ui-kit) [![license](https://img.shields.io/npm/l/jv-ui-kit)](./LICENSE)
+**Componentes web para aplicaciones de empresa: tablas, formularios, modales, gráficos e iconos, con modo claro y oscuro.**
+Funcionan igual en Angular, React, Vue o HTML sin framework.
 
-Librería de Web Components (**Lit + TypeScript + CSS Variables**) con estética **Corporate B2B SaaS** (Índigo Profundo & Teal), modo **Claro y Oscuro** desde el día 1 y cero dependencias de frameworks CSS externos. Reutilizable en **Angular**, React, Vue o HTML puro.
+[![npm](https://img.shields.io/npm/v/jv-ui-kit?color=4338ca&label=npm)](https://www.npmjs.com/package/jv-ui-kit)
+[![descargas](https://img.shields.io/npm/dm/jv-ui-kit?color=0d9488&label=descargas)](https://www.npmjs.com/package/jv-ui-kit)
+[![licencia](https://img.shields.io/npm/l/jv-ui-kit?color=64748b&label=licencia)](https://github.com/javiMajado/javi-ui-lib/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/tipos-TypeScript-2563eb)](https://www.npmjs.com/package/jv-ui-kit)
+[![Lit](https://img.shields.io/badge/Web%20Components-Lit%203-4338ca)](https://lit.dev)
 
-> Antes se publicaba como `@javimajado1/jv-ui`; ese paquete queda obsoleto en favor de `jv-ui-kit`.
+[Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Componentes](#componentes) · [Frameworks](#uso-con-frameworks) · [Gráficos](#gráficos) · [Temas](#temas-y-personalización) · [Guía completa](https://github.com/javiMajado/javi-ui-lib/blob/main/docs/GUIA_INSTALACION.md)
+
+</div>
+
+---
+
+## Por qué jv-ui-kit
+
+- **Un solo paquete para cualquier framework.** Son Web Components estándar (Lit 3): los usas igual en Angular, React, Vue o una página HTML.
+- **Pensado para paneles de empresa.** Tabla con buscador, filtros, paginación, selección y acciones por fila; asistentes por pasos; confirmaciones; gráficos; KPIs con sparklines.
+- **Claro y oscuro desde el primer día.** Todo se basa en variables CSS (`--jv-*`): cambias el tema con una línea y adaptas los colores de tu marca sin tocar los componentes.
+- **2.500 iconos incluidos** (Lucide), cargando solo los que uses.
+- **Accesible.** Navegación con teclado, foco atrapado en modales, `aria-sort` en tablas, tooltips que se cierran con Escape, gráficos con su tabla de datos para lectores de pantalla.
+- **Tipado completo y ligero.** TypeScript estricto, ESM, sin dependencias de CSS externas. Chart.js solo se carga si usas gráficos.
+- **En español.** Textos, formatos de número, moneda y fechas (`es-ES`) listos de serie.
 
 ## Instalación
 
-Requiere **Node.js 22.12 o superior** (recomendado Node 24 LTS).
-
 ```bash
 npm install jv-ui-kit
 ```
 
-## Fuentes
+<sub>También con `pnpm add jv-ui-kit` o `yarn add jv-ui-kit`. Requiere Node.js 22.12 o superior para desarrollar; en el navegador funciona en Chrome, Edge, Firefox y Safari actuales.</sub>
 
-La librería está diseñada con **Inter** (texto) y **JetBrains Mono** (código). Se incluyen en el paquete, autoalojadas: sin peticiones a Google Fonts (mejor para el RGPD y sin depender de un tercero).
+## Primeros pasos
 
-```css
-@import 'jv-ui-kit/tokens.css';
-@import 'jv-ui-kit/fonts.css';   /* opcional */
-```
-
-- Fuentes variables (pesos 100–900) en woff2, solo juegos `latin` y `latin-ext`. Una página típica descarga unos 48 kB de Inter, y 40 kB más si usa la monoespaciada.
-- `font-display: swap`: el texto se ve al instante con la fuente del sistema y cambia cuando Inter está lista.
-- Si no importas `fonts.css`, los componentes usan Inter si ya está en el sistema o la cargas tú, y si no, la fuente del sistema.
-- Licencia: SIL Open Font License 1.1 (en `dist/fonts/`).
-
-## Sistema de Diseño (Tokens)
-
-- **Primario (Índigo Profundo):** `--jv-primary` (`#4338ca` / Dark `#4f46e5`)
-- **Secundario (Teal Corporativo):** `--jv-secondary` (`#0f766e` / Dark `#0d9488`)
-- **Acento:** `--jv-accent` (`#2563eb` / Dark `#3b82f6`)
-- **Bordes:** `--jv-border-width: 1px`, `--jv-border-color` (`#e2e8f0` / Dark `#334155`), radios `6px` / `8px` / `12px`
-- **Sombras:** multicapa suaves y discretas (`--jv-shadow-sm`, `--jv-shadow-md`, `--jv-shadow-lg`)
-
-Cambiar de tema en tiempo de ejecución:
-
-```ts
-import { setTheme, toggleTheme } from 'jv-ui-kit';
-
-setTheme('dark'); // 'light' | 'dark' | 'system'
-toggleTheme();
-```
-
-## Iconos
-
-`<jv-icon>` pinta iconos SVG en línea con `currentColor`: heredan el color y el tamaño del texto. Usa la colección de [Lucide](https://lucide.dev/icons) (más de 2.500 iconos, licencia ISC).
-
-```html
-<jv-icon name="bell"></jv-icon>
-<jv-icon name="circle-check" size="lg" label="Completado"></jv-icon>
-<jv-button><jv-icon slot="prefix" name="download" size="sm"></jv-icon>Exportar</jv-button>
-```
-
-- `size`: `xs` 12px, `sm` 16px, `md` 20px (por defecto), `lg` 24px, `xl` 32px, un número en px o cualquier longitud CSS.
-- `label`: si lo pones, el icono se anuncia a lectores de pantalla; si no, es decorativo.
-- Los iconos que usan los propios componentes (check, x, chevrons, flechas, alertas…) vienen ya registrados.
-
-**Registrar solo los que uses** (recomendado; el bundler descarta el resto):
-
-```ts
-import { registerIcons } from 'jv-ui-kit';
-import { Bell, Download, CircleCheck } from 'lucide';
-
-registerIcons({ Bell, Download, CircleCheck }); // name="bell", "download", "circle-check"
-```
-
-**Registrar todos** (prototipos o uso desde CDN):
-
-```ts
-import { registerAllIcons } from 'jv-ui-kit/icons';
-registerAllIcons();
-```
-
-**Usar otro set de iconos** (Material, el de tu empresa…) con un resolver:
-
-```ts
-import { addIconResolver } from 'jv-ui-kit';
-addIconResolver((name) => misIconos[name]); // formato [tag, attrs][] sobre un viewBox 24x24
-```
-
-## Gráficos
-
-Dos piezas, según lo que necesites:
-
-- **`<jv-sparkline>`** (incluida en el paquete, sin dependencias): mini gráfico SVG para tarjetas y tablas.
-- **`<jv-chart>`** (entrada aparte, sobre [Chart.js](https://www.chartjs.org/)): barras, líneas, áreas, tartas, donuts, radar, polar y gráficos mixtos, con el tema de jv-ui aplicado y cambio automático claro/oscuro.
-
-```bash
-npm install chart.js   # solo si usas <jv-chart>
-```
-
-```ts
-import 'jv-ui-kit/charts';
-```
-
-```html
-<jv-sparkline values="12,18,15,22,27,31" type="area" show-last></jv-sparkline>
-
-<jv-chart type="bar" value-format="currency" height="320px" label="Ingresos mensuales"></jv-chart>
-<script type="module">
-  document.querySelector('jv-chart').data = {
-    labels: ['Ene', 'Feb', 'Mar'],
-    datasets: [
-      { label: 'Ingresos', data: [42000, 48000, 51000] },
-      { label: 'Objetivo', data: [45000, 47000, 50000], type: 'line' },
-    ],
-  };
-</script>
-```
-
-- Los colores salen de la paleta `--jv-chart-1` … `--jv-chart-8` (con versión oscura). También puedes usar `var(--jv-…)` en los colores de un dataset y seguirán al tema.
-- `value-format="number | currency | percent"` formatea ejes y tooltips en español; `stacked`, `horizontal` y `area` cubren las variantes habituales.
-- Las `options` de Chart.js que pases se mezclan por encima de las de jv-ui. Evento `jv-chart-click` con la serie y el punto pulsados.
-
-## Storybook / Explorador de Componentes y Scripts
-
-```bash
-npm install
-npm run storybook   # Abre el explorador interactivo estilo Storybook + Guía de Instalación
-npm run build       # Compila la librería en dist/
-npm run build:docs  # Genera la web estática de documentación en docs-dist/
-npm run pack:lib    # Compila y genera el paquete .tgz listo para instalar en tus webs
-```
-
-> Consulta la guía paso a paso completa en [docs/GUIA_INSTALACION.md](./docs/GUIA_INSTALACION.md).
-
-## Integración en Angular (16–19+)
-
-1. Instala el paquete (o enlázalo localmente con `npm link` / monorepo / `file:../ui-javi-lib`):
-
-```bash
-npm install jv-ui-kit
-```
-
-2. Importa los estilos de tokens en `src/styles.css` (o `angular.json`):
+**1. Estilos globales** (en `styles.css`, o donde cargues tu CSS global):
 
 ```css
-@import 'jv-ui-kit/tokens.css';
-@import 'jv-ui-kit/fonts.css'; /* Inter y JetBrains Mono autoalojadas (opcional) */
+@import 'jv-ui-kit/tokens.css';  /* colores, tipografía y modo claro/oscuro */
+@import 'jv-ui-kit/fonts.css';   /* opcional: Inter y JetBrains Mono autoalojadas */
 ```
 
-3. Registra los componentes una vez en `src/main.ts` (o donde prefieras):
+**2. Registra los componentes** una vez al arrancar la aplicación:
 
 ```ts
 import 'jv-ui-kit';
 ```
 
-4. Habilita `CUSTOM_ELEMENTS_SCHEMA` en tus componentes standalone (o módulo):
+**3. Úsalos** como cualquier etiqueta HTML:
+
+```html
+<jv-card title="Nuevo cliente">
+  <jv-input label="Empresa" placeholder="Iberia Tech S.L." required></jv-input>
+  <jv-button slot="footer" variant="primary">
+    <jv-icon slot="prefix" name="save"></jv-icon>Guardar
+  </jv-button>
+</jv-card>
+```
+
+Los componentes emiten eventos con prefijo `jv-` (`jv-click`, `jv-change`, `jv-input`…) que atraviesan el Shadow DOM, así que puedes escucharlos desde cualquier framework.
+
+## Componentes
+
+| Categoría | Componentes |
+| --- | --- |
+| **Fundamentos** | `jv-button` · `jv-icon` · `jv-badge` · `jv-avatar` · `jv-spinner` · `jv-divider` · `jv-sparkline` |
+| **Formularios** | `jv-input` · `jv-textarea` · `jv-select` · `jv-checkbox` · `jv-switch` · `jv-radio-group` / `jv-radio` |
+| **Layout** | `jv-card` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` |
+| **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-alert` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-dropdown` |
+| **Gráficos** | `jv-chart` (barras, líneas, áreas, donut, radar, mixtos) |
+
+Los controles de formulario se integran con `<form>` nativos (`ElementInternals`): envían su valor y participan en la validación como un `<input>`.
+
+### Tabla de datos
+
+Búsqueda sin acentos, filtros por columna, orden, paginación, selección y celdas con iconos, badges, avatares y botones:
+
+```ts
+const tabla = document.querySelector('jv-table');
+
+tabla.columns = [
+  { key: 'cliente', label: 'Cliente', type: 'avatar', sortable: true },
+  { key: 'estado', label: 'Estado', type: 'badge', badge: { Activo: 'success', Baja: 'danger' } },
+  { key: 'mrr', label: 'MRR', type: 'number', sortable: true, format: (v) => `${v} €` },
+  {
+    key: 'acciones', label: 'Acciones', type: 'actions',
+    actions: [
+      { id: 'editar', label: 'Editar', icon: 'pencil' },
+      { id: 'eliminar', label: 'Eliminar', icon: 'trash-2', danger: true },
+    ],
+  },
+];
+tabla.data = clientes;
+tabla.addEventListener('jv-row-action', (e) => console.log(e.detail.action, e.detail.row));
+```
+
+```html
+<jv-table searchable selectable="multiple" page-size="10"></jv-table>
+```
+
+¿Datos en el servidor? Con `lazy` la tabla no procesa nada y emite `jv-query` con la búsqueda, los filtros, el orden y la página para que tu API devuelva el resultado.
+
+### Confirmaciones
+
+```ts
+import { jvConfirm, jvToast } from 'jv-ui-kit';
+
+const ok = await jvConfirm({
+  title: '¿Eliminar el cliente?',
+  message: 'Se borrarán también sus facturas. No se puede deshacer.',
+  variant: 'danger',
+  onConfirm: () => api.eliminar(id),   // el botón muestra carga mientras tanto
+});
+if (ok) jvToast({ title: 'Cliente eliminado', message: 'Listo.', variant: 'success' });
+```
+
+### Asistente por pasos
+
+```html
+<jv-stepper linear>
+  <jv-step value="cuenta" label="Cuenta" icon="user">…</jv-step>
+  <jv-step value="plan" label="Plan" icon="layers">…</jv-step>
+  <jv-step value="pago" label="Pago" icon="credit-card">…</jv-step>
+</jv-stepper>
+```
+
+El evento `jv-step-change` es cancelable: llama a `preventDefault()` para no avanzar si el paso no es válido.
+
+## Uso con frameworks
+
+<details>
+<summary><strong>Angular (16 o superior)</strong></summary>
+
+```ts
+// main.ts
+import 'jv-ui-kit';
+```
 
 ```ts
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 @Component({
-  selector: 'app-demo',
+  selector: 'app-clientes',
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <jv-card title="Hola desde Angular">
-      <jv-input
-        label="Usuario"
-        [value]="username"
-        (jv-input)="username = $any($event).detail.value"
-      ></jv-input>
-      <jv-button variant="primary" (jv-click)="guardar()">Guardar</jv-button>
-    </jv-card>
+    <jv-input label="Nombre" [value]="nombre" (jv-input)="nombre = $any($event).detail.value"></jv-input>
+    <jv-button variant="primary" (jv-click)="guardar()">Guardar</jv-button>
   `,
 })
-export class DemoComponent {
-  username = '';
-  guardar() {
-    console.log(this.username);
-  }
+export class ClientesComponent {
+  nombre = '';
+  guardar() {}
 }
 ```
 
-5. **(Opcional) Directiva `ControlValueAccessor` para `formControlName` / `[(ngModel)]`:**
+Para `formControlName` y `[(ngModel)]`, el paquete incluye `bindJvControlValueAccessor` en `jv-ui-kit/angular`. La directiva completa, lista para copiar, está en la [guía de Angular](https://github.com/javiMajado/javi-ui-lib/blob/main/docs/GUIA_INSTALACION.md#paso-4-opcional-usar-formcontrolname--ngmodel-con-reactive-forms).
+
+</details>
+
+<details>
+<summary><strong>React 19</strong></summary>
+
+```tsx
+import 'jv-ui-kit/tokens.css';
+import 'jv-ui-kit';
+
+export function App() {
+  return (
+    <jv-card title="Panel React">
+      <jv-button variant="primary" onjv-click={() => alert('¡Hola!')}>Acción</jv-button>
+    </jv-card>
+  );
+}
+```
+
+React 19 pasa propiedades y eventos personalizados a los Web Components. En React 18, usa `ref` + `addEventListener('jv-click', …)`.
+
+</details>
+
+<details>
+<summary><strong>Vue 3</strong></summary>
 
 ```ts
-import { Directive, ElementRef, forwardRef, HostListener, inject } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+// vite.config.ts
+vue({ template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('jv-') } } })
+```
 
-@Directive({
-  selector: 'jv-input[formControlName], jv-input[ngModel], jv-textarea[formControlName], jv-select[formControlName], jv-radio-group[formControlName]',
-  standalone: true,
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => JvValueAccessorDirective),
-      multi: true,
-    },
+```vue
+<script setup lang="ts">
+import 'jv-ui-kit';
+</script>
+
+<template>
+  <jv-button variant="primary" @jv-click="guardar">Guardar</jv-button>
+</template>
+```
+
+</details>
+
+<details>
+<summary><strong>HTML sin bundler (CDN)</strong></summary>
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/fonts.css" />
+<script type="module">
+  import 'https://cdn.jsdelivr.net/npm/jv-ui-kit@0/+esm';
+</script>
+
+<jv-button variant="primary">Hola mundo</jv-button>
+```
+
+jsDelivr resuelve las dependencias (`lit`, `lucide`) automáticamente. En producción, fija la versión exacta (`jv-ui-kit@0.3.0`).
+
+</details>
+
+## Iconos
+
+`<jv-icon>` pinta SVG en línea que hereda el color y el tamaño del texto. Los iconos que usan los propios componentes ya vienen registrados; el resto de la colección de [Lucide](https://lucide.dev/icons) se registra a demanda:
+
+```ts
+import { registerIcons } from 'jv-ui-kit';
+import { Bell, Download, Rocket } from 'lucide';
+
+registerIcons({ Bell, Download, Rocket });   // solo estos entran en tu bundle
+```
+
+```html
+<jv-icon name="bell"></jv-icon>
+<jv-icon name="rocket" size="lg" label="Despegar"></jv-icon>
+```
+
+Para prototipos, `registerAllIcons()` desde `jv-ui-kit/icons` registra los 2.500. Con `addIconResolver()` puedes conectar cualquier otro set de iconos.
+
+## Gráficos
+
+`<jv-chart>` envuelve [Chart.js](https://www.chartjs.org/) con el tema de jv-ui-kit: paleta propia, tipografía, tooltips formateados en español y cambio automático entre claro y oscuro. Está en una entrada aparte para que Chart.js solo se cargue si lo usas:
+
+```bash
+npm install chart.js
+```
+
+```ts
+import 'jv-ui-kit/charts';
+
+grafico.data = {
+  labels: ['Ene', 'Feb', 'Mar'],
+  datasets: [
+    { label: 'Ingresos', data: [42000, 48000, 51000] },
+    { label: 'Objetivo', data: [45000, 47000, 50000], type: 'line' },
   ],
-})
-export class JvValueAccessorDirective implements ControlValueAccessor {
-  private el = inject(ElementRef<HTMLElement & { value: string; disabled: boolean }>);
-  private onChange: (val: string) => void = () => {};
-  private onTouched: () => void = () => {};
+};
+```
 
-  writeValue(val: string | null): void {
-    this.el.nativeElement.value = val ?? '';
-  }
+```html
+<jv-chart id="grafico" type="bar" value-format="currency" height="320px" label="Ingresos mensuales"></jv-chart>
 
-  registerOnChange(fn: (val: string) => void): void {
-    this.onChange = fn;
-  }
+<!-- Sin dependencias, en el paquete principal: -->
+<jv-sparkline values="12,18,15,22,27,31" type="area" show-last></jv-sparkline>
+```
 
-  registerOnTouched(fn: () => void): void {
-    this.onTouched = fn;
-  }
+Tipos: `bar`, `line`, `pie`, `doughnut`, `radar`, `polarArea`, `scatter`, `bubble` y mixtos. Variantes con `stacked`, `horizontal` y `area`.
 
-  setDisabledState(isDisabled: boolean): void {
-    this.el.nativeElement.disabled = isDisabled;
-  }
+## Temas y personalización
 
-  @HostListener('jv-input', ['$event'])
-  @HostListener('jv-change', ['$event'])
-  handleValue(event: CustomEvent<{ value: string }>) {
-    this.onChange(event.detail?.value ?? '');
-  }
+```ts
+import { setTheme, toggleTheme } from 'jv-ui-kit';
 
-  @HostListener('focusout')
-  handleBlur() {
-    this.onTouched();
-  }
+setTheme('dark');     // 'light' | 'dark' | 'system'
+toggleTheme();
+```
+
+Para adaptar la librería a tu marca, sobrescribe las variables que necesites después de importar `tokens.css`:
+
+```css
+:root {
+  --jv-primary: #0f766e;
+  --jv-primary-hover: #115e59;
+  --jv-radius-md: 6px;
+  --jv-chart-1: #0f766e;   /* primer color de los gráficos */
 }
 ```
 
-## Catálogo de Componentes
+| Grupo | Variables principales |
+| --- | --- |
+| Marca | `--jv-primary`, `--jv-secondary`, `--jv-accent` |
+| Superficies y texto | `--jv-bg`, `--jv-surface`, `--jv-ink`, `--jv-ink-muted`, `--jv-border-color` |
+| Estados | `--jv-success`, `--jv-warning`, `--jv-danger`, `--jv-info` |
+| Forma | `--jv-radius-sm/md/lg`, `--jv-shadow-sm/md/lg` |
+| Gráficos | `--jv-chart-1` … `--jv-chart-8` |
+| Tipografía | `--jv-font-sans`, `--jv-font-mono` |
 
-- **Fundamentos:** `<jv-icon>`, `<jv-button>`, `<jv-badge>`, `<jv-avatar>`, `<jv-spinner>`, `<jv-divider>`
-- **Formularios:** `<jv-input>`, `<jv-textarea>`, `<jv-select>`, `<jv-checkbox>`, `<jv-switch>`, `<jv-radio-group>`, `<jv-radio>`
-- **Layout y Superficies:** `<jv-card>`, `<jv-modal>`, `<jv-drawer>`, `<jv-tabs>`, `<jv-tab>`, `<jv-tab-panel>`, `<jv-accordion>`, `<jv-accordion-item>`, `<jv-stepper>`, `<jv-step>`
-- **Feedback y Navegación:** `<jv-alert>`, `jvToast()`, `jvConfirm()`, `<jv-tooltip>`, `<jv-dropdown>`, `<jv-table>` (buscador, filtros, paginación, selección, celdas con iconos y acciones), `<jv-paginator>`
-- **Gráficos:** `<jv-chart>` (Chart.js, entrada `jv-ui-kit/charts`), `<jv-sparkline>`
+Cada variable tiene su versión oscura, así que tus cambios funcionan en los dos temas.
+
+## Fuentes
+
+`jv-ui-kit/fonts.css` incluye Inter y JetBrains Mono **autoalojadas**: sin peticiones a Google Fonts (mejor para el RGPD). Son fuentes variables en woff2 con solo los caracteres latinos; una página típica descarga unos 48 kB. Es opcional: sin ella, los componentes usan la fuente del sistema.
+
+## Accesibilidad
+
+- Todos los controles son accesibles con teclado y muestran el foco con claridad.
+- Los modales atrapan el foco, lo devuelven al cerrar y, en acciones peligrosas, lo colocan en «Cancelar».
+- Las tablas anuncian el orden (`aria-sort`) y la selección; los iconos decorativos se ocultan a lectores de pantalla.
+- Los tooltips se pueden recorrer con el ratón y se cierran con Escape (WCAG 1.4.13).
+- Los gráficos exponen sus datos en una tabla oculta para lectores de pantalla.
+- Se respeta `prefers-reduced-motion`.
+
+## Desarrollo
+
+```bash
+git clone https://github.com/javiMajado/javi-ui-lib.git
+cd javi-ui-lib
+npm install
+npm run dev          # explorador de componentes con ejemplos editables
+npm test             # tests (Vitest)
+npm run build        # compila la librería en dist/
+```
+
+## Licencia
+
+[MIT](https://github.com/javiMajado/javi-ui-lib/blob/main/LICENSE) © Javi Majado.
+Incluye los iconos de [Lucide](https://lucide.dev) (ISC) y las fuentes Inter y JetBrains Mono (SIL Open Font License 1.1).
+
+<sub>Antes se publicaba como `@javimajado1/jv-ui`. Ese paquete está obsoleto: instala `jv-ui-kit`.</sub>

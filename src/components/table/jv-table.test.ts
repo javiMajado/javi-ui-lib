@@ -126,6 +126,15 @@ describe('<jv-table> v2', () => {
     expect(q.page).toBe(4);
   });
 
+  it('oculta el selector de filas con page-size-options vacío', async () => {
+    const el = await mount('page-size="5"');
+    el.pageSizeOptions = [];
+    await el.updateComplete;
+    const pag = el.shadowRoot!.querySelector('jv-paginator')!;
+    await pag.updateComplete;
+    expect(pag.shadowRoot!.querySelector('.size')).toBeNull();
+  });
+
   it('pinta esqueletos mientras carga', async () => {
     const el = await mount('loading page-size="4"');
     expect(el.shadowRoot!.querySelectorAll('.sk').length).toBeGreaterThan(0);

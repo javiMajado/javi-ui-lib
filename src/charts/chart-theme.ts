@@ -172,7 +172,18 @@ export function buildDefaultOptions(i: BuildOptionsInput): AnyRecord {
       legend: {
         display: !i.hideLegend && (isCircular(i.type) || i.datasetCount > 1),
         position: 'bottom',
-        labels: { color: theme.muted, usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 16, font },
+        labels: {
+          color: theme.muted,
+          usePointStyle: true,
+          pointStyle: 'circle',
+          boxWidth: 8,
+          boxHeight: 8,
+          padding: 16,
+          font,
+          // La leyenda sigue el orden de los datasets aunque `order` cambie el de dibujo.
+          sort: (a: AnyRecord, b: AnyRecord) =>
+            ((a.datasetIndex as number) ?? (a.index as number) ?? 0) - ((b.datasetIndex as number) ?? (b.index as number) ?? 0),
+        },
       },
       tooltip: {
         backgroundColor: theme.ink,
@@ -184,6 +195,7 @@ export function buildDefaultOptions(i: BuildOptionsInput): AnyRecord {
         cornerRadius: 6,
         boxPadding: 4,
         usePointStyle: true,
+        itemSort: (a: AnyRecord, b: AnyRecord) => (a.datasetIndex as number) - (b.datasetIndex as number),
         callbacks: {
           label: (ctx: AnyRecord) => {
             const name = ((ctx.dataset as AnyRecord)?.label as string) || (ctx.label as string) || '';

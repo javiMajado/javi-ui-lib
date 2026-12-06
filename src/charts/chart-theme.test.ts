@@ -102,3 +102,12 @@ describe('resolveCssVarColors', () => {
     expect(out.datasets[1].order).toBe(-1);
   });
 });
+
+describe('orden de leyenda y tooltip', () => {
+  it('siguen el orden de los datasets', () => {
+    const o = buildDefaultOptions({ type: 'bar', theme, format: fmt, datasetCount: 2 }) as any;
+    const items = [{ datasetIndex: 1 }, { datasetIndex: 0 }];
+    expect([...items].sort(o.plugins.legend.labels.sort).map((x) => x.datasetIndex)).toEqual([0, 1]);
+    expect([...items].sort(o.plugins.tooltip.itemSort).map((x) => x.datasetIndex)).toEqual([0, 1]);
+  });
+});

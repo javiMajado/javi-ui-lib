@@ -284,6 +284,10 @@ export class JvTable extends LitElement {
         max-width: 100%;
       }
 
+      .cell.person {
+        white-space: nowrap;
+      }
+
       .cell jv-icon {
         color: var(--jv-ink-muted, #475569);
       }
@@ -586,7 +590,7 @@ export class JvTable extends LitElement {
           : html`<jv-icon class="no" name="minus" size="sm" label="No"></jv-icon>`;
       case 'avatar': {
         const src = col.avatarSrc ? String(getValue(row, col.avatarSrc) ?? '') : '';
-        return html`<span class="cell"
+        return html`<span class="cell person"
           ><jv-avatar name=${text} src=${src} size="sm" shape="circle"></jv-avatar><span>${text}</span></span
         >`;
       }

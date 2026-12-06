@@ -1,7 +1,7 @@
 {
   "name": "jv-ui-kit",
   "version": "0.3.0",
-  "description": "Librería de componentes Web Components (Lit) con estética Corporate B2B SaaS y Design Tokens claro/oscuro, reutilizable en Angular, React, Vue y HTML.",
+  "description": "Componentes web (Lit) para aplicaciones de empresa: tabla de datos, formularios, modales, stepper, gráficos e iconos, con modo claro y oscuro. Funcionan en Angular, React, Vue y HTML.",
   "author": "Javi Majado (https://github.com/javiMajado)",
   "repository": {
     "type": "git",
@@ -23,7 +23,11 @@
     "icons",
     "lucide",
     "charts",
-    "chart.js"
+    "chart.js",
+    "typescript",
+    "web components",
+    "admin",
+    "dashboard"
   ],
   "type": "module",
   "sideEffects": [
@@ -60,6 +64,7 @@
     "!dist/**/*.map",
     "README.md",
     "LICENSE",
+    "CHANGELOG.md",
     "docs/GUIA_INSTALACION.md"
   ],
   "engines": {
