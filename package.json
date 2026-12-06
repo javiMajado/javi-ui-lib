@@ -40,6 +40,7 @@
       "import": "./dist/jv-ui.js"
     },
     "./tokens.css": "./dist/tokens.css",
+    "./fonts.css": "./dist/fonts.css",
     "./angular": {
       "types": "./dist/angular/index.d.ts",
       "import": "./dist/angular/index.js"
@@ -76,7 +77,8 @@
     "prepublishOnly": "npm run build",
     "build:types": "tsc --emitDeclarationOnly",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "fonts": "node scripts/sync-fonts.mjs"
   },
   "dependencies": {
     "lit": "^3.3.3",
@@ -91,6 +93,8 @@
     }
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@typescript/typescript6": "^6.0.2",
     "chart.js": "^4.6.3",
     "happy-dom": "^21.0.4",

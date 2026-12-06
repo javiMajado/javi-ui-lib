@@ -55,6 +55,7 @@ En el archivo `src/styles.css` (o `src/styles.scss`) de tu proyecto Angular:
 
 ```css
 @import '@javimajado1/jv-ui/tokens.css';
+@import '@javimajado1/jv-ui/fonts.css'; /* Inter y JetBrains Mono autoalojadas (opcional) */
 ```
 
 ### Paso 2: Registrar los Web Components al arrancar
@@ -199,6 +200,7 @@ export class JvValueAccessorDirective implements ControlValueAccessor, OnInit, O
 ### React / Next.js (18 / 19)
 ```tsx
 import '@javimajado1/jv-ui/tokens.css';
+import '@javimajado1/jv-ui/fonts.css';
 import '@javimajado1/jv-ui';
 
 export function App() {
@@ -229,21 +231,17 @@ import '@javimajado1/jv-ui';
 ```
 
 ### HTML estático / Sin bundler
-Importa los archivos mediante `importmap` (para resolver `lit` en el navegador sin bundler):
+Carga la librería directamente desde jsDelivr, sin instalar nada:
 
 ```html
-<script type="importmap">
-  {
-    "imports": {
-      "lit": "https://esm.sh/lit@3",
-      "lit/": "https://esm.sh/lit@3/",
-      "@javimajado1/jv-ui": "https://esm.sh/@javimajado1/jv-ui@0.1.0"
-    }
-  }
-</script>
-<link rel="stylesheet" href="https://esm.sh/@javimajado1/jv-ui@0.1.0/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/dist/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/dist/fonts.css" />
 <script type="module">
-  import '@javimajado1/jv-ui';
+  // jsDelivr resuelve lit y lucide automáticamente con /+esm
+  import 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/+esm';
+  // Opcional: toda la colección de iconos
+  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/dist/icons.js/+esm';
+  registerAllIcons();
 </script>
 
 <jv-button variant="primary">Hola mundo</jv-button>
@@ -352,3 +350,19 @@ import '@javimajado1/jv-ui/charts';
 - Los colores salen de la paleta `--jv-chart-1` … `--jv-chart-8` (con versión oscura). También puedes usar `var(--jv-…)` en los colores de un dataset y seguirán al tema.
 - `value-format="number | currency | percent"` formatea ejes y tooltips en español; `stacked`, `horizontal` y `area` cubren las variantes habituales.
 - Las `options` de Chart.js que pases se mezclan por encima de las de jv-ui. Evento `jv-chart-click` con la serie y el punto pulsados.
+
+---
+
+## 7. Fuentes
+
+La librería está diseñada con **Inter** (texto) y **JetBrains Mono** (código). Se incluyen en el paquete, autoalojadas: sin peticiones a Google Fonts (mejor para el RGPD y sin depender de un tercero).
+
+```css
+@import '@javimajado1/jv-ui/tokens.css';
+@import '@javimajado1/jv-ui/fonts.css';   /* opcional */
+```
+
+- Fuentes variables (pesos 100–900) en woff2, solo juegos `latin` y `latin-ext`. Una página típica descarga unos 48 kB de Inter, y 40 kB más si usa la monoespaciada.
+- `font-display: swap`: el texto se ve al instante con la fuente del sistema y cambia cuando Inter está lista.
+- Si no importas `fonts.css`, los componentes usan Inter si ya está en el sistema o la cargas tú, y si no, la fuente del sistema.
+- Licencia: SIL Open Font License 1.1 (en `dist/fonts/`).

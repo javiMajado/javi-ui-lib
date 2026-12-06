@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 import { resolve } from 'node:path';
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync } from 'node:fs';
 
 export default defineConfig(({ mode }) => {
   const isPlayground = mode === 'playground';
@@ -35,13 +35,20 @@ export default defineConfig(({ mode }) => {
         bundleTypes: false,
       }),
       {
-        name: 'copy-tokens-css',
+        name: 'copy-tokens-and-fonts',
         closeBundle() {
           mkdirSync(resolve(import.meta.dirname, 'dist'), { recursive: true });
           copyFileSync(
             resolve(import.meta.dirname, 'src/styles/tokens.css'),
             resolve(import.meta.dirname, 'dist/tokens.css')
           );
+          copyFileSync(
+            resolve(import.meta.dirname, 'src/styles/fonts.css'),
+            resolve(import.meta.dirname, 'dist/fonts.css')
+          );
+          cpSync(resolve(import.meta.dirname, 'src/styles/fonts'), resolve(import.meta.dirname, 'dist/fonts'), {
+            recursive: true,
+          });
         },
       },
     ],

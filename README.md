@@ -12,6 +12,20 @@ Requiere **Node.js 22.12 o superior** (recomendado Node 24 LTS).
 npm install @javimajado1/jv-ui
 ```
 
+## Fuentes
+
+La librería está diseñada con **Inter** (texto) y **JetBrains Mono** (código). Se incluyen en el paquete, autoalojadas: sin peticiones a Google Fonts (mejor para el RGPD y sin depender de un tercero).
+
+```css
+@import '@javimajado1/jv-ui/tokens.css';
+@import '@javimajado1/jv-ui/fonts.css';   /* opcional */
+```
+
+- Fuentes variables (pesos 100–900) en woff2, solo juegos `latin` y `latin-ext`. Una página típica descarga unos 48 kB de Inter, y 40 kB más si usa la monoespaciada.
+- `font-display: swap`: el texto se ve al instante con la fuente del sistema y cambia cuando Inter está lista.
+- Si no importas `fonts.css`, los componentes usan Inter si ya está en el sistema o la cargas tú, y si no, la fuente del sistema.
+- Licencia: SIL Open Font License 1.1 (en `dist/fonts/`).
+
 ## Sistema de Diseño (Tokens)
 
 - **Primario (Índigo Profundo):** `--jv-primary` (`#4338ca` / Dark `#4f46e5`)
@@ -124,6 +138,7 @@ npm install @javimajado1/jv-ui
 
 ```css
 @import '@javimajado1/jv-ui/tokens.css';
+@import '@javimajado1/jv-ui/fonts.css'; /* Inter y JetBrains Mono autoalojadas (opcional) */
 ```
 
 3. Registra los componentes una vez en `src/main.ts` (o donde prefieras):

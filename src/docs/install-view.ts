@@ -104,7 +104,7 @@ export class JvDocsInstall extends LitElement {
     const linkCmd = `# En ui-javi-lib:\nnpm run build && npm link\n\n# En tu web:\nnpm link @javimajado1/jv-ui`;
     const gitCmd = `npm install git+https://github.com/javiMajado/javi-ui-lib.git#v0.1.0`;
 
-    const angularStyles = `@import '@javimajado1/jv-ui/tokens.css';`;
+    const angularStyles = `@import '@javimajado1/jv-ui/tokens.css';\n@import '@javimajado1/jv-ui/fonts.css'; /* Inter y JetBrains Mono autoalojadas (opcional) */`;
     const angularMain = `import '@javimajado1/jv-ui';`;
     const angularComponent = `import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { jvToast } from '@javimajado1/jv-ui';
@@ -134,6 +134,7 @@ export class EjemploComponent {
 }`;
 
     const reactCode = `import '@javimajado1/jv-ui/tokens.css';
+import '@javimajado1/jv-ui/fonts.css';
 import '@javimajado1/jv-ui';
 
 export function App() {
@@ -144,18 +145,14 @@ export function App() {
   );
 }`;
 
-    const htmlCode = `<script type="importmap">
-  {
-    "imports": {
-      "lit": "https://esm.sh/lit@3",
-      "lit/": "https://esm.sh/lit@3/",
-      "@javimajado1/jv-ui": "https://esm.sh/@javimajado1/jv-ui@0.1.0"
-    }
-  }
-</script>
-<link rel="stylesheet" href="https://esm.sh/@javimajado1/jv-ui@0.1.0/tokens.css" />
+    const htmlCode = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/dist/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/dist/fonts.css" />
 <script type="module">
-  import '@javimajado1/jv-ui';
+  // jsDelivr resuelve lit y lucide automáticamente con /+esm
+  import 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/+esm';
+  // Opcional: toda la colección de iconos
+  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/@javimajado1/jv-ui@0.2.0/dist/icons.js/+esm';
+  registerAllIcons();
 </script>
 
 <jv-button variant="primary">Hola mundo</jv-button>`;
