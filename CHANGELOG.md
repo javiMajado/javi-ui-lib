@@ -7,6 +7,8 @@ Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog]
 ### Añadido
 - **Idiomas**: `configureJvUi({ locale, strings })` con catálogos de español (por defecto) e inglés, `locale: 'auto'`, `registerJvLocale()` para añadir idiomas y cambio en vivo de los componentes montados. El locale también controla el formato de números, fechas y el orden alfabético de la tabla, el paginador, los gráficos y la sparkline.
 
+- **Integración continua**: tests, tipos y build en cada push (Node 22 y 24) y publicación automática en npm al subir una etiqueta `v*`, con trusted publishing, provenance y release en GitHub con las notas del CHANGELOG.
+
 ### Cambiado
 - Los valores por defecto de `cancel-text` (modal), `empty-text` y `search-placeholder` (tabla), `label` (dropdown, spinner), `placeholder` (select) y `locale` (tabla, gráfico) pasan a ser vacíos y se toman del idioma configurado. Si los indicas, siguen teniendo prioridad.
 

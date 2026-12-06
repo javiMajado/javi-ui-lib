@@ -10,6 +10,7 @@ Funcionan igual en Angular, React, Vue o HTML sin framework.
 [![npm](https://img.shields.io/npm/v/jv-ui-kit?color=4338ca&label=npm)](https://www.npmjs.com/package/jv-ui-kit)
 [![descargas](https://img.shields.io/npm/dm/jv-ui-kit?color=0d9488&label=descargas)](https://www.npmjs.com/package/jv-ui-kit)
 [![licencia](https://img.shields.io/npm/l/jv-ui-kit?color=64748b&label=licencia)](https://github.com/javiMajado/javi-ui-lib/blob/main/LICENSE)
+[![CI](https://github.com/javiMajado/javi-ui-lib/actions/workflows/ci.yml/badge.svg)](https://github.com/javiMajado/javi-ui-lib/actions/workflows/ci.yml)
 [![TypeScript](https://img.shields.io/badge/tipos-TypeScript-2563eb)](https://www.npmjs.com/package/jv-ui-kit)
 [![Lit](https://img.shields.io/badge/Web%20Components-Lit%203-4338ca)](https://lit.dev)
 
@@ -347,6 +348,15 @@ npm install
 npm run dev          # explorador de componentes con ejemplos editables
 npm test             # tests (Vitest)
 npm run build        # compila la librería en dist/
+```
+
+### Publicar una versión
+
+Las versiones se publican solas desde GitHub Actions, con *trusted publishing* (sin tokens) y *provenance* verificable en npm:
+
+```bash
+npm version minor        # o patch / major: pasa «[Sin publicar]» del CHANGELOG a la nueva versión
+git push --follow-tags   # la etiqueta vX.Y.Z lanza los tests, publica en npm y crea la release
 ```
 
 ## Licencia

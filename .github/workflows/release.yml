@@ -1,0 +1,69 @@
+name: Publicar en npm
+
+# Se lanza al subir una etiqueta de versión: npm version minor && git push --follow-tags
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # crear la release en GitHub
+  id-token: write # trusted publishing (OIDC): sin tokens de npm, con provenance automática
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publicar ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          # Sin registry-url a propósito: setup-node definiría NODE_AUTH_TOKEN y anularía el OIDC.
+
+      - name: npm con trusted publishing (11.5.1 o superior)
+        run: npm install -g npm@11 && npm --version
+
+      - name: Comprobar que la etiqueta coincide con package.json
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "$PKG" ]; then
+            echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión de package.json ($PKG)"
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: Tipos
+        run: npx tsc --noEmit
+
+      - name: Tests
+        run: npm test
+
+      - name: Publicar en npm
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [[ "$VERSION" == *-* ]]; then
+            # 1.2.0-beta.1 → etiqueta "next" para no sustituir a la versión estable
+            npm publish --tag next
+          else
+            npm publish
+          fi
+
+      - name: Notas de la versión desde el CHANGELOG
+        run: node scripts/changelog-notes.mjs "${GITHUB_REF_NAME#v}" > release-notes.md
+
+      - name: Crear release en GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PRERELEASE=""
+          if [[ "$VERSION" == *-* ]]; then PRERELEASE="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file release-notes.md $PRERELEASE

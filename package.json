@@ -83,7 +83,8 @@
     "build:types": "tsc --emitDeclarationOnly",
     "preview": "vite preview",
     "test": "vitest run",
-    "fonts": "node scripts/sync-fonts.mjs"
+    "fonts": "node scripts/sync-fonts.mjs",
+    "version": "node scripts/changelog-release.mjs && git add CHANGELOG.md"
   },
   "dependencies": {
     "lit": "^3.3.3",
