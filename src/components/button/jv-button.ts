@@ -16,6 +16,8 @@ export type JvButtonSize = 'sm' | 'md' | 'lg';
 
 @customElement('jv-button')
 export class JvButton extends LitElement {
+  static shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+
   static formAssociated = true;
 
   private internals: ElementInternals | null = null;

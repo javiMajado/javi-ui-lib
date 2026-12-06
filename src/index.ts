@@ -23,6 +23,7 @@ export * from './components/radio/jv-radio.js';
 // Layout y Superficies
 export * from './components/card/jv-card.js';
 export * from './components/modal/jv-modal.js';
+export * from './components/modal/confirm.js';
 export * from './components/drawer/jv-drawer.js';
 export * from './components/tabs/jv-tabs.js';
 export * from './components/accordion/jv-accordion.js';
@@ -34,3 +35,5 @@ export * from './components/alert/jv-alert.js';
 export * from './components/tooltip/jv-tooltip.js';
 export * from './components/dropdown/jv-dropdown.js';
 export * from './components/table/jv-table.js';
+export * from './components/table/table-pipeline.js';
+export * from './components/paginator/jv-paginator.js';

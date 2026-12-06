@@ -1,5 +1,7 @@
 import { html } from 'lit';
 import { jvToast } from '../components/alert/jv-alert.js';
+import { jvConfirm } from '../components/modal/confirm.js';
+import type { JvTableColumn } from '../components/table/table-types.js';
 import type { ComponentStory } from './types.js';
 
 export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
@@ -60,57 +62,89 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     tag: 'jv-modal',
     title: 'Modal',
     category: 'Layout y Superficies',
-    description: 'Diálogo modal centrado con backdrop difuminado, cierre por Escape y tamaños configurables.',
+    description:
+      'Diálogo modal con botones integrados de confirmar y cancelar, cierre con X / Escape / fondo, confirmación asíncrona con carga, foco atrapado y devuelto al cerrar. jvConfirm() lo abre desde código y devuelve una promesa.',
     controls: [
       { key: 'title', label: 'Title', type: 'text' },
+      { key: 'confirmText', label: 'Confirm text', type: 'text' },
+      { key: 'variant', label: 'Confirm variant', type: 'select', options: ['primary', 'danger'] },
+      { key: 'icon', label: 'Icono', type: 'select', options: ['', 'rocket', 'triangle-alert', 'circle-check', 'info'] },
       { key: 'size', label: 'Size', type: 'select', options: ['sm', 'md', 'lg'] },
-      { key: 'closeOnBackdrop', label: 'Close on backdrop', type: 'boolean' },
+      { key: 'async', label: 'Confirmación asíncrona (1,5 s)', type: 'boolean' },
+      { key: 'hideClose', label: 'Ocultar X', type: 'boolean' },
+      { key: 'closeOnBackdrop', label: 'Cerrar con el fondo', type: 'boolean' },
     ],
     defaultArgs: {
-      title: 'Confirmar publicación',
-      size: 'md',
+      title: '¿Desplegar en producción?',
+      confirmText: 'Desplegar',
+      variant: 'primary',
+      icon: 'rocket',
+      size: 'sm',
+      async: true,
+      hideClose: false,
       closeOnBackdrop: true,
       open: false,
     },
     renderPreview: (args, updateArg, log) => html`
-      <div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center;">
         <jv-button variant="primary" @jv-click=${() => updateArg('open', true)}>
-          Abrir Modal
+          <jv-icon slot="prefix" name="square-mouse-pointer" size="sm"></jv-icon>Abrir modal
+        </jv-button>
+        <jv-button
+          variant="danger"
+          @jv-click=${async () => {
+            const ok = await jvConfirm({
+              title: '¿Eliminar el cliente Iberia Tech?',
+              message: 'Se borrarán también sus 12 facturas. Esta acción no se puede deshacer.',
+              variant: 'danger',
+            });
+            log('jvConfirm()', ok);
+          }}
+        >
+          <jv-icon slot="prefix" name="trash-2" size="sm"></jv-icon>jvConfirm() peligroso
         </jv-button>
         <jv-modal
           title=${args.title as string}
           size=${args.size as string}
+          confirm-text=${args.confirmText as string}
+          confirm-variant=${args.variant as string}
+          icon=${args.icon as string}
+          tone=${args.variant === 'danger' ? 'danger' : 'neutral'}
+          ?hide-close=${Boolean(args.hideClose)}
           ?open=${Boolean(args.open)}
-          ?close-on-backdrop=${Boolean(args.closeOnBackdrop)}
+          .closeOnBackdrop=${Boolean(args.closeOnBackdrop)}
+          .beforeConfirm=${args.async ? () => new Promise<boolean>((r) => setTimeout(() => r(true), 1500)) : undefined}
+          @jv-confirm=${() => log('jv-confirm')}
+          @jv-cancel=${(e: CustomEvent) => log('jv-cancel', e.detail)}
           @jv-close=${(e: CustomEvent<{ reason: string }>) => {
             updateArg('open', false);
             log('jv-close', e.detail);
           }}
         >
-          <p style="margin:0;">¿Deseas desplegar la versión <strong>v1.2.0</strong> en producción?</p>
-          <div slot="footer" style="display:flex;gap:0.5rem;">
-            <jv-button variant="neutral" @jv-click=${() => updateArg('open', false)}>Cancelar</jv-button>
-            <jv-button
-              variant="primary"
-              @jv-click=${() => {
-                updateArg('open', false);
-                log('confirm', { action: 'deploy' });
-              }}
-            >
-              Confirmar
-            </jv-button>
-          </div>
+          <p style="margin:0;">Vas a publicar la versión <strong>v1.2.0</strong>. Los usuarios la verán en unos minutos.</p>
         </jv-modal>
       </div>
     `,
     getCode: (args, lang) =>
-      `<jv-modal title="${args.title}" size="${args.size}" ${lang === 'angular' ? '[open]="isOpen" (jv-close)="isOpen = false"' : 'open'}>\n  Contenido del modal.\n  <div slot="footer">\n    <jv-button variant="primary">Aceptar</jv-button>\n  </div>\n</jv-modal>`,
+      lang === 'angular'
+        ? `<jv-modal\n  title="${args.title}"\n  confirm-text="${args.confirmText}"${args.variant === 'danger' ? '\n  confirm-variant="danger" tone="danger"' : ''}${args.icon ? `\n  icon="${args.icon}"` : ''}\n  [open]="abierto"\n  [beforeConfirm]="desplegar"\n  (jv-close)="abierto = false"\n>\n  Vas a publicar la versión v1.2.0.\n</jv-modal>\n\n// componente\ndesplegar = async () => { await this.api.deploy(); }   // false = no cerrar\n\n// o sin plantilla:\nimport { jvConfirm } from '@javimajado1/jv-ui';\nif (await jvConfirm({ title: '¿Eliminar?', message: 'No se puede deshacer.', variant: 'danger' })) { … }`
+        : `<jv-modal title="${args.title}" confirm-text="${args.confirmText}"${args.variant === 'danger' ? ' confirm-variant="danger" tone="danger"' : ''}${args.icon ? ` icon="${args.icon}"` : ''} open>\n  Vas a publicar la versión v1.2.0.\n</jv-modal>\n\n<script type="module">\n  import { jvConfirm } from '@javimajado1/jv-ui';\n  const ok = await jvConfirm({\n    title: '¿Eliminar cliente?',\n    message: 'No se puede deshacer.',\n    variant: 'danger',\n    onConfirm: () => api.borrar(id), // muestra carga mientras tanto\n  });\n</script>`,
     props: [
       { name: 'open', type: 'boolean', defaultVal: 'false', description: 'Controla si el modal está visible.' },
-      { name: 'size', type: 'sm | md | lg', defaultVal: 'md', description: 'Anchura máxima del diálogo.' },
+      { name: 'confirm-text / cancel-text', type: 'string', defaultVal: "'' / 'Cancelar'", description: 'Con confirm-text se pintan los botones integrados.' },
+      { name: 'confirm-variant', type: 'primary | secondary | danger', defaultVal: 'primary', description: 'En danger el foco inicial va a Cancelar y el rol es alertdialog.' },
+      { name: 'beforeConfirm', type: '() => boolean | Promise<boolean | void>', defaultVal: '—', description: 'Acción al confirmar con estado de carga; false o error = no cerrar.' },
+      { name: 'icon / tone', type: 'string / neutral | info | success | warning | danger', defaultVal: "'' / neutral", description: 'Icono destacado junto al contenido.' },
+      { name: 'hide-close / hide-cancel / confirm-disabled', type: 'boolean', defaultVal: 'false', description: 'Ocultar la X, ocultar Cancelar, deshabilitar Confirmar.' },
       { name: 'close-on-backdrop / close-on-escape', type: 'boolean', defaultVal: 'true', description: 'Permite cerrar con clic fuera o Esc.' },
+      { name: 'size', type: 'sm | md | lg', defaultVal: 'md', description: 'Anchura máxima del diálogo.' },
+      { name: 'jvConfirm(options)', type: 'Promise<boolean>', defaultVal: '—', description: 'Abre un diálogo de confirmación desde código.' },
     ],
-    events: [{ name: 'jv-close', detail: "{ reason: 'button' | 'backdrop' | 'escape' }", description: 'Al cerrarse el modal.' }],
+    events: [
+      { name: 'jv-confirm', detail: '—', description: 'Al confirmar. Cancelable con preventDefault() para no cerrar.' },
+      { name: 'jv-cancel', detail: "{ reason: 'cancel' | 'button' | 'backdrop' | 'escape' }", description: 'Al cancelar o cerrar sin confirmar.' },
+      { name: 'jv-close', detail: "{ reason: 'confirm' | 'cancel' | 'button' | 'backdrop' | 'escape' }", description: 'Siempre al cerrarse.' },
+    ],
     slots: [
       { name: '(default)', description: 'Cuerpo del diálogo.' },
       { name: 'header / footer', description: 'Cabecera y botones de acción.' },
@@ -466,46 +500,158 @@ onStep(e: CustomEvent) {
     tag: 'jv-table',
     title: 'Table',
     category: 'Feedback y Navegación',
-    description: 'Tabla de datos corporativa con ordenación por columnas, rayado alterno y eventos de fila.',
+    description:
+      'Tabla de datos con buscador (sin acentos), filtros por columna, orden, paginación, selección y celdas con iconos, badges, avatares y botones de acción. Modo lazy para paginar en servidor.',
     controls: [
-      { key: 'striped', label: 'Striped', type: 'boolean' },
-      { key: 'hoverable', label: 'Hoverable', type: 'boolean' },
+      { key: 'searchable', label: 'Buscador', type: 'boolean' },
+      { key: 'selectable', label: 'Selección', type: 'select', options: ['none', 'single', 'multiple'] },
+      { key: 'pageSize', label: 'Filas por página', type: 'select', options: ['0', '5', '10'] },
+      { key: 'loading', label: 'Loading', type: 'boolean' },
       { key: 'compact', label: 'Compact', type: 'boolean' },
+      { key: 'striped', label: 'Striped', type: 'boolean' },
     ],
-    defaultArgs: { striped: true, hoverable: true, compact: false },
-    renderPreview: (args, _u, log) => html`
-      <div style="width:100%;">
-        <jv-table
-          ?striped=${Boolean(args.striped)}
-          ?hoverable=${Boolean(args.hoverable)}
-          ?compact=${Boolean(args.compact)}
-          .columns=${[
-            { key: 'cliente', label: 'Cliente', sortable: true },
-            { key: 'plan', label: 'Plan', sortable: true },
-            { key: 'estado', label: 'Estado', sortable: true, align: 'center' },
-            { key: 'mrr', label: 'MRR (€)', sortable: true, align: 'right' },
-          ]}
-          .data=${[
-            { cliente: 'Iberia Tech S.L.', plan: 'Enterprise', estado: 'Activo', mrr: 2400 },
-            { cliente: 'Norte Finanzas', plan: 'Business Pro', estado: 'Activo', mrr: 890 },
-            { cliente: 'Grupo Levante', plan: 'Starter', estado: 'Revisión', mrr: 190 },
-          ]}
-          @jv-sort=${(e: CustomEvent) => log('jv-sort', e.detail)}
-          @jv-row-click=${(e: CustomEvent) => log('jv-row-click', e.detail)}
-        ></jv-table>
-      </div>
-    `,
-    getCode: (args, lang) =>
-      `<jv-table${args.striped ? ' striped' : ''}${args.hoverable ? ' hoverable' : ''}${args.compact ? ' compact' : ''} ${lang === 'angular' ? '[columns]="cols" [data]="rows" (jv-row-click)="onRow($event)"' : ''}></jv-table>`,
+    defaultArgs: { searchable: true, selectable: 'multiple', pageSize: '5', loading: false, compact: false, striped: true },
+    renderPreview: (args, _u, log) => {
+      const columns: JvTableColumn[] = [
+        { key: 'cliente', label: 'Cliente', sortable: true, type: 'avatar' },
+        { key: 'plan', label: 'Plan', sortable: true, icon: (r) => (r.plan === 'Enterprise' ? 'gem' : 'package'), iconColor: (r) => (r.plan === 'Enterprise' ? 'var(--jv-primary)' : undefined) },
+        { key: 'estado', label: 'Estado', sortable: true, type: 'badge', badge: { Activo: 'success', Revisión: 'warning', Baja: 'danger' } },
+        { key: 'sso', label: 'SSO', type: 'boolean', align: 'center' },
+        { key: 'mrr', label: 'MRR', type: 'number', sortable: true, format: (v) => (typeof v === 'number' ? v.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }) : '') },
+        {
+          key: 'acciones',
+          label: 'Acciones',
+          type: 'actions',
+          actions: [
+            { id: 'ver', label: 'Ver ficha', icon: 'eye' },
+            { id: 'editar', label: 'Editar', icon: 'pencil' },
+            { id: 'eliminar', label: 'Eliminar', icon: 'trash-2', danger: true, disabled: (r) => r.estado === 'Activo' },
+          ],
+        },
+      ];
+      const data = [
+        ['Iberia Tech S.L.', 'Enterprise', 'Activo', true, 2400],
+        ['Norte Finanzas', 'Business', 'Activo', true, 890],
+        ['Grupo Levante', 'Starter', 'Revisión', false, 190],
+        ['Logística Ébano', 'Business', 'Activo', false, 640],
+        ['Clínica Árbol', 'Starter', 'Baja', false, 0],
+        ['Atlántica Energía', 'Enterprise', 'Activo', true, 3100],
+        ['Bodegas Sierra', 'Starter', 'Activo', false, 120],
+        ['Metalúrgica Duero', 'Business', 'Revisión', true, 720],
+      ].map(([cliente, plan, estado, sso, mrr], i) => ({ id: i + 1, cliente, plan, estado, sso, mrr }));
+      return html`
+        <div style="width:100%;">
+          <jv-table
+            ?searchable=${Boolean(args.searchable)}
+            selectable=${args.selectable as string}
+            page-size=${args.pageSize as string}
+            .pageSizeOptions=${[5, 10, 25]}
+            ?loading=${Boolean(args.loading)}
+            ?compact=${Boolean(args.compact)}
+            ?striped=${Boolean(args.striped)}
+            search-placeholder="Buscar cliente, plan…"
+            caption="Clientes"
+            .columns=${columns}
+            .data=${data}
+            @jv-row-action=${(e: CustomEvent) => log('jv-row-action', { action: e.detail.action, cliente: e.detail.row.cliente })}
+            @jv-selection-change=${(e: CustomEvent) => log('jv-selection-change', e.detail.keys)}
+            @jv-sort=${(e: CustomEvent) => log('jv-sort', e.detail)}
+            @jv-page=${(e: CustomEvent) => log('jv-page', e.detail)}
+          >
+            <jv-select
+              slot="toolbar"
+              placeholder="Todos los estados"
+              .options=${[{ label: 'Todos los estados', value: '' }, { label: 'Activo', value: 'Activo' }, { label: 'Revisión', value: 'Revisión' }, { label: 'Baja', value: 'Baja' }]}
+              @jv-change=${(e: CustomEvent) => {
+                const table = (e.target as HTMLElement).closest('jv-table') as HTMLElement & { filters: Record<string, unknown> };
+                table.filters = { ...table.filters, estado: e.detail.value };
+              }}
+            ></jv-select>
+            <jv-button slot="toolbar-end" variant="primary" size="sm"><jv-icon slot="prefix" name="plus" size="sm"></jv-icon>Nuevo cliente</jv-button>
+            <jv-button slot="bulk-actions" variant="ghost" size="sm"><jv-icon slot="prefix" name="download" size="sm"></jv-icon>Exportar</jv-button>
+          </jv-table>
+        </div>
+      `;
+    },
+    getCode: (_args, lang) =>
+      lang === 'angular'
+        ? `<jv-table searchable selectable="multiple" page-size="10"
+  [columns]="columnas" [data]="clientes"
+  (jv-row-action)="onAccion($event.detail)">
+  <jv-select slot="toolbar" [options]="estados" (jv-change)="filtrar($event)"></jv-select>
+  <jv-button slot="toolbar-end">Nuevo</jv-button>
+</jv-table>
+
+columnas: JvTableColumn[] = [
+  { key: 'cliente', label: 'Cliente', type: 'avatar', sortable: true },
+  { key: 'estado', label: 'Estado', type: 'badge', badge: { Activo: 'success', Baja: 'danger' } },
+  { key: 'mrr', label: 'MRR', type: 'number', format: (v) => euros(v) },
+  { key: 'acciones', label: 'Acciones', type: 'actions', actions: [
+    { id: 'editar', label: 'Editar', icon: 'pencil' },
+    { id: 'eliminar', label: 'Eliminar', icon: 'trash-2', danger: true },
+  ]},
+];`
+        : `<jv-table searchable selectable="multiple" page-size="10"></jv-table>
+<script type="module">
+  const t = document.querySelector('jv-table');
+  t.columns = [/* … */];
+  t.data = clientes;
+  t.addEventListener('jv-row-action', (e) => console.log(e.detail.action, e.detail.row));
+</script>`,
     props: [
-      { name: 'columns', type: 'JvTableColumn[]', defaultVal: '[]', description: 'Definición de columnas { key, label, sortable?, align? }.' },
-      { name: 'data', type: 'Record<string, unknown>[]', defaultVal: '[]', description: 'Filas de datos.' },
+      { name: 'columns', type: 'JvTableColumn[]', defaultVal: '[]', description: 'key, label, type (text | number | badge | boolean | avatar | actions), sortable, align, width, icon, iconColor, format, badge, actions, render.' },
+      { name: 'data', type: 'Record<string, unknown>[]', defaultVal: '[]', description: 'Filas. Las claves admiten rutas con puntos.' },
+      { name: 'searchable / query', type: 'boolean / string', defaultVal: 'false / \'\'', description: 'Buscador global (ignora mayúsculas y acentos).' },
+      { name: 'filters', type: 'Record<string, valor | valor[] | predicado>', defaultVal: '{}', description: 'Filtros por columna combinados con AND.' },
+      { name: 'page-size / page', type: 'number', defaultVal: '0 / 1', description: 'Paginación (0 = sin paginar).' },
+      { name: 'selectable / selectedKeys', type: "'none' | 'single' | 'multiple' / unknown[]", defaultVal: "'none' / []", description: 'Selección por la clave row-key (por defecto id).' },
+      { name: 'loading', type: 'boolean', defaultVal: 'false', description: 'Esqueletos de carga.' },
+      { name: 'lazy / total-records', type: 'boolean / number', defaultVal: 'false / 0', description: 'Datos en servidor: emite jv-query y no procesa en cliente.' },
+      { name: 'max-height', type: 'string', defaultVal: "''", description: 'Altura máxima con scroll y cabecera fija.' },
       { name: 'striped / hoverable / compact', type: 'boolean', defaultVal: 'true / true / false', description: 'Opciones visuales.' },
     ],
     events: [
-      { name: 'jv-sort', detail: "{ key: string, direction: 'asc' | 'desc' }", description: 'Al ordenar por una columna.' },
-      { name: 'jv-row-click', detail: '{ row, index }', description: 'Al hacer clic en una fila.' },
+      { name: 'jv-row-action', detail: '{ action, row, index }', description: 'Botón de acción de una fila.' },
+      { name: 'jv-row-click', detail: '{ row, index }', description: 'Clic en una fila.' },
+      { name: 'jv-selection-change', detail: '{ keys, rows }', description: 'Cambio de selección.' },
+      { name: 'jv-sort', detail: "{ key, direction }", description: 'Cambio de orden.' },
+      { name: 'jv-filter', detail: '{ query, filters }', description: 'Cambio de búsqueda.' },
+      { name: 'jv-page', detail: '{ page, pageSize }', description: 'Cambio de página o tamaño.' },
+      { name: 'jv-query', detail: '{ query, filters, sortKey, sortDir, page, pageSize }', description: 'Modo lazy: estado completo para pedir datos al servidor.' },
     ],
+    slots: [
+      { name: 'toolbar', description: 'Filtros junto al buscador.' },
+      { name: 'toolbar-end', description: 'Acciones a la derecha (p. ej. «Nuevo»).' },
+      { name: 'bulk-actions', description: 'Acciones sobre la selección.' },
+      { name: 'empty', description: 'Estado vacío personalizado.' },
+    ],
+  },
+  {
+    id: 'paginator',
+    tag: 'jv-paginator',
+    title: 'Paginator',
+    category: 'Feedback y Navegación',
+    description: 'Paginador independiente (lo usa la tabla, pero sirve para cualquier listado): rango visible, elipsis estable y selector de filas.',
+    controls: [
+      { key: 'total', label: 'Total', type: 'select', options: ['0', '8', '57', '230', '5000'] },
+      { key: 'pageSize', label: 'Page size', type: 'select', options: ['10', '25', '50'] },
+    ],
+    defaultArgs: { total: '230', pageSize: '10' },
+    renderPreview: (args, _u, log) => html`
+      <div style="width:100%;">
+        <jv-paginator total=${args.total as string} page-size=${args.pageSize as string} @jv-page=${(e: CustomEvent) => log('jv-page', e.detail)}></jv-paginator>
+      </div>
+    `,
+    getCode: (args, lang) =>
+      `<jv-paginator total="${args.total}" page-size="${args.pageSize}"${lang === 'angular' ? ' [page]="pagina" (jv-page)="cargar($event.detail)"' : ''}></jv-paginator>`,
+    props: [
+      { name: 'total', type: 'number', defaultVal: '0', description: 'Número total de registros.' },
+      { name: 'page', type: 'number', defaultVal: '1', description: 'Página actual (empieza en 1).' },
+      { name: 'page-size', type: 'number', defaultVal: '10', description: 'Registros por página.' },
+      { name: 'page-size-options', type: 'number[]', defaultVal: '[10, 25, 50]', description: 'Opciones del selector; vacío para ocultarlo.' },
+      { name: 'hide-summary', type: 'boolean', defaultVal: 'false', description: 'Oculta «1–10 de 230».' },
+    ],
+    events: [{ name: 'jv-page', detail: '{ page, pageSize }', description: 'Al cambiar de página o de tamaño.' }],
     slots: [],
   },
 ];

@@ -12,6 +12,8 @@ export interface JvSelectOption {
 
 @customElement('jv-select')
 export class JvSelect extends LitElement {
+  static shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+
   static formAssociated = true;
 
   private internals: ElementInternals | null = null;

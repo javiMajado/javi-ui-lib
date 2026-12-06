@@ -6,6 +6,8 @@ import { emitEvent } from '../../utils/events.js';
 
 @customElement('jv-input')
 export class JvInput extends LitElement {
+  static shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+
   static formAssociated = true;
 
   private internals: ElementInternals | null = null;

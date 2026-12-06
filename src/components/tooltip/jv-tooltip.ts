@@ -172,7 +172,6 @@ export class JvTooltip extends LitElement {
     this.addEventListener('pointerleave', this.scheduleHide);
     this.addEventListener('focusin', this.scheduleShow);
     this.addEventListener('focusout', this.scheduleHide);
-    document.addEventListener('keydown', this.onKeydown);
   }
 
   disconnectedCallback(): void {
@@ -253,12 +252,14 @@ export class JvTooltip extends LitElement {
       tip.classList.add('visible');
       window.addEventListener('scroll', this.reposition, true);
       window.addEventListener('resize', this.reposition);
+      document.addEventListener('keydown', this.onKeydown);
       this.dispatchEvent(new CustomEvent('jv-show', { bubbles: true, composed: true }));
     } else if (changed.get('open') === true) {
       tip.classList.remove('visible');
       if (supportsPopover && tip.matches(':popover-open')) tip.hidePopover();
       window.removeEventListener('scroll', this.reposition, true);
       window.removeEventListener('resize', this.reposition);
+      document.removeEventListener('keydown', this.onKeydown);
       this.dispatchEvent(new CustomEvent('jv-hide', { bubbles: true, composed: true }));
     }
   }
