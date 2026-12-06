@@ -21,7 +21,9 @@
     "corporate",
     "dark-mode",
     "icons",
-    "lucide"
+    "lucide",
+    "charts",
+    "chart.js"
   ],
   "type": "module",
   "sideEffects": [
@@ -45,6 +47,10 @@
     "./icons": {
       "types": "./dist/icons/index.d.ts",
       "import": "./dist/icons.js"
+    },
+    "./charts": {
+      "types": "./dist/charts/index.d.ts",
+      "import": "./dist/charts.js"
     },
     "./package.json": "./package.json"
   },
@@ -76,8 +82,17 @@
     "lit": "^3.3.3",
     "lucide": "^1.88.0"
   },
+  "peerDependencies": {
+    "chart.js": "^4.4.0"
+  },
+  "peerDependenciesMeta": {
+    "chart.js": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@typescript/typescript6": "^6.0.2",
+    "chart.js": "^4.6.3",
     "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",

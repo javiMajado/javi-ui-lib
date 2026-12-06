@@ -1,6 +1,6 @@
 import type { TemplateResult } from 'lit';
 
-export type DocCategory = 'Fundamentos' | 'Formularios' | 'Layout y Superficies' | 'Feedback y Navegación';
+export type DocCategory = 'Fundamentos' | 'Formularios' | 'Layout y Superficies' | 'Feedback y Navegación' | 'Gráficos';
 
 export type ControlDef =
   | {

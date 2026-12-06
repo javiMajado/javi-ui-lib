@@ -14,6 +14,7 @@ const CATEGORIES: DocCategory[] = [
   'Formularios',
   'Layout y Superficies',
   'Feedback y Navegación',
+  'Gráficos',
 ];
 
 @customElement('jv-docs-app')

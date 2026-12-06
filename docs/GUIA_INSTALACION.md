@@ -316,3 +316,39 @@ registerAllIcons();
 import { addIconResolver } from '@javimajado1/jv-ui';
 addIconResolver((name) => misIconos[name]); // formato [tag, attrs][] sobre un viewBox 24x24
 ```
+
+---
+
+## 6. Gráficos
+
+Dos piezas, según lo que necesites:
+
+- **`<jv-sparkline>`** (incluida en el paquete, sin dependencias): mini gráfico SVG para tarjetas y tablas.
+- **`<jv-chart>`** (entrada aparte, sobre [Chart.js](https://www.chartjs.org/)): barras, líneas, áreas, tartas, donuts, radar, polar y gráficos mixtos, con el tema de jv-ui aplicado y cambio automático claro/oscuro.
+
+```bash
+npm install chart.js   # solo si usas <jv-chart>
+```
+
+```ts
+import '@javimajado1/jv-ui/charts';
+```
+
+```html
+<jv-sparkline values="12,18,15,22,27,31" type="area" show-last></jv-sparkline>
+
+<jv-chart type="bar" value-format="currency" height="320px" label="Ingresos mensuales"></jv-chart>
+<script type="module">
+  document.querySelector('jv-chart').data = {
+    labels: ['Ene', 'Feb', 'Mar'],
+    datasets: [
+      { label: 'Ingresos', data: [42000, 48000, 51000] },
+      { label: 'Objetivo', data: [45000, 47000, 50000], type: 'line' },
+    ],
+  };
+</script>
+```
+
+- Los colores salen de la paleta `--jv-chart-1` … `--jv-chart-8` (con versión oscura). También puedes usar `var(--jv-…)` en los colores de un dataset y seguirán al tema.
+- `value-format="number | currency | percent"` formatea ejes y tooltips en español; `stacked`, `horizontal` y `area` cubren las variantes habituales.
+- Las `options` de Chart.js que pases se mezclan por encima de las de jv-ui. Evento `jv-chart-click` con la serie y el punto pulsados.

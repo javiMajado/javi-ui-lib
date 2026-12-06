@@ -92,6 +92,16 @@
   --jv-z-modal: 1200;
   --jv-z-toast: 1300;
   --jv-z-tooltip: 1400;
+
+  /* Paleta de gráficos (categorías). Ordenada para máximo contraste entre vecinos. */
+  --jv-chart-1: #4338ca;
+  --jv-chart-2: #0d9488;
+  --jv-chart-3: #d97706;
+  --jv-chart-4: #2563eb;
+  --jv-chart-5: #db2777;
+  --jv-chart-6: #7c3aed;
+  --jv-chart-7: #059669;
+  --jv-chart-8: #64748b;
 }
 
 [data-theme='dark'] {
@@ -152,6 +162,15 @@
   --jv-shadow-focus: 0 0 0 3px rgba(99, 102, 241, 0.38);
 
   --jv-backdrop: rgba(2, 6, 23, 0.7);
+
+  --jv-chart-1: #818cf8;
+  --jv-chart-2: #2dd4bf;
+  --jv-chart-3: #fbbf24;
+  --jv-chart-4: #60a5fa;
+  --jv-chart-5: #f472b6;
+  --jv-chart-6: #a78bfa;
+  --jv-chart-7: #34d399;
+  --jv-chart-8: #94a3b8;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -213,5 +232,13 @@
     --jv-shadow-focus: 0 0 0 3px rgba(99, 102, 241, 0.38);
 
     --jv-backdrop: rgba(2, 6, 23, 0.7);
+    --jv-chart-1: #818cf8;
+    --jv-chart-2: #2dd4bf;
+    --jv-chart-3: #fbbf24;
+    --jv-chart-4: #60a5fa;
+    --jv-chart-5: #f472b6;
+    --jv-chart-6: #a78bfa;
+    --jv-chart-7: #34d399;
+    --jv-chart-8: #94a3b8;
   }
 }

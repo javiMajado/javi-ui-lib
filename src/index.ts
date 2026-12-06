@@ -11,6 +11,7 @@ export * from './components/badge/jv-badge.js';
 export * from './components/avatar/jv-avatar.js';
 export * from './components/spinner/jv-spinner.js';
 export * from './components/divider/jv-divider.js';
+export * from './components/sparkline/jv-sparkline.js';
 
 // Formularios
 export * from './components/input/jv-input.js';

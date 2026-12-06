@@ -19,11 +19,12 @@ export default defineConfig(({ mode }) => {
           'jv-ui': resolve(import.meta.dirname, 'src/index.ts'),
           'angular/index': resolve(import.meta.dirname, 'src/angular/index.ts'),
           icons: resolve(import.meta.dirname, 'src/icons/index.ts'),
+          charts: resolve(import.meta.dirname, 'src/charts/index.ts'),
         },
         formats: ['es'],
       },
       rollupOptions: {
-        external: [/^lit/, /^lucide/, /^@angular\//],
+        external: [/^lit/, /^lucide/, /^chart\.js/, /^@angular\//],
       },
       sourcemap: true,
     },
