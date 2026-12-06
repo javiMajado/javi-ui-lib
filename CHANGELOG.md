@@ -2,6 +2,14 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [0.5.0] — 2026-12-06
+
+### Añadido
+- **Pestañas renovadas** (`jv-tabs`): navegación con flechas, Inicio y Fin y foco itinerante (patrón WAI-ARIA); activación `auto` o `manual`; variantes `segmented`, `underline` y `pills`; orientación vertical; `full-width`; pestañas cerrables (`closable`, tecla Supr y evento cancelable `jv-tab-close`); flechas de desplazamiento cuando no caben; carga diferida de paneles con `lazy` + `<template>` y evento `jv-tab-show`; método `select()`.
+
+### Cambiado
+- `jv-tabs`: los roles ARIA pasan de los botones internos a `<jv-tab>` y `<jv-tab-panel>`, que ahora se enlazan con `aria-controls` / `aria-labelledby`. Ya no hace falta `slot="tab"` en las pestañas (sigue funcionando). `jv-change` incluye `previousValue`.
+
 ## [0.4.0] — 2026-12-06
 
 ### Añadido
@@ -9,10 +17,7 @@ Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog]
 
 - **Integración continua**: tests, tipos y build en cada push (Node 22 y 24) y publicación automática en npm al subir una etiqueta `v*`, con trusted publishing, provenance y release en GitHub con las notas del CHANGELOG.
 
-- **Pestañas renovadas** (`jv-tabs`): navegación con flechas, Inicio y Fin y foco itinerante (patrón WAI-ARIA); activación `auto` o `manual`; variantes `segmented`, `underline` y `pills`; orientación vertical; `full-width`; pestañas cerrables (`closable`, tecla Supr y evento cancelable `jv-tab-close`); flechas de desplazamiento cuando no caben; carga diferida de paneles con `lazy` + `<template>` y evento `jv-tab-show`; método `select()`.
-
 ### Cambiado
-- `jv-tabs`: los roles ARIA pasan de los botones internos a `<jv-tab>` y `<jv-tab-panel>`, que ahora se enlazan con `aria-controls` / `aria-labelledby`. Ya no hace falta `slot="tab"` en las pestañas (sigue funcionando). `jv-change` incluye `previousValue`.
 - Los valores por defecto de `cancel-text` (modal), `empty-text` y `search-placeholder` (tabla), `label` (dropdown, spinner), `placeholder` (select) y `locale` (tabla, gráfico) pasan a ser vacíos y se toman del idioma configurado. Si los indicas, siguen teniendo prioridad.
 
 ## [0.3.1] — 2026-12-06
@@ -62,6 +67,7 @@ Primera versión publicada como **`jv-ui-kit`** (antes `@javimajado1/jv-ui`). Pa
 
 - Primera versión: 20 componentes (botones, formularios, tarjetas, modal, drawer, pestañas, acordeón, alertas y toasts, tooltip, dropdown, tabla), design tokens con modo claro y oscuro y helpers para Angular.
 
+[0.5.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.5.0
 [0.4.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.4.0
 [0.3.1]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.3.1
 [0.3.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.3.0
