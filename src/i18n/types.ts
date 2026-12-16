@@ -12,7 +12,50 @@ export interface JvStrings {
     no: string;
     avatar: string;
   };
-  form: { required: string; requiredCheck: string; requiredOption: string };
+  form: {
+    required: string;
+    requiredCheck: string;
+    requiredOption: string;
+    requiredFile: string;
+    invalidNumber: string;
+    /** `pattern`: plantilla del idioma, como «dd/mm/aaaa». */
+    invalidDate: (pattern: string) => string;
+    invalidRange: (pattern: string) => string;
+    unavailableDate: string;
+    min: (value: string) => string;
+    max: (value: string) => string;
+    minSelected: (count: number) => string;
+    maxSelected: (count: number) => string;
+  };
+  number: { increase: string; decrease: string };
+  date: {
+    open: string;
+    calendar: string;
+    today: string;
+    clear: string;
+    previous: string;
+    next: string;
+    /** Cambiar a la vista de meses o años. */
+    chooseMonth: string;
+    chooseYear: string;
+    /** Letras de la plantilla: «dd/mm/aaaa». */
+    letters: { day: string; month: string; year: string };
+  };
+  file: {
+    choose: string;
+    drop: string;
+    /** Cuando solo se admite un archivo. */
+    chooseOne: string;
+    dropOne: string;
+    /** Familias de `accept`: `image/*` → «imágenes». */
+    families: Record<string, string>;
+    remove: (name: string) => string;
+    wrongType: (name: string) => string;
+    tooLarge: (name: string, max: string) => string;
+    tooMany: (max: number) => string;
+    limits: (max: string) => string;
+  };
+  progress: { label: string };
   select: {
     placeholder: string;
     search: string;

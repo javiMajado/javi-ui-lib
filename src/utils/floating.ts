@@ -13,6 +13,8 @@ export interface MenuPositionOptions {
   gap?: number;
   /** Altura máxima deseada, si hay sitio. */
   maxHeight?: number;
+  /** Si no cabe en ningún lado, tapa el disparador en vez de recortar su altura. */
+  overlap?: boolean;
 }
 
 const MARGIN = 8;
@@ -25,21 +27,24 @@ export function computeMenuPosition(
   anchor: AnchorRect,
   menu: { width: number; height: number },
   viewport: { width: number; height: number },
-  { align = 'start', gap = 4, maxHeight = Infinity }: MenuPositionOptions = {}
+  { align = 'start', gap = 4, maxHeight = Infinity, overlap = false }: MenuPositionOptions = {}
 ): { top: number; left: number; maxHeight: number; side: 'top' | 'bottom' } {
   const bottom = anchor.top + anchor.height;
   const below = viewport.height - bottom - gap - MARGIN;
   const above = anchor.top - gap - MARGIN;
   const wanted = Math.min(menu.height, maxHeight);
   const side = wanted <= below || below >= above ? 'bottom' : 'top';
-  const limit = Math.max(0, Math.min(maxHeight, side === 'bottom' ? below : above));
+  const room = Math.max(0, side === 'bottom' ? below : above);
+  const covers = overlap && wanted > room;
+  const limit = Math.min(maxHeight, covers ? viewport.height - 2 * MARGIN : room);
   const height = Math.min(wanted, limit);
+  const top = side === 'bottom' ? bottom + gap : anchor.top - gap - height;
 
   const left = align === 'end' ? anchor.left + anchor.width - menu.width : anchor.left;
   const maxLeft = Math.max(MARGIN, viewport.width - menu.width - MARGIN);
   return {
     side,
-    top: side === 'bottom' ? bottom + gap : anchor.top - gap - height,
+    top: covers ? Math.max(MARGIN, Math.min(top, viewport.height - MARGIN - height)) : top,
     left: Math.min(Math.max(left, MARGIN), maxLeft),
     maxHeight: limit,
   };
@@ -73,6 +78,7 @@ export class FloatingController implements ReactiveController {
   private menu: HTMLElement | null = null;
   private options: FloatingOptions = {};
   private roots: EventTarget[] = [];
+  private resizes?: ResizeObserver;
 
   constructor(host: ReactiveControllerHost) {
     host.addController(this);
@@ -85,6 +91,11 @@ export class FloatingController implements ReactiveController {
       this.roots = scrollRoots(anchor);
       this.roots.forEach((r) => r.addEventListener('scroll', this.handleScroll, true));
       window.addEventListener('resize', this.update);
+      // El contenido puede llegar después: un calendario que aún no se ha pintado, opciones remotas…
+      if (typeof ResizeObserver === 'function') {
+        this.resizes = new ResizeObserver(() => this.update());
+        this.resizes.observe(menu);
+      }
     }
     this.anchor = anchor;
     this.menu = menu;
@@ -98,6 +109,8 @@ export class FloatingController implements ReactiveController {
     this.roots.forEach((r) => r.removeEventListener('scroll', this.handleScroll, true));
     this.roots = [];
     window.removeEventListener('resize', this.update);
+    this.resizes?.disconnect();
+    this.resizes = undefined;
     this.anchor = this.menu = null;
   }
 

@@ -141,7 +141,7 @@ import { bindJvControlValueAccessor, writeJvControlValue, type JvFormControlElem
 
 @Directive({
   selector:
-    'jv-input[formControlName], jv-input[ngModel], jv-textarea[formControlName], jv-textarea[ngModel], jv-select[formControlName], jv-select[ngModel], jv-radio-group[formControlName], jv-radio-group[ngModel], jv-checkbox[formControlName], jv-checkbox[ngModel], jv-switch[formControlName], jv-switch[ngModel]',
+    'jv-input[formControlName], jv-input[ngModel], jv-textarea[formControlName], jv-textarea[ngModel], jv-select[formControlName], jv-select[ngModel], jv-radio-group[formControlName], jv-radio-group[ngModel], jv-number-input[formControlName], jv-number-input[ngModel], jv-date-picker[formControlName], jv-date-picker[ngModel], jv-autocomplete[formControlName], jv-autocomplete[ngModel], jv-checkbox-group[formControlName], jv-checkbox-group[ngModel], jv-file-upload[formControlName], jv-file-upload[ngModel], jv-checkbox[formControlName], jv-checkbox[ngModel], jv-switch[formControlName], jv-switch[ngModel]',
   standalone: true,
   providers: [
     {
@@ -189,7 +189,7 @@ export class JvValueAccessorDirective implements ControlValueAccessor, OnInit, O
 }
 ```
 
-> Con `<jv-select multiple>` el valor del formulario es un array de textos (`string[]`).
+> Valor del formulario según el campo: `string[]` en `<jv-select multiple>` y `<jv-checkbox-group>`, `number | null` en `<jv-number-input>`, `File[]` en `<jv-file-upload>` y texto ISO (`2026-12-24`) en `<jv-date-picker>`.
 
 ### Validación
 

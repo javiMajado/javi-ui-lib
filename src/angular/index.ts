@@ -9,23 +9,35 @@ export const JV_VALUE_FORM_TAGS = [
   'jv-textarea',
   'jv-select',
   'jv-radio-group',
+  'jv-number-input',
+  'jv-date-picker',
+  'jv-autocomplete',
+  'jv-checkbox-group',
+  'jv-file-upload',
 ] as const;
 
 export const JV_CHECKBOX_FORM_TAGS = ['jv-checkbox', 'jv-switch'] as const;
 
 export type JvFormControlElement = HTMLElement & {
-  value?: string;
-  /** `<jv-select multiple>`. */
+  /** Numérico (o null) en `<jv-number-input>`; texto en los demás. */
+  value?: string | number | null;
+  /** `<jv-select multiple>` y `<jv-checkbox-group>`. */
   values?: string[];
+  /** `<jv-file-upload>`. */
+  files?: File[];
   multiple?: boolean;
   checked?: boolean;
   disabled?: boolean;
 };
 
+const usesValues = (el: JvFormControlElement): boolean => el.tagName === 'JV-CHECKBOX-GROUP' || Boolean(el.multiple);
+
 /** Escribe en el control el valor que llega del formulario (para `writeValue`). */
 export function writeJvControlValue(el: JvFormControlElement, isBooleanControl: boolean, value: unknown): void {
   if (isBooleanControl) el.checked = Boolean(value);
-  else if (el.multiple) el.values = Array.isArray(value) ? value : [];
+  else if (el.tagName === 'JV-FILE-UPLOAD') el.files = Array.isArray(value) ? value : [];
+  else if (usesValues(el)) el.values = Array.isArray(value) ? value : [];
+  else if (el.tagName === 'JV-NUMBER-INPUT') el.value = (value as number) ?? null;
   else el.value = (value as string) ?? '';
 }
 
@@ -39,13 +51,16 @@ export function bindJvControlValueAccessor(
   onTouched: () => void
 ): () => void {
   const handleInputOrChange = (ev: Event) => {
-    const detail = (ev as CustomEvent<{ value?: string; values?: string[]; checked?: boolean }>).detail;
+    const detail = (ev as CustomEvent<Pick<JvFormControlElement, 'value' | 'values' | 'files' | 'checked'>>).detail;
     if (isBooleanControl) {
       onChange(Boolean(detail?.checked ?? el.checked));
-    } else if (el.multiple) {
+    } else if (el.tagName === 'JV-FILE-UPLOAD') {
+      onChange(detail?.files ?? el.files ?? []);
+    } else if (usesValues(el)) {
       onChange(detail?.values ?? el.values ?? []);
     } else {
-      onChange(detail?.value ?? el.value ?? '');
+      const value = detail && 'value' in detail ? detail.value : el.value;
+      onChange(el.tagName === 'JV-NUMBER-INPUT' ? (value ?? null) : (value ?? ''));
     }
   };
 

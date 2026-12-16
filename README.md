@@ -71,9 +71,9 @@ Los componentes emiten eventos con prefijo `jv-` (`jv-click`, `jv-change`, `jv-i
 | Categoría | Componentes |
 | --- | --- |
 | **Fundamentos** | `jv-button` · `jv-icon` · `jv-badge` · `jv-avatar` · `jv-spinner` · `jv-divider` · `jv-sparkline` · `jv-skeleton` |
-| **Formularios** | `jv-input` · `jv-textarea` · `jv-select` · `jv-checkbox` · `jv-switch` · `jv-radio-group` / `jv-radio` |
+| **Formularios** | `jv-input` · `jv-textarea` · `jv-select` · `jv-autocomplete` · `jv-number-input` · `jv-date-picker` · `jv-calendar` · `jv-checkbox` · `jv-checkbox-group` · `jv-switch` · `jv-radio-group` / `jv-radio` · `jv-file-upload` |
 | **Layout** | `jv-card` · `jv-panel` · `jv-stat` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` |
-| **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-alert` · `jv-empty` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-dropdown` |
+| **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-alert` · `jv-empty` · `jv-progress` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-dropdown` |
 | **Gráficos** | `jv-chart` (barras, líneas, áreas, donut, radar, mixtos) |
 
 Los controles de formulario se integran con `<form>` nativos (`ElementInternals`): envían su valor y participan en la validación como un `<input>`.
@@ -124,6 +124,47 @@ equipo.addEventListener('jv-search', async (e) => {
   equipo.loading = false;
 });
 ```
+
+### Fechas, números y sugerencias
+
+```html
+<jv-date-picker name="alta" label="Fecha de alta" min="2026-01-01" required></jv-date-picker>
+<jv-date-picker id="periodo" label="Periodo" range clearable></jv-date-picker>
+<jv-number-input name="precio" label="Precio" format="currency" min="0"></jv-number-input>
+<jv-autocomplete id="ciudad" label="Ciudad"></jv-autocomplete>
+
+<jv-checkbox-group name="avisos" label="Avisarme por" max="2" required>
+  <jv-checkbox value="email" label="Correo"></jv-checkbox>
+  <jv-checkbox value="sms" label="SMS"></jv-checkbox>
+</jv-checkbox-group>
+```
+
+```ts
+periodo.presets = [{ label: 'Diciembre', value: '2026-12-01/2026-12-31' }];
+periodo.isDateDisabled = (fecha) => festivos.includes(fecha);
+ciudad.options = ['Madrid', 'Málaga', 'Sevilla'];
+```
+
+- Las **fechas** son texto ISO sin hora (`2026-12-24`) y los rangos, `inicio/fin`: no cambian de día por la zona horaria. El usuario las escribe y las lee en el formato de su idioma.
+- `jv-number-input` entrega siempre un **número** o `null`. Con `format="percent"`, `0.15` es 15 %.
+- `jv-autocomplete` admite texto libre. Para obligar a elegir de la lista, usa `jv-select searchable`.
+
+### Archivos
+
+```html
+<jv-file-upload id="adjuntos" name="adjuntos" label="Adjuntos" multiple accept=".pdf,image/*" max-size="5MB"></jv-file-upload>
+```
+
+Los archivos viajan con el formulario. Si prefieres subirlos tú, muestra el avance de cada uno:
+
+```ts
+adjuntos.addEventListener('jv-change', (e) => e.detail.files.forEach(subir));
+
+adjuntos.setProgress(archivo, 40);                   // de 0 a 100; null lo oculta
+adjuntos.setFileError(archivo, 'No se ha podido subir.');
+```
+
+Los límites evitan errores del usuario, no sustituyen a la comprobación en tu servidor.
 
 ### Tarjetas, paneles e indicadores
 

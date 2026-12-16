@@ -10,7 +10,7 @@ export type JvCardVariant = 'surface' | 'outline' | 'plain' | 'alt' | 'accent' |
 
 /** Elementos que atienden su propio clic dentro de una tarjeta pulsable. */
 const OWN_CLICK =
-  'a, button, input, select, textarea, label, summary, [contenteditable], jv-button, jv-input, jv-textarea, jv-select, jv-checkbox, jv-switch, jv-radio, jv-dropdown, jv-tab';
+  'a, button, input, select, textarea, label, summary, [contenteditable], jv-button, jv-input, jv-textarea, jv-select, jv-checkbox, jv-switch, jv-radio, jv-dropdown, jv-tab, jv-number-input, jv-date-picker, jv-calendar, jv-autocomplete, jv-file-upload';
 
 /**
  * Tarjeta con imagen, cabecera, cuerpo y pie.

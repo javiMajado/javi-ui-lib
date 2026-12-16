@@ -23,6 +23,14 @@ describe('computeMenuPosition', () => {
     expect(r.maxHeight).toBe(148);
   });
 
+  it('con overlap tapa el disparador antes que recortarse', () => {
+    const anchor = { top: 250, left: 0, width: 200, height: 40 };
+    const low = { width: 1000, height: 600 };
+    expect(computeMenuPosition(anchor, { width: 200, height: 350 }, low, { overlap: true }).top).toBe(242);
+    expect(computeMenuPosition(anchor, { width: 200, height: 900 }, low, { overlap: true })).toMatchObject({ top: 8, maxHeight: 584 });
+    expect(computeMenuPosition(anchor, { width: 200, height: 100 }, low, { overlap: true }).top).toBe(294);
+  });
+
   it('respeta la altura máxima pedida', () => {
     const r = computeMenuPosition({ top: 700, left: 0, width: 200, height: 40 }, { width: 200, height: 900 }, viewport, { maxHeight: 240 });
     expect(r).toMatchObject({ side: 'top', maxHeight: 240, top: 456 });

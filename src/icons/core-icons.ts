@@ -2,6 +2,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  Calendar,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -9,6 +10,7 @@ import {
   ChevronUp,
   ChevronsLeft,
   ChevronsRight,
+  File,
   Inbox,
   SearchX,
   CircleCheck,
@@ -17,6 +19,7 @@ import {
   Minus,
   Search,
   TriangleAlert,
+  Upload,
   X,
 } from 'lucide';
 import type { JvIconSet } from './icon-registry.js';
@@ -29,6 +32,7 @@ export const CORE_ICONS: JvIconSet = {
   'arrow-down': ArrowDown,
   'arrow-up': ArrowUp,
   'arrow-up-down': ArrowUpDown,
+  calendar: Calendar,
   check: Check,
   'chevron-down': ChevronDown,
   'chevron-left': ChevronLeft,
@@ -36,6 +40,7 @@ export const CORE_ICONS: JvIconSet = {
   'chevron-up': ChevronUp,
   'chevrons-left': ChevronsLeft,
   'chevrons-right': ChevronsRight,
+  file: File,
   inbox: Inbox,
   'search-x': SearchX,
   'circle-check': CircleCheck,
@@ -44,5 +49,6 @@ export const CORE_ICONS: JvIconSet = {
   minus: Minus,
   search: Search,
   'triangle-alert': TriangleAlert,
+  upload: Upload,
   x: X,
 };

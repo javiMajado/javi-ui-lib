@@ -45,7 +45,7 @@ export function submitForm(form: HTMLFormElement): void {
 
 type SubmitterElement = HTMLElement & { type?: string; disabled?: boolean; loading?: boolean };
 
-const TEXT_FIELDS = 'jv-input, input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=hidden], [type=file], [type=range], [type=color], [type=image])';
+const TEXT_FIELDS = 'jv-input, jv-number-input, jv-date-picker, jv-autocomplete, input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=hidden], [type=file], [type=range], [type=color], [type=image])';
 
 /**
  * Envío implícito con Enter, con las reglas del HTML estándar: pulsa el primer botón de envío y,

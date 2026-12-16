@@ -22,6 +22,12 @@ export * from './components/select/jv-select.js';
 export * from './components/checkbox/jv-checkbox.js';
 export * from './components/switch/jv-switch.js';
 export * from './components/radio/jv-radio.js';
+export * from './components/checkbox-group/jv-checkbox-group.js';
+export * from './components/number-input/jv-number-input.js';
+export * from './components/autocomplete/jv-autocomplete.js';
+export * from './components/calendar/jv-calendar.js';
+export * from './components/date-picker/jv-date-picker.js';
+export * from './components/file-upload/jv-file-upload.js';
 
 // Layout y Superficies
 export * from './components/card/jv-card.js';
@@ -38,6 +44,7 @@ export * from './components/stepper/jv-stepper.js';
 // Feedback y Navegación
 export * from './components/alert/jv-alert.js';
 export * from './components/empty/jv-empty.js';
+export * from './components/progress/jv-progress.js';
 export * from './components/tooltip/jv-tooltip.js';
 export * from './components/dropdown/jv-dropdown.js';
 export * from './components/table/jv-table.js';

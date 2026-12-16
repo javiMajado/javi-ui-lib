@@ -11,6 +11,8 @@ export class JvCheckbox extends JvFormControl {
   @property({ type: Boolean, reflect: true }) checked = false;
   @property({ type: Boolean, reflect: true }) indeterminate = false;
   @property({ type: String }) value = 'on';
+  /** Lo gestiona `<jv-checkbox-group>`: deshabilitada por el grupo, sin tocar `disabled`. */
+  @property({ attribute: false }) groupDisabled = false;
 
   static styles = [
     baseStyles,
@@ -83,6 +85,10 @@ export class JvCheckbox extends JvFormControl {
 
     `,
   ];
+
+  protected get isDisabled(): boolean {
+    return super.isDisabled || this.groupDisabled;
+  }
 
   protected formValue(): string | null {
     return this.checked ? this.value : null;

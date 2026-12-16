@@ -3,6 +3,7 @@ import { customElement, property, query } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { baseStyles } from '../../styles/shared.js';
+import { controlStyles } from '../../styles/field.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 import { JvFormControl, fieldStyles, nativeValidity } from '../../utils/form-control.js';
@@ -32,76 +33,10 @@ export class JvInput extends JvFormControl {
   static styles = [
     baseStyles,
     fieldStyles,
+    controlStyles,
     css`
       :host {
         display: block;
-      }
-
-      .control {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        background: var(--jv-surface, #ffffff);
-        border: var(--jv-border-width, 1px) solid var(--jv-border-strong, #cbd5e1);
-        border-radius: var(--jv-radius-md, 8px);
-        box-shadow: var(--jv-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.05));
-        transition:
-          border-color var(--jv-transition-fast, 140ms ease),
-          box-shadow var(--jv-transition-fast, 140ms ease);
-      }
-
-      .control.size-sm {
-        min-height: 34px;
-        padding: 0 0.625rem;
-        font-size: 0.8125rem;
-      }
-
-      .control.size-md {
-        min-height: 40px;
-        padding: 0 0.75rem;
-        font-size: 0.875rem;
-      }
-
-      .control.size-lg {
-        min-height: 46px;
-        padding: 0 0.875rem;
-        font-size: 0.95rem;
-      }
-
-      .control:focus-within:not(.disabled) {
-        border-color: var(--jv-primary, #4338ca);
-        box-shadow: var(--jv-shadow-focus, 0 0 0 3px rgba(67, 56, 202, 0.22));
-      }
-
-      .control.has-error {
-        border-color: var(--jv-danger, #dc2626);
-      }
-
-      .control.disabled {
-        opacity: 0.6;
-        background: var(--jv-surface-alt, #f1f5f9);
-        cursor: not-allowed;
-      }
-
-      input {
-        flex: 1;
-        min-width: 0;
-        border: none;
-        background: transparent;
-        color: var(--jv-ink, #0f172a);
-        font-family: inherit;
-        font-size: inherit;
-        font-weight: 400;
-        outline: none;
-        padding: 0.4rem 0;
-      }
-
-      input::placeholder {
-        color: var(--jv-ink-subtle, #64748b);
-      }
-
-      input:disabled {
-        cursor: not-allowed;
       }
 
       .clear-btn {

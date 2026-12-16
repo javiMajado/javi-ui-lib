@@ -5,12 +5,18 @@ Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog]
 ## [Sin publicar]
 
 ### Añadido
+- **`jv-date-picker`** y **`jv-calendar`**: fecha o rango (`range`), escritos en el formato del idioma o elegidos en el calendario, con `min`, `max`, `isDateDisabled`, accesos rápidos (`presets`) y teclado completo.
+- **`jv-number-input`**: números, importes y porcentajes con formato, botones, límites y paso.
+- **`jv-autocomplete`**: texto libre con sugerencias, locales o del servidor (`remote` y `jv-search`).
+- **`jv-checkbox-group`**: varias casillas como un solo campo, con `min` y `max`.
+- **`jv-file-upload`**: elegir o arrastrar archivos, con límites de tipo, tamaño y cantidad, vista previa, progreso y errores por archivo.
+- **`jv-progress`**: barra de progreso, también sin valor conocido.
 - **`jv-select` renovado**: selección múltiple con etiquetas (`multiple`, `values`, `max-chips`), buscador (`searchable`), opciones en servidor (`remote`, `loading` y evento `jv-search`), grupos, iconos y descripciones, `clearable`, `size` y `<optgroup>`.
 - **`jv-panel`**: sección con icono, acciones en la cabecera y contenido plegable.
 - **`jv-stat`**: indicador con cifra formateada, variación y mini gráfico.
 - **`jv-empty`** (estado vacío) y **`jv-skeleton`** (carga).
 - **`jv-card`**: enlace (`href`), selección (`selectable`), imagen (slot `media`), `icon`, `loading`, `disabled` y variantes `outline` y `plain`.
-- `jv-ui-kit/angular`: `writeJvControlValue()`, para que la directiva de formularios admita `<jv-select multiple>` (ver la guía).
+- `jv-ui-kit/angular`: `writeJvControlValue()`, para que la directiva de formularios admita `<jv-select multiple>` y los campos nuevos (ver la guía).
 - **Validación real de formularios**: `required` funciona en todos los controles (también `jv-checkbox`, `jv-switch` y `jv-radio-group`), con mensajes traducibles (`form` en el catálogo de idiomas). El error aparece bajo el campo al enviar o al salir de él tras modificarlo. Todos los controles tienen `checkValidity()`, `reportValidity()`, `setCustomValidity()`, `validity` y `form`.
 - `jv-input`: `minlength`, `maxlength`, `pattern`, `min`, `max`, `step` y `autocomplete`. `jv-textarea`: `minlength` y `maxlength`.
 - `hint` en `jv-checkbox`, `jv-switch` y `jv-radio-group`, y `error` en `jv-switch`.
