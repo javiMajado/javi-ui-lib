@@ -2,7 +2,7 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [0.7.0] — 2026-12-16
 
 ### Añadido
 - Los iconos de Lucide se importan de `jv-ui-kit/icons`: ya no hay que instalar `lucide` en cada proyecto. Importarlos de `lucide` sigue funcionando.
@@ -119,6 +119,7 @@ Primera versión publicada como **`jv-ui-kit`** (antes `@javimajado1/jv-ui`). Pa
 
 - Primera versión: 20 componentes (botones, formularios, tarjetas, modal, drawer, pestañas, acordeón, alertas y toasts, tooltip, dropdown, tabla), design tokens con modo claro y oscuro y helpers para Angular.
 
+[0.7.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.7.0
 [0.6.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.6.0
 [0.5.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.5.0
 [0.4.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.4.0
