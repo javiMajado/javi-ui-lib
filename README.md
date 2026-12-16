@@ -70,13 +70,75 @@ Los componentes emiten eventos con prefijo `jv-` (`jv-click`, `jv-change`, `jv-i
 
 | Categoría | Componentes |
 | --- | --- |
-| **Fundamentos** | `jv-button` · `jv-icon` · `jv-badge` · `jv-avatar` · `jv-spinner` · `jv-divider` · `jv-sparkline` |
+| **Fundamentos** | `jv-button` · `jv-icon` · `jv-badge` · `jv-avatar` · `jv-spinner` · `jv-divider` · `jv-sparkline` · `jv-skeleton` |
 | **Formularios** | `jv-input` · `jv-textarea` · `jv-select` · `jv-checkbox` · `jv-switch` · `jv-radio-group` / `jv-radio` |
-| **Layout** | `jv-card` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` |
-| **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-alert` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-dropdown` |
+| **Layout** | `jv-card` · `jv-panel` · `jv-stat` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` |
+| **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-alert` · `jv-empty` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-dropdown` |
 | **Gráficos** | `jv-chart` (barras, líneas, áreas, donut, radar, mixtos) |
 
 Los controles de formulario se integran con `<form>` nativos (`ElementInternals`): envían su valor y participan en la validación como un `<input>`.
+
+### Validación
+
+`required` funciona en todos los controles, y `jv-input` admite además `minlength`, `maxlength`, `pattern`, `min`, `max` y `step`. Si falta algo, el formulario no se envía, cada campo muestra su error y el foco va al primero:
+
+```html
+<form>
+  <jv-input name="email" type="email" label="Correo" required></jv-input>
+  <jv-select name="plan" label="Plan" required>
+    <option value="pro">Pro</option>
+  </jv-select>
+  <jv-checkbox name="terminos" label="Acepto las condiciones" required></jv-checkbox>
+  <jv-button type="submit">Enviar</jv-button>
+</form>
+```
+
+- `campo.checkValidity()` comprueba sin mostrar nada; `campo.reportValidity()` muestra el error.
+- `campo.setCustomValidity('Ese correo ya existe')` añade un error propio que bloquea el envío; con `''` se quita.
+- La prop `error` solo pinta un mensaje (por ejemplo, el que devuelve tu API) y no bloquea el envío.
+- Para desactivar la validación, añade `novalidate` al `<form>`. Angular lo hace por defecto: allí usa los `Validators` y muestra el mensaje con `[error]`.
+
+### Selección múltiple
+
+`jv-select` admite una o varias opciones, buscador, grupos e iconos:
+
+```html
+<jv-select id="equipo" label="Equipo" multiple searchable clearable></jv-select>
+```
+
+```ts
+equipo.options = [
+  { value: 'ana', label: 'Ana Ruiz', description: 'Diseño', group: 'Producto', icon: 'user' },
+  { value: 'leo', label: 'Leo Vidal', group: 'Ventas' },
+];
+equipo.values = ['ana'];
+equipo.addEventListener('jv-change', (e) => console.log(e.detail.values));
+```
+
+Si las opciones están en el servidor, añade `remote` y cárgalas al recibir `jv-search`:
+
+```ts
+equipo.addEventListener('jv-search', async (e) => {
+  equipo.loading = true;
+  equipo.options = await api.buscar(e.detail.query);
+  equipo.loading = false;
+});
+```
+
+### Tarjetas, paneles e indicadores
+
+```html
+<jv-stat label="Ingresos" value="48250" value-format="currency" trend="12.4"
+         trend-label="vs. mes anterior" series="12,18,15,22,27,31"></jv-stat>
+
+<jv-panel title="Datos fiscales" collapsible>
+  <jv-button slot="actions" size="sm">Editar</jv-button>
+  …
+</jv-panel>
+
+<jv-card title="Iberia Tech" href="/clientes/42">Toda la tarjeta es un enlace.</jv-card>
+<jv-card title="Plan Pro" selectable>Se marca al pulsarla (evento jv-card-select).</jv-card>
+```
 
 ### Tabla de datos
 
@@ -291,7 +353,7 @@ Para adaptar la librería a tu marca, sobrescribe las variables que necesites de
 
 | Grupo | Variables principales |
 | --- | --- |
-| Marca | `--jv-primary`, `--jv-secondary`, `--jv-accent` |
+| Marca | `--jv-primary`, `--jv-primary-text` (texto e iconos), `--jv-secondary`, `--jv-accent` |
 | Superficies y texto | `--jv-bg`, `--jv-surface`, `--jv-ink`, `--jv-ink-muted`, `--jv-border-color` |
 | Estados | `--jv-success`, `--jv-warning`, `--jv-danger`, `--jv-info` |
 | Forma | `--jv-radius-sm/md/lg`, `--jv-shadow-sm/md/lg` |

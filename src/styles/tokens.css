@@ -27,6 +27,7 @@
   --jv-primary-hover: #3730a3;
   --jv-primary-active: #312e81;
   --jv-primary-soft: #eef2ff;
+  --jv-primary-text: var(--jv-primary);
   --jv-on-primary: #ffffff;
 
   --jv-secondary: #0f766e;
@@ -120,6 +121,7 @@
   --jv-primary-hover: #6366f1;
   --jv-primary-active: #4338ca;
   --jv-primary-soft: rgba(99, 102, 241, 0.16);
+  --jv-primary-text: color-mix(in srgb, var(--jv-primary) 45%, white);
   --jv-on-primary: #ffffff;
 
   --jv-secondary: #0d9488;
@@ -190,6 +192,7 @@
     --jv-primary-hover: #6366f1;
     --jv-primary-active: #4338ca;
     --jv-primary-soft: rgba(99, 102, 241, 0.16);
+    --jv-primary-text: color-mix(in srgb, var(--jv-primary) 45%, white);
     --jv-on-primary: #ffffff;
 
     --jv-secondary: #0d9488;

@@ -135,7 +135,7 @@ export class JvStepper extends LitElement {
       .s-completed .marker {
         border-color: var(--jv-primary, #4338ca);
         background: var(--jv-primary-soft, #eef2ff);
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
       }
 
       .s-error .marker {

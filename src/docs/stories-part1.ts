@@ -502,16 +502,25 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     tag: 'jv-select',
     title: 'Select',
     category: 'Formularios',
-    description: 'Selector desplegable con soporte de teclado, opciones por propiedad `options` o `<option>` por slot.',
+    description: 'Selector de una o varias opciones, con buscador, grupos, iconos y carga desde el servidor.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
       { key: 'placeholder', label: 'Placeholder', type: 'text' },
+      { key: 'size', label: 'Size', type: 'select', options: ['sm', 'md', 'lg'] },
+      { key: 'multiple', label: 'Multiple', type: 'boolean' },
+      { key: 'searchable', label: 'Searchable', type: 'boolean' },
+      { key: 'clearable', label: 'Clearable', type: 'boolean' },
       { key: 'error', label: 'Error', type: 'text' },
       { key: 'disabled', label: 'Disabled', type: 'boolean' },
     ],
     defaultArgs: {
       label: 'Rol del usuario',
       placeholder: 'Selecciona un rol...',
+      size: 'md',
+      multiple: true,
+      searchable: true,
+      clearable: true,
+      values: ['admin', 'editor'],
       error: '',
       disabled: false,
     },
@@ -521,33 +530,55 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
           label=${args.label as string}
           placeholder=${args.placeholder as string}
           value=${(args.value as string) ?? 'admin'}
+          .values=${args.values as string[]}
+          size=${args.size as string}
+          ?multiple=${Boolean(args.multiple)}
+          ?searchable=${Boolean(args.searchable)}
+          ?clearable=${Boolean(args.clearable)}
           error=${args.error as string}
           ?disabled=${Boolean(args.disabled)}
           .options=${[
-            { label: 'Administrador', value: 'admin' },
-            { label: 'Editor', value: 'editor' },
-            { label: 'Lector', value: 'viewer' },
-            { label: 'Deshabilitado', value: 'locked', disabled: true },
+            { label: 'Administrador', value: 'admin', icon: 'shield', description: 'Acceso completo', group: 'Equipo interno' },
+            { label: 'Editor', value: 'editor', icon: 'pencil', description: 'Crea y modifica', group: 'Equipo interno' },
+            { label: 'Lector', value: 'viewer', icon: 'eye', description: 'Solo consulta', group: 'Externos' },
+            { label: 'Auditor', value: 'auditor', icon: 'file-search', group: 'Externos' },
+            { label: 'Deshabilitado', value: 'locked', icon: 'lock', disabled: true, group: 'Externos' },
           ]}
-          @jv-change=${(e: CustomEvent<{ value: string }>) => {
-            updateArg('value', e.detail.value);
+          @jv-change=${(e: CustomEvent<{ value: string; values: string[] }>) => {
+            if (args.multiple) updateArg('values', e.detail.values);
+            else updateArg('value', e.detail.value);
             log('jv-change', e.detail);
           }}
         ></jv-select>
       </div>
     `,
     getCode: (args, lang) =>
-      lang === 'angular'
-        ? `<jv-select label="${args.label}" [options]="opciones" [value]="rol" (jv-change)="rol = $any($event).detail.value"></jv-select>`
-        : `<jv-select label="${args.label}" placeholder="${args.placeholder}">\n  <option value="admin">Administrador</option>\n  <option value="editor">Editor</option>\n</jv-select>`,
+{
+      const flags = ['multiple', 'searchable', 'clearable'].filter((k) => args[k]).map((k) => ` ${k}`).join('');
+      if (lang === 'angular') {
+        const bind = args.multiple
+          ? '[values]="roles" (jv-change)="roles = $any($event).detail.values"'
+          : '[value]="rol" (jv-change)="rol = $any($event).detail.value"';
+        return `<jv-select label="${args.label}"${flags} [options]="opciones" ${bind}></jv-select>`;
+      }
+      return `<jv-select label="${args.label}" placeholder="${args.placeholder}"${flags}>\n  <option value="admin">Administrador</option>\n  <optgroup label="Externos">\n    <option value="viewer">Lector</option>\n  </optgroup>\n</jv-select>`;
+    },
     props: [
-      { name: 'options', type: 'JvSelectOption[]', defaultVal: '[]', description: 'Lista de opciones { label, value, disabled? }.' },
+      { name: 'options', type: 'JvSelectOption[]', defaultVal: '[]', description: 'Lista de opciones { label, value, disabled?, group?, icon?, description? }.' },
       { name: 'value', type: 'string', defaultVal: "''", description: 'Valor seleccionado.' },
+      { name: 'multiple / values', type: 'boolean / string[]', defaultVal: 'false / []', description: 'Varias opciones a la vez.' },
+      { name: 'max-chips', type: 'number', defaultVal: '3', description: 'Etiquetas visibles antes de resumir en +N (0 = todas).' },
+      { name: 'searchable', type: 'boolean', defaultVal: 'false', description: 'Buscador dentro del menú.' },
+      { name: 'remote / loading', type: 'boolean', defaultVal: 'false', description: 'Opciones en servidor: emite jv-search en vez de filtrar.' },
+      { name: 'clearable', type: 'boolean', defaultVal: 'false', description: 'Botón para vaciar la selección.' },
+      { name: 'size', type: 'sm | md | lg', defaultVal: 'md', description: 'Altura del campo.' },
       { name: 'placeholder', type: 'string', defaultVal: 'Selecciona una opción...', description: 'Texto cuando no hay selección.' },
       { name: 'required', type: 'boolean', defaultVal: 'false', description: 'Obligatorio: bloquea el envío del formulario y muestra el error.' },
     ],
-    events: [{ name: 'jv-change', detail: '{ value: string, option: JvSelectOption }', description: 'Al elegir una opción.' }],
-    slots: [{ name: '(default)', description: 'Permite pasar elementos `<option>` directamente.' }],
+    events: [{ name: 'jv-change', detail: '{ value: string, values: string[], option?: JvSelectOption }', description: 'Al cambiar la selección.' },
+      { name: 'jv-search', detail: '{ query: string }', description: 'Con remote, al abrir y al escribir.' },
+    ],
+    slots: [{ name: '(default)', description: 'Permite pasar elementos `<option>` y `<optgroup>` directamente.' }],
   },
   {
     id: 'checkbox',

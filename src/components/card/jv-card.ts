@@ -1,19 +1,50 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
+import { emitEvent } from '../../utils/events.js';
+import { hasContent } from '../../utils/slots.js';
+import '../icon/jv-icon.js';
+import '../skeleton/jv-skeleton.js';
+
+export type JvCardVariant = 'surface' | 'outline' | 'plain' | 'alt' | 'accent' | 'primary';
+
+/** Elementos que atienden su propio clic dentro de una tarjeta pulsable. */
+const OWN_CLICK =
+  'a, button, input, select, textarea, label, summary, [contenteditable], jv-button, jv-input, jv-textarea, jv-select, jv-checkbox, jv-switch, jv-radio, jv-dropdown, jv-tab';
+
+/**
+ * Tarjeta con imagen, cabecera, cuerpo y pie.
+ *
+ * - `href`: toda la tarjeta es un enlace. `interactive`: toda la tarjeta es un botón. En ambos casos
+ *   emite `jv-card-click` (cancelable: útil para navegar con el router de tu framework).
+ * - `selectable`: se marca y desmarca; emite `jv-card-select` con `{ selected }`.
+ * - Los botones y enlaces de dentro siguen funcionando por su cuenta.
+ */
 
 @customElement('jv-card')
 export class JvCard extends LitElement {
   @property({ type: String }) title = '';
   @property({ type: String }) subtitle = '';
-  @property({ type: String, reflect: true }) variant: 'surface' | 'alt' | 'accent' | 'primary' =
-    'surface';
+  /** Icono junto al título. */
+  @property({ type: String }) icon = '';
+  @property({ type: String, reflect: true }) variant: JvCardVariant = 'surface';
+  /** Toda la tarjeta se puede pulsar, también con el teclado. */
   @property({ type: Boolean, reflect: true }) interactive = false;
+  /** Convierte la tarjeta en un enlace. */
+  @property({ type: String }) href = '';
+  @property({ type: String }) target = '';
+  /** La tarjeta se puede marcar, como una casilla. */
+  @property({ type: Boolean, reflect: true }) selectable = false;
+  @property({ type: Boolean, reflect: true }) selected = false;
+  @property({ type: Boolean, reflect: true }) disabled = false;
+  /** Muestra huecos animados en lugar del contenido. */
+  @property({ type: Boolean, reflect: true }) loading = false;
   @property({ type: String, reflect: true }) padding: 'none' | 'sm' | 'md' | 'lg' = 'md';
 
   @state() private hasHeaderSlot = false;
   @state() private hasHeaderActionsSlot = false;
   @state() private hasFooterSlot = false;
+  @state() private hasMediaSlot = false;
 
   static styles = [
     baseStyles,
@@ -23,6 +54,10 @@ export class JvCard extends LitElement {
       }
 
       .card {
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
         border: var(--jv-border-width, 1px) solid var(--jv-border-color, #e2e8f0);
         border-radius: var(--jv-radius-lg, 12px);
         box-shadow: var(--jv-shadow-md, 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px -2px rgba(15, 23, 42, 0.06));
@@ -55,10 +90,65 @@ export class JvCard extends LitElement {
         border-color: transparent;
       }
 
-      :host([interactive]) .card:hover {
+      .variant-outline {
+        background: var(--jv-surface, #ffffff);
+        color: var(--jv-ink, #0f172a);
+        box-shadow: none;
+      }
+
+      .variant-plain {
+        background: none;
+        color: var(--jv-ink, #0f172a);
+        border-color: transparent;
+        box-shadow: none;
+      }
+
+      .clickable {
+        cursor: pointer;
+      }
+
+      .card:focus-visible,
+      .card:has(.action:focus-visible) {
+        outline: none;
+        box-shadow: var(--jv-shadow-focus, 0 0 0 3px rgba(67, 56, 202, 0.22));
+      }
+
+      .card.selected {
+        border-color: var(--jv-primary, #4338ca);
+        box-shadow: inset 0 0 0 1px var(--jv-primary, #4338ca);
+      }
+
+      .card.selected:focus-visible,
+      .card.selected:has(.action:focus-visible) {
+        box-shadow:
+          inset 0 0 0 1px var(--jv-primary, #4338ca),
+          var(--jv-shadow-focus, 0 0 0 3px rgba(67, 56, 202, 0.22));
+      }
+
+      .card.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .clickable:not(.disabled, .selected):hover {
         transform: translateY(-2px);
         box-shadow: var(--jv-shadow-lg, 0 14px 28px -4px rgba(15, 23, 42, 0.12));
         border-color: var(--jv-border-strong, #cbd5e1);
+      }
+
+      .media {
+        flex-shrink: 0;
+        line-height: 0;
+      }
+
+      ::slotted([slot='media']) {
+        display: block;
+        width: 100%;
+        object-fit: cover;
+      }
+
+      .card-body {
+        flex: 1;
       }
 
       .card-header {
@@ -68,6 +158,49 @@ export class JvCard extends LitElement {
         align-items: flex-start;
         justify-content: space-between;
         gap: 1rem;
+      }
+
+      .lead {
+        flex-shrink: 0;
+        margin-top: 1px;
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
+      }
+
+      .variant-primary .lead {
+        color: inherit;
+      }
+
+      .action {
+        appearance: none;
+        display: inline;
+        padding: 0;
+        font: inherit;
+        letter-spacing: inherit;
+        text-align: left;
+        text-decoration: none;
+        color: inherit;
+        background: none;
+        border: none;
+        outline: none;
+        cursor: inherit;
+      }
+
+      .check {
+        flex-shrink: 0;
+        width: 20px;
+        height: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--jv-on-primary, #ffffff);
+        background: var(--jv-surface, #ffffff);
+        border: 1.5px solid var(--jv-border-strong, #cbd5e1);
+        border-radius: 50%;
+      }
+
+      .selected .check {
+        background: var(--jv-primary, #4338ca);
+        border-color: var(--jv-primary, #4338ca);
       }
 
       .card-header > div {
@@ -110,10 +243,6 @@ export class JvCard extends LitElement {
         padding: 1.75rem;
       }
 
-      .card-footer:empty {
-        display: none;
-      }
-
       ::slotted([slot='footer']) {
         display: block;
       }
@@ -127,39 +256,127 @@ export class JvCard extends LitElement {
     `,
   ];
 
-  private checkSlot(e: Event): boolean {
-    const slot = e.target as HTMLSlotElement;
-    return slot.assignedNodes({ flatten: true }).length > 0;
+  private get clickable(): boolean {
+    return this.interactive || this.selectable || Boolean(this.href);
+  }
+
+  /** Clic en cualquier punto de la tarjeta que no tenga su propio control. */
+  private handleCardClick(e: MouseEvent) {
+    if (!this.clickable || this.disabled || e.defaultPrevented) return;
+    for (const node of e.composedPath()) {
+      if (node === e.currentTarget) break;
+      if (node instanceof Element && (node.matches('.action') || node.matches(OWN_CLICK))) return;
+    }
+    if (window.getSelection()?.toString()) return; // estaba seleccionando texto
+    const link = this.renderRoot.querySelector<HTMLAnchorElement>('a.action');
+    if (!link) return this.activate(e);
+    // Se repite el clic sobre el enlace real, conservando Ctrl, Mayús… (abrir en otra pestaña).
+    const { ctrlKey, metaKey, shiftKey, altKey } = e;
+    link.dispatchEvent(new MouseEvent('click', { cancelable: true, ctrlKey, metaKey, shiftKey, altKey }));
+  }
+
+  private handleKeyDown(e: KeyboardEvent) {
+    // Solo sin título: con él, el enlace o botón de la cabecera ya atiende al teclado.
+    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    (e.currentTarget as HTMLElement).click();
+  }
+
+  private activate(e: Event) {
+    if (this.disabled) {
+      e.preventDefault();
+      return;
+    }
+    const click = emitEvent(this, 'jv-card-click', { originalEvent: e }, { cancelable: true });
+    if (click.defaultPrevented) {
+      e.preventDefault();
+      return;
+    }
+    if (!this.selectable) return;
+    this.selected = !this.selected;
+    emitEvent(this, 'jv-card-select', { selected: this.selected });
+  }
+
+  private renderTitle() {
+    if (!this.title || !this.clickable) return this.title;
+    if (this.href) {
+      return html`<a
+        class="action"
+        href=${this.disabled ? nothing : this.href}
+        target=${this.target || nothing}
+        rel=${this.target === '_blank' ? 'noopener' : nothing}
+        aria-disabled=${this.disabled ? 'true' : nothing}
+        @click=${this.activate}
+        >${this.title}</a
+      >`;
+    }
+    return html`<button
+      type="button"
+      class="action"
+      ?disabled=${this.disabled}
+      aria-pressed=${this.selectable ? (this.selected ? 'true' : 'false') : nothing}
+      @click=${this.activate}
+    >${this.title}</button>`;
   }
 
   render() {
     const showHeader = Boolean(
-      this.title || this.subtitle || this.hasHeaderSlot || this.hasHeaderActionsSlot
+      this.title || this.subtitle || this.icon || this.selectable || this.hasHeaderSlot || this.hasHeaderActionsSlot
     );
+    // Sin título no hay enlace ni botón en la cabecera: la propia tarjeta recibe el foco.
+    const selfAction = this.clickable && !this.title;
+    const classes = [
+      'card',
+      `variant-${this.variant}`,
+      this.clickable ? 'clickable' : '',
+      this.selectable && this.selected ? 'selected' : '',
+      this.disabled ? 'disabled' : '',
+    ].join(' ');
 
     return html`
-      <article class="card variant-${this.variant}" title="">
+      <article
+        class=${classes}
+        title=""
+        role=${selfAction ? (this.href ? 'link' : 'button') : nothing}
+        tabindex=${selfAction && !this.disabled ? '0' : nothing}
+        aria-label=${(selfAction && this.getAttribute('aria-label')) || nothing}
+        aria-pressed=${selfAction && this.selectable ? (this.selected ? 'true' : 'false') : nothing}
+        aria-busy=${this.loading ? 'true' : 'false'}
+        @click=${this.handleCardClick}
+        @keydown=${selfAction ? this.handleKeyDown : nothing}
+      >
+        ${selfAction && this.href ? html`<a class="action" hidden href=${this.href} target=${this.target || nothing} @click=${this.activate}></a>` : nothing}
+        <div class="media" ?hidden=${!this.hasMediaSlot}>
+          <slot name="media" @slotchange=${(e: Event) => (this.hasMediaSlot = hasContent(e))}></slot>
+        </div>
         <header class="card-header" ?hidden=${!showHeader}>
+          ${this.icon ? html`<jv-icon class="lead" name=${this.icon} size="md"></jv-icon>` : nothing}
           <div>
-            ${this.title ? html`<h3 class="card-title">${this.title}</h3>` : nothing}
+            ${this.title ? html`<h3 class="card-title">${this.renderTitle()}</h3>` : nothing}
             ${this.subtitle ? html`<p class="card-subtitle">${this.subtitle}</p>` : nothing}
             <slot
               name="header"
-              @slotchange=${(e: Event) => (this.hasHeaderSlot = this.checkSlot(e))}
+              @slotchange=${(e: Event) => (this.hasHeaderSlot = hasContent(e))}
             ></slot>
           </div>
           <slot
             name="header-actions"
-            @slotchange=${(e: Event) => (this.hasHeaderActionsSlot = this.checkSlot(e))}
+            @slotchange=${(e: Event) => (this.hasHeaderActionsSlot = hasContent(e))}
           ></slot>
+          ${this.selectable
+            ? html`<span class="check" aria-hidden="true"
+                >${this.selected ? html`<jv-icon name="check" size="12" stroke-width="3"></jv-icon>` : nothing}</span
+              >`
+            : nothing}
         </header>
         <div class="card-body pad-${this.padding}">
-          <slot></slot>
+          ${this.loading ? html`<jv-skeleton lines="3"></jv-skeleton>` : nothing}
+          <div ?hidden=${this.loading}><slot></slot></div>
         </div>
         <footer class="footer-wrap" ?hidden=${!this.hasFooterSlot}>
           <slot
             name="footer"
-            @slotchange=${(e: Event) => (this.hasFooterSlot = this.checkSlot(e))}
+            @slotchange=${(e: Event) => (this.hasFooterSlot = hasContent(e))}
           ></slot>
         </footer>
       </article>

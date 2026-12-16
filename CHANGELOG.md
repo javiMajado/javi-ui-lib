@@ -2,6 +2,41 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+- **`jv-select` renovado**: selección múltiple con etiquetas (`multiple`, `values`, `max-chips`), buscador (`searchable`), opciones en servidor (`remote`, `loading` y evento `jv-search`), grupos, iconos y descripciones, `clearable`, `size` y `<optgroup>`.
+- **`jv-panel`**: sección con icono, acciones en la cabecera y contenido plegable.
+- **`jv-stat`**: indicador con cifra formateada, variación y mini gráfico.
+- **`jv-empty`** (estado vacío) y **`jv-skeleton`** (carga).
+- **`jv-card`**: enlace (`href`), selección (`selectable`), imagen (slot `media`), `icon`, `loading`, `disabled` y variantes `outline` y `plain`.
+- `jv-ui-kit/angular`: `writeJvControlValue()`, para que la directiva de formularios admita `<jv-select multiple>` (ver la guía).
+- **Validación real de formularios**: `required` funciona en todos los controles (también `jv-checkbox`, `jv-switch` y `jv-radio-group`), con mensajes traducibles (`form` en el catálogo de idiomas). El error aparece bajo el campo al enviar o al salir de él tras modificarlo. Todos los controles tienen `checkValidity()`, `reportValidity()`, `setCustomValidity()`, `validity` y `form`.
+- `jv-input`: `minlength`, `maxlength`, `pattern`, `min`, `max`, `step` y `autocomplete`. `jv-textarea`: `minlength` y `maxlength`.
+- `hint` en `jv-checkbox`, `jv-switch` y `jv-radio-group`, y `error` en `jv-switch`.
+- `jv-select`: Inicio, Fin y búsqueda al teclear.
+- `jv-dropdown`: manejo completo con teclado (flechas, Inicio, Fin, letras, Escape).
+- `jv-button`: `aria-label`, `aria-haspopup` y `aria-expanded` llegan al botón real (botones de solo icono).
+
+### Cambiado
+- **Revisa tus formularios**: un `<form>` con campos `required` vacíos ya no se envía (antes se enviaba igual). Para mantener el comportamiento anterior, añade `novalidate` al `<form>`; Angular ya lo hace por defecto.
+- `jv-select` y `jv-radio-group` ya no emiten `jv-change` al volver a elegir la opción que ya estaba elegida.
+- `jv-card interactive` se puede enfocar y pulsar con teclado, y emite `jv-card-click`. El clic nativo sigue funcionando.
+- Con varias capas abiertas (un modal sobre un panel lateral), Escape cierra solo la de arriba.
+
+### Corregido
+- Modo oscuro: los textos e iconos en color primario (badges, avatares, pestañas, opción elegida…) tienen contraste suficiente. Usan la variable nueva `--jv-primary-text`, que se calcula a partir de `--jv-primary`.
+- Los menús de `jv-select` y `jv-dropdown` ya no se cortan dentro de tarjetas, modales o contenedores con scroll, y se abren hacia arriba si no caben debajo.
+- `form.reset()`, `<fieldset disabled>` y el envío con Enter funcionan con los controles `jv-*`.
+- El valor se envía también cuando `name` se asigna como propiedad (Angular, React 19).
+- Un componente que emite `jv-toggle` dentro de `jv-accordion` ya no cierra sus secciones.
+- `jv-drawer` atrapa el foco, lo devuelve al cerrar y bloquea el scroll de la página.
+- `jv-modal`: Tab ya no se salta `jv-checkbox`, `jv-switch`, `jv-radio`, `jv-textarea` ni otros componentes del contenido.
+- `jv-radio-group`: las flechas cambian de opción y, al reactivar un grupo deshabilitado, sus opciones vuelven a funcionar.
+- `close-on-backdrop="false"`, `close-on-escape="false"`, `striped="false"`, `hoverable="false"` y `open="false"` (alerta) se respetan desde HTML.
+- La etiqueta, la ayuda y el error de cada campo quedan enlazados para lectores de pantalla.
+- `title` en tarjetas, modales, paneles, alertas y acordeones ya no muestra el tooltip del navegador.
+
 ## [0.5.0] — 2026-12-06
 
 ### Añadido

@@ -48,8 +48,20 @@ export function computeMenuPosition(
 export interface FloatingOptions extends MenuPositionOptions {
   /** El menú toma el ancho del disparador. */
   matchWidth?: boolean;
+  /** Zona con scroll dentro del menú, si no es el propio menú. */
+  scroller?: HTMLElement | null;
   /** El disparador ha salido de la pantalla. */
   onDetach?: () => void;
+}
+
+/** Raíces donde puede haber scroll por encima de `el`: los Shadow DOM que lo contienen y la ventana. */
+function scrollRoots(el: HTMLElement): EventTarget[] {
+  const roots: EventTarget[] = [window];
+  for (let n: Node | null = el; n; ) {
+    if (n instanceof ShadowRoot) roots.push(n);
+    n = (n as Element).assignedSlot ?? n.parentNode ?? (n as ShadowRoot).host ?? null;
+  }
+  return roots;
 }
 
 /**
@@ -60,6 +72,7 @@ export class FloatingController implements ReactiveController {
   private anchor: HTMLElement | null = null;
   private menu: HTMLElement | null = null;
   private options: FloatingOptions = {};
+  private roots: EventTarget[] = [];
 
   constructor(host: ReactiveControllerHost) {
     host.addController(this);
@@ -68,7 +81,9 @@ export class FloatingController implements ReactiveController {
   /** Muestra el menú, o lo recoloca si ya estaba visible. */
   show(anchor: HTMLElement, menu: HTMLElement, options: FloatingOptions = {}): void {
     if (!this.menu) {
-      window.addEventListener('scroll', this.handleScroll, true);
+      // `scroll` no sale del Shadow DOM: hay que escuchar también dentro de modales, tablas…
+      this.roots = scrollRoots(anchor);
+      this.roots.forEach((r) => r.addEventListener('scroll', this.handleScroll, true));
       window.addEventListener('resize', this.update);
     }
     this.anchor = anchor;
@@ -80,7 +95,8 @@ export class FloatingController implements ReactiveController {
 
   hide(): void {
     if (!this.menu) return;
-    window.removeEventListener('scroll', this.handleScroll, true);
+    this.roots.forEach((r) => r.removeEventListener('scroll', this.handleScroll, true));
+    this.roots = [];
     window.removeEventListener('resize', this.update);
     this.anchor = this.menu = null;
   }
@@ -90,7 +106,7 @@ export class FloatingController implements ReactiveController {
   }
 
   private handleScroll = (e: Event) => {
-    if (e.target !== this.menu) this.update();
+    if (!this.menu?.contains(e.target as Node)) this.update();
   };
 
   private update = () => {
@@ -103,7 +119,11 @@ export class FloatingController implements ReactiveController {
       return;
     }
     if (options.matchWidth) menu.style.width = `${rect.width}px`;
-    const natural = menu.scrollHeight + menu.offsetHeight - menu.clientHeight;
+    const { scroller } = options;
+    const natural =
+      menu.scrollHeight +
+      (menu.offsetHeight - menu.clientHeight) +
+      (scroller ? scroller.scrollHeight - scroller.clientHeight : 0);
     const pos = computeMenuPosition(rect, { width: menu.offsetWidth, height: natural }, viewport, options);
     menu.style.top = `${pos.top}px`;
     menu.style.left = `${pos.left}px`;

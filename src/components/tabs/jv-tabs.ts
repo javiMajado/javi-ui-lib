@@ -79,7 +79,7 @@ export class JvTab extends LitElement {
       /* segmented (por defecto) */
       :host([active][variant='segmented']) .tab {
         background: var(--jv-surface, #ffffff);
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
         font-weight: 600;
         box-shadow: var(--jv-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.05));
       }
@@ -93,7 +93,7 @@ export class JvTab extends LitElement {
       }
       :host([active][variant='pills']) .tab {
         background: var(--jv-primary-soft, #eef2ff);
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
         font-weight: 600;
       }
 
@@ -107,7 +107,7 @@ export class JvTab extends LitElement {
         box-shadow: inset 0 -2px 0 transparent;
       }
       :host([active][variant='underline']) .tab {
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
         font-weight: 600;
         box-shadow: inset 0 -2px 0 var(--jv-primary, #4338ca);
       }

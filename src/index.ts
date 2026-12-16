@@ -13,6 +13,7 @@ export * from './components/avatar/jv-avatar.js';
 export * from './components/spinner/jv-spinner.js';
 export * from './components/divider/jv-divider.js';
 export * from './components/sparkline/jv-sparkline.js';
+export * from './components/skeleton/jv-skeleton.js';
 
 // Formularios
 export * from './components/input/jv-input.js';
@@ -24,6 +25,8 @@ export * from './components/radio/jv-radio.js';
 
 // Layout y Superficies
 export * from './components/card/jv-card.js';
+export * from './components/panel/jv-panel.js';
+export * from './components/stat/jv-stat.js';
 export * from './components/modal/jv-modal.js';
 export * from './components/modal/confirm.js';
 export * from './components/drawer/jv-drawer.js';
@@ -34,6 +37,7 @@ export * from './components/stepper/jv-stepper.js';
 
 // Feedback y Navegación
 export * from './components/alert/jv-alert.js';
+export * from './components/empty/jv-empty.js';
 export * from './components/tooltip/jv-tooltip.js';
 export * from './components/dropdown/jv-dropdown.js';
 export * from './components/table/jv-table.js';

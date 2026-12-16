@@ -15,9 +15,19 @@ export const JV_CHECKBOX_FORM_TAGS = ['jv-checkbox', 'jv-switch'] as const;
 
 export type JvFormControlElement = HTMLElement & {
   value?: string;
+  /** `<jv-select multiple>`. */
+  values?: string[];
+  multiple?: boolean;
   checked?: boolean;
   disabled?: boolean;
 };
+
+/** Escribe en el control el valor que llega del formulario (para `writeValue`). */
+export function writeJvControlValue(el: JvFormControlElement, isBooleanControl: boolean, value: unknown): void {
+  if (isBooleanControl) el.checked = Boolean(value);
+  else if (el.multiple) el.values = Array.isArray(value) ? value : [];
+  else el.value = (value as string) ?? '';
+}
 
 /**
  * Conecta un elemento <jv-*> con callbacks estándar tipo Angular ControlValueAccessor.
@@ -29,9 +39,11 @@ export function bindJvControlValueAccessor(
   onTouched: () => void
 ): () => void {
   const handleInputOrChange = (ev: Event) => {
-    const detail = (ev as CustomEvent<{ value?: string; checked?: boolean }>).detail;
+    const detail = (ev as CustomEvent<{ value?: string; values?: string[]; checked?: boolean }>).detail;
     if (isBooleanControl) {
       onChange(Boolean(detail?.checked ?? el.checked));
+    } else if (el.multiple) {
+      onChange(detail?.values ?? el.values ?? []);
     } else {
       onChange(detail?.value ?? el.value ?? '');
     }

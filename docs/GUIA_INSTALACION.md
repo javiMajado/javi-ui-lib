@@ -137,7 +137,7 @@ Crea una directiva standalone en tu app Angular apoyándote en el helper `jv-ui-
 ```ts
 import { Directive, ElementRef, forwardRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { bindJvControlValueAccessor, type JvFormControlElement } from 'jv-ui-kit/angular';
+import { bindJvControlValueAccessor, writeJvControlValue, type JvFormControlElement } from 'jv-ui-kit/angular';
 
 @Directive({
   selector:
@@ -172,11 +172,7 @@ export class JvValueAccessorDirective implements ControlValueAccessor, OnInit, O
   }
 
   writeValue(val: unknown): void {
-    if (this.isBoolean) {
-      this.el.checked = Boolean(val);
-    } else {
-      this.el.value = (val as string) ?? '';
-    }
+    writeJvControlValue(this.el, this.isBoolean, val);
   }
 
   registerOnChange(fn: (val: unknown) => void): void {
@@ -192,6 +188,28 @@ export class JvValueAccessorDirective implements ControlValueAccessor, OnInit, O
   }
 }
 ```
+
+> Con `<jv-select multiple>` el valor del formulario es un array de textos (`string[]`).
+
+### Validación
+
+`required` funciona en todos los controles, y `jv-input` admite además `minlength`, `maxlength`, `pattern`, `min`, `max` y `step`. Si falta algo, el formulario no se envía, cada campo muestra su error y el foco va al primero:
+
+```html
+<form>
+  <jv-input name="email" type="email" label="Correo" required></jv-input>
+  <jv-select name="plan" label="Plan" required>
+    <option value="pro">Pro</option>
+  </jv-select>
+  <jv-checkbox name="terminos" label="Acepto las condiciones" required></jv-checkbox>
+  <jv-button type="submit">Enviar</jv-button>
+</form>
+```
+
+- `campo.checkValidity()` comprueba sin mostrar nada; `campo.reportValidity()` muestra el error.
+- `campo.setCustomValidity('Ese correo ya existe')` añade un error propio que bloquea el envío; con `''` se quita.
+- La prop `error` solo pinta un mensaje (por ejemplo, el que devuelve tu API) y no bloquea el envío.
+- Para desactivar la validación, añade `novalidate` al `<form>`. Angular lo hace por defecto: allí usa los `Validators` y muestra el mensaje con `[error]`.
 
 ---
 

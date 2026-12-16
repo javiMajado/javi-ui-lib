@@ -173,7 +173,7 @@ export class JvModal extends LitElement {
         display: grid;
         place-items: center;
         background: var(--jv-primary-soft, #eef2ff);
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
       }
 
       .tone-info .tone-icon {

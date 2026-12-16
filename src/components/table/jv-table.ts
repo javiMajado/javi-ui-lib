@@ -147,7 +147,7 @@ export class JvTable extends LitElement {
         margin-bottom: 0.75rem;
         border-radius: var(--jv-radius-md, 8px);
         background: var(--jv-primary-soft, #eef2ff);
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
         font-size: 0.85rem;
         font-weight: 600;
       }
@@ -236,7 +236,7 @@ export class JvTable extends LitElement {
       .sort-btn:hover .sort-icon,
       .sort-icon.active {
         opacity: 1;
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
       }
 
       tbody td {
@@ -349,7 +349,7 @@ export class JvTable extends LitElement {
 
       .act:hover:not(:disabled) {
         background: var(--jv-surface-hover, #f1f5f9);
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
       }
 
       .act.danger:hover:not(:disabled) {

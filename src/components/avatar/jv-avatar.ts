@@ -38,7 +38,7 @@ export class JvAvatar extends LitElement {
         overflow: hidden;
         font-weight: 600;
         background: var(--jv-primary-soft, #eef2ff);
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
         border: var(--jv-border-width, 1px) solid var(--jv-border-color, #e2e8f0);
         box-shadow: var(--jv-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.05));
         user-select: none;

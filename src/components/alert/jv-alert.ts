@@ -97,7 +97,7 @@ export class JvAlert extends LitElement {
         color: var(--jv-danger, #dc2626);
       }
       .variant-neutral .badge-dot {
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
       }
 
       .title {

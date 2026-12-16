@@ -13,7 +13,16 @@ export interface JvStrings {
     avatar: string;
   };
   form: { required: string; requiredCheck: string; requiredOption: string };
-  select: { placeholder: string };
+  select: {
+    placeholder: string;
+    search: string;
+    noResults: string;
+    clear: string;
+    remove: (label: string) => string;
+    /** Opciones elegidas que no caben como etiquetas. */
+    more: (count: number) => string;
+  };
+  stat: { up: (amount: string) => string; down: (amount: string) => string; same: string };
   badge: { remove: string };
   alert: { close: string };
   drawer: { label: string; close: string };

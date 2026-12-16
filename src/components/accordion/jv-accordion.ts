@@ -74,7 +74,7 @@ export class JvAccordionItem extends LitElement {
 
       :host([open]) .icon {
         transform: rotate(180deg);
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
       }
 
       .content {
@@ -144,7 +144,8 @@ export class JvAccordion extends LitElement {
   }
 
   private handleItemToggle = (e: CustomEvent<{ open: boolean; item: JvAccordionItem }>) => {
-    if (this.multiple || !e.detail.open) return;
+    // Solo las secciones propias: un <jv-panel> u otro acordeón interior también emiten jv-toggle.
+    if (this.multiple || !e.detail.open || e.detail.item?.closest('jv-accordion') !== this) return;
     const items = this.querySelectorAll('jv-accordion-item');
     items.forEach((item) => {
       if (item !== e.detail.item) {

@@ -10,29 +10,40 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     tag: 'jv-card',
     title: 'Card',
     category: 'Layout y Superficies',
-    description: 'Contenedor de superficie con cabecera, pie opcional, variantes de tono y modo interactivo.',
+    description: 'Superficie con imagen, cabecera y pie. Puede ser un enlace, un botón o una opción seleccionable.',
     controls: [
       { key: 'title', label: 'Title', type: 'text' },
       { key: 'subtitle', label: 'Subtitle', type: 'text' },
-      { key: 'variant', label: 'Variant', type: 'select', options: ['surface', 'alt', 'accent', 'primary'] },
+      { key: 'variant', label: 'Variant', type: 'select', options: ['surface', 'outline', 'plain', 'alt', 'accent', 'primary'] },
+      { key: 'icon', label: 'Icon', type: 'text' },
       { key: 'padding', label: 'Padding', type: 'select', options: ['none', 'sm', 'md', 'lg'] },
       { key: 'interactive', label: 'Interactive', type: 'boolean' },
+      { key: 'selectable', label: 'Selectable', type: 'boolean' },
+      { key: 'loading', label: 'Loading', type: 'boolean' },
     ],
     defaultArgs: {
       title: 'Informe Trimestral Q4',
       subtitle: 'Actualizado hace 5 minutos',
       variant: 'surface',
       padding: 'md',
+      icon: 'chart-column',
       interactive: true,
+      selectable: false,
+      loading: false,
     },
-    renderPreview: (args) => html`
+    renderPreview: (args, _u, log) => html`
       <div style="width:100%;max-width:420px;">
         <jv-card
           title=${args.title as string}
           subtitle=${args.subtitle as string}
           variant=${args.variant as string}
           padding=${args.padding as string}
+          icon=${args.icon as string}
           ?interactive=${Boolean(args.interactive)}
+          ?selectable=${Boolean(args.selectable)}
+          ?loading=${Boolean(args.loading)}
+          @jv-card-click=${() => log('jv-card-click')}
+          @jv-card-select=${(e: CustomEvent<{ selected: boolean }>) => log('jv-card-select', e.detail)}
         >
           <p style="margin:0;line-height:1.55;">
             Métricas consolidadas de rendimiento, conversión y SLA operativo listas para exportar.
@@ -44,15 +55,24 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
       </div>
     `,
     getCode: (args) =>
-      `<jv-card title="${args.title}" subtitle="${args.subtitle}" variant="${args.variant}" padding="${args.padding}"${args.interactive ? ' interactive' : ''}>\n  Contenido de la tarjeta.\n  <div slot="footer"><jv-button size="sm">Acción</jv-button></div>\n</jv-card>`,
+      `<jv-card title="${args.title}" subtitle="${args.subtitle}" variant="${args.variant}" padding="${args.padding}"${args.icon ? ` icon="${args.icon}"` : ''}${args.interactive ? ' interactive' : ''}${args.selectable ? ' selectable' : ''}${args.loading ? ' loading' : ''}>\n  Contenido de la tarjeta.\n  <div slot="footer"><jv-button size="sm">Acción</jv-button></div>\n</jv-card>`,
     props: [
-      { name: 'variant', type: 'surface | alt | accent | primary', defaultVal: 'surface', description: 'Fondo de la tarjeta.' },
+      { name: 'variant', type: 'surface | outline | plain | alt | accent | primary', defaultVal: 'surface', description: 'Estilo. outline no lleva sombra; plain, ni sombra ni borde.' },
       { name: 'padding', type: 'none | sm | md | lg', defaultVal: 'md', description: 'Relleno interior del cuerpo.' },
-      { name: 'interactive', type: 'boolean', defaultVal: 'false', description: 'Elevación sutil al hacer hover.' },
+      { name: 'interactive', type: 'boolean', defaultVal: 'false', description: 'Toda la tarjeta es un botón, también con teclado.' },
+      { name: 'href / target', type: 'string', defaultVal: "''", description: 'Toda la tarjeta es un enlace.' },
+      { name: 'selectable / selected', type: 'boolean', defaultVal: 'false', description: 'Se puede marcar como una opción.' },
+      { name: 'icon', type: 'string', defaultVal: "''", description: 'Icono junto al título.' },
+      { name: 'loading', type: 'boolean', defaultVal: 'false', description: 'Muestra huecos animados.' },
+      { name: 'disabled', type: 'boolean', defaultVal: 'false', description: 'No se puede pulsar ni marcar.' },
     ],
-    events: [],
+    events: [
+      { name: 'jv-card-click', detail: '{ originalEvent }', description: 'Al pulsarla. Cancelable: preventDefault() evita navegar o marcar.' },
+      { name: 'jv-card-select', detail: '{ selected: boolean }', description: 'Al marcarla o desmarcarla.' },
+    ],
     slots: [
       { name: '(default)', description: 'Cuerpo principal.' },
+      { name: 'media', description: 'Imagen a todo el ancho, arriba.' },
       { name: 'header / header-actions', description: 'Cabecera personalizada y acciones a la derecha.' },
       { name: 'footer', description: 'Pie con separación superior.' },
     ],

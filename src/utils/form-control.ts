@@ -84,7 +84,7 @@ export abstract class JvFormControl extends LitElement {
   // ---------- Lo que define cada control ----------
 
   /** Valor que se envía con el formulario (null = no se envía). */
-  protected abstract formValue(): string | null;
+  protected abstract formValue(): string | FormData | null;
   /** Estado que se guarda como inicial y se recupera con `form.reset()`. */
   protected abstract getState(): unknown;
   protected abstract setState(value: unknown): void;
@@ -93,7 +93,7 @@ export abstract class JvFormControl extends LitElement {
   protected abstract computeValidity(): JvValidityResult;
 
   /** Convierte lo que guarda el navegador (recarga, atrás) en el estado del control. */
-  protected parseRestored(state: string): unknown {
+  protected parseRestored(state: string | FormData): unknown {
     return state;
   }
 
@@ -152,7 +152,7 @@ export abstract class JvFormControl extends LitElement {
   }
 
   formStateRestoreCallback(restored: unknown): void {
-    if (typeof restored === 'string') this.setState(this.parseRestored(restored));
+    if (typeof restored === 'string' || restored instanceof FormData) this.setState(this.parseRestored(restored));
   }
 
   // ---------- Ayudas para los controles ----------

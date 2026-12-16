@@ -58,7 +58,7 @@ export class JvBadge extends LitElement {
 
       .variant-primary {
         background: var(--jv-primary-soft, #eef2ff);
-        color: var(--jv-primary, #4338ca);
+        color: var(--jv-primary-text, var(--jv-primary, #4338ca));
         border-color: var(--jv-border-color, #e2e8f0);
       }
       .variant-secondary {
