@@ -13,6 +13,11 @@ export const es: JvStrings = {
     no: 'No',
     avatar: 'Avatar',
   },
+  form: {
+    required: 'Este campo es obligatorio.',
+    requiredCheck: 'Marca esta casilla para continuar.',
+    requiredOption: 'Selecciona una opción.',
+  },
   select: { placeholder: 'Selecciona una opción…' },
   badge: { remove: 'Quitar etiqueta' },
   alert: { close: 'Cerrar aviso' },

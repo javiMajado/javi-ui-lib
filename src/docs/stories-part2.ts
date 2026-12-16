@@ -193,6 +193,7 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
       { name: 'open', type: 'boolean', defaultVal: 'false', description: 'Muestra u oculta el panel.' },
       { name: 'placement', type: 'right | left | bottom', defaultVal: 'right', description: 'Borde desde el que aparece.' },
       { name: 'size', type: 'sm | md | lg', defaultVal: 'md', description: 'Ancho (o alto) del drawer.' },
+      { name: 'close-on-backdrop', type: 'boolean', defaultVal: 'true', description: 'Cierra al pulsar el fondo; ponlo a "false" para evitarlo.' },
     ],
     events: [{ name: 'jv-close', detail: "{ reason: 'button' | 'backdrop' | 'escape' }", description: 'Al cerrarse.' }],
     slots: [

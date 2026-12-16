@@ -1,25 +1,27 @@
-import { LitElement, css, html } from 'lit';
+import { css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { live } from 'lit/directives/live.js';
 import { baseStyles } from '../../styles/shared.js';
 import { emitEvent } from '../../utils/events.js';
+import { JvFormControl, fieldStyles, requiredValidity } from '../../utils/form-control.js';
 
 @customElement('jv-switch')
-export class JvSwitch extends LitElement {
-  static formAssociated = true;
-
-  private internals: ElementInternals | null = null;
-
+export class JvSwitch extends JvFormControl {
   @property({ type: Boolean, reflect: true }) checked = false;
-  @property({ type: Boolean, reflect: true }) disabled = false;
-  @property({ type: String }) label = '';
-  @property({ type: String }) name = '';
   @property({ type: String, reflect: true }) size: 'sm' | 'md' = 'md';
 
   static styles = [
     baseStyles,
+    fieldStyles,
     css`
       :host {
         display: inline-block;
+      }
+
+      .wrapper {
+        display: inline-flex;
+        flex-direction: column;
+        gap: 0.25rem;
       }
 
       label {
@@ -100,43 +102,60 @@ export class JvSwitch extends LitElement {
     `,
   ];
 
-  constructor() {
-    super();
-    if ('attachInternals' in this) {
-      this.internals = this.attachInternals();
-    }
+  protected formValue(): string | null {
+    return this.checked ? 'on' : null;
   }
 
-  updated(changed: Map<string, unknown>) {
-    if (changed.has('checked')) {
-      this.internals?.setFormValue(this.checked ? 'on' : null);
-    }
+  protected getState(): unknown {
+    return this.checked;
+  }
+
+  protected setState(value: unknown): void {
+    this.checked = Boolean(value);
+  }
+
+  protected parseRestored(state: string): unknown {
+    return state === 'on';
+  }
+
+  protected get controlElement(): HTMLElement | null {
+    return this.renderRoot.querySelector('input');
+  }
+
+  protected computeValidity() {
+    return requiredValidity(this.required && !this.checked, this.i18n.t.form.requiredCheck);
   }
 
   private handleChange(e: Event) {
     const target = e.target as HTMLInputElement;
     this.checked = target.checked;
-    this.internals?.setFormValue(this.checked ? 'on' : null);
+    this.userChanged();
     emitEvent(this, 'jv-change', { checked: this.checked });
   }
 
   render() {
     return html`
-      <label class=${this.disabled ? 'disabled' : ''}>
-        <input
-          type="checkbox"
-          role="switch"
-          name=${this.name}
-          .checked=${this.checked}
-          ?disabled=${this.disabled}
-          aria-checked=${this.checked ? 'true' : 'false'}
-          @change=${this.handleChange}
-        />
-        <span class="track size-${this.size}" aria-hidden="true">
-          <span class="thumb"></span>
-        </span>
-        <span>${this.label}<slot></slot></span>
-      </label>
+      <div class="wrapper">
+        <label class=${this.isDisabled ? 'disabled' : ''}>
+          <input
+            type="checkbox"
+            role="switch"
+            .checked=${live(this.checked)}
+            ?disabled=${this.isDisabled}
+            ?required=${this.required}
+            aria-label=${this.hostAriaLabel}
+            aria-describedby=${this.describedBy}
+            aria-invalid=${this.shownError ? 'true' : 'false'}
+            aria-checked=${this.checked ? 'true' : 'false'}
+            @change=${this.handleChange}
+          />
+          <span class="track size-${this.size}" aria-hidden="true">
+            <span class="thumb"></span>
+          </span>
+          <span>${this.label}<slot></slot> ${this.renderRequiredMark()}</span>
+        </label>
+        ${this.renderMessage()}
+      </div>
     `;
   }
 }

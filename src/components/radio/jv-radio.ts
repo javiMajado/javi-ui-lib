@@ -1,14 +1,22 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
 import { emitEvent } from '../../utils/events.js';
+import { JvFormControl, fieldStyles, requiredValidity } from '../../utils/form-control.js';
+import { nextEnabled } from '../../utils/list-navigation.js';
 
 @customElement('jv-radio')
 export class JvRadio extends LitElement {
+  static shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+
   @property({ type: String }) value = '';
   @property({ type: String }) label = '';
   @property({ type: Boolean, reflect: true }) checked = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
+  /** Lo gestiona `<jv-radio-group>`: deshabilitado por el grupo, sin tocar `disabled`. */
+  @property({ attribute: false }) groupDisabled = false;
+  /** Lo gestiona `<jv-radio-group>`: Tab solo se detiene en una opción del grupo. */
+  @property({ attribute: false }) tabbable = true;
 
   static styles = [
     baseStyles,
@@ -69,8 +77,13 @@ export class JvRadio extends LitElement {
     `,
   ];
 
+  /** Deshabilitado por sí mismo o por su grupo. */
+  get inactive(): boolean {
+    return this.disabled || this.groupDisabled;
+  }
+
   private handleSelect() {
-    if (this.disabled) return;
+    if (this.inactive) return;
     emitEvent(this, 'jv-radio-select', { value: this.value });
   }
 
@@ -81,7 +94,8 @@ export class JvRadio extends LitElement {
         role="radio"
         class="jv-focus-ring"
         aria-checked=${this.checked ? 'true' : 'false'}
-        ?disabled=${this.disabled}
+        tabindex=${this.tabbable ? '0' : '-1'}
+        ?disabled=${this.inactive}
         @click=${this.handleSelect}
       >
         <span class="circle" aria-hidden="true">
@@ -94,20 +108,13 @@ export class JvRadio extends LitElement {
 }
 
 @customElement('jv-radio-group')
-export class JvRadioGroup extends LitElement {
-  static formAssociated = true;
-
-  private internals: ElementInternals | null = null;
-
-  @property({ type: String }) label = '';
+export class JvRadioGroup extends JvFormControl {
   @property({ type: String }) value = '';
-  @property({ type: String }) name = '';
   @property({ type: String, reflect: true }) orientation: 'vertical' | 'horizontal' = 'vertical';
-  @property({ type: Boolean, reflect: true }) disabled = false;
-  @property({ type: String }) error = '';
 
   static styles = [
     baseStyles,
+    fieldStyles,
     css`
       :host {
         display: block;
@@ -132,65 +139,118 @@ export class JvRadioGroup extends LitElement {
         gap: 1.125rem;
       }
 
+      .group:focus {
+        outline: none;
+      }
+
+      .hint,
       .error-msg {
         display: block;
         margin-top: 0.375rem;
-        font-size: 0.75rem;
-        font-weight: 500;
-        color: var(--jv-danger, #dc2626);
       }
     `,
   ];
 
-  constructor() {
-    super();
-    if ('attachInternals' in this) {
-      this.internals = this.attachInternals();
-    }
-  }
-
   connectedCallback() {
     super.connectedCallback();
     this.addEventListener('jv-radio-select', this.handleRadioSelect as EventListener);
+    this.addEventListener('keydown', this.handleKeyDown);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('jv-radio-select', this.handleRadioSelect as EventListener);
+    this.removeEventListener('keydown', this.handleKeyDown);
   }
 
-  updated() {
+  /** Enfoca la opción marcada o, si no hay, la primera disponible. */
+  focus(options?: FocusOptions): void {
+    this.radios.find((r) => r.tabbable && !r.inactive)?.focus(options);
+  }
+
+  protected formValue(): string | null {
+    return this.value || null;
+  }
+
+  protected getState(): unknown {
+    return this.value;
+  }
+
+  protected setState(value: unknown): void {
+    this.value = String(value ?? '');
+  }
+
+  protected get controlElement(): HTMLElement | null {
+    return this.renderRoot.querySelector('.group');
+  }
+
+  protected computeValidity() {
+    return requiredValidity(this.required && (this.value ?? '') === '', this.i18n.t.form.requiredOption);
+  }
+
+  protected updated(changed: PropertyValues): void {
+    super.updated(changed);
     this.syncRadios();
-    this.internals?.setFormValue(this.value || null);
+  }
+
+  /** Opciones de este grupo (sin las de otro grupo anidado). */
+  private get radios(): JvRadio[] {
+    return Array.from(this.querySelectorAll('jv-radio')).filter((r) => r.closest('jv-radio-group') === this);
+  }
+
+  private choose(value: string) {
+    if (value === this.value) return;
+    this.value = value;
+    this.syncRadios();
+    this.userChanged();
+    emitEvent(this, 'jv-change', { value });
   }
 
   private handleRadioSelect = (e: CustomEvent<{ value: string }>) => {
     e.stopPropagation();
-    if (this.disabled) return;
-    this.value = e.detail.value;
-    this.syncRadios();
-    this.internals?.setFormValue(this.value);
-    emitEvent(this, 'jv-change', { value: this.value });
+    if (!this.isDisabled) this.choose(e.detail.value);
+  };
+
+  private handleKeyDown = (e: KeyboardEvent) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key] as 1 | -1 | undefined;
+    if (!step || this.isDisabled) return;
+    const radios = this.radios;
+    const current = radios.indexOf((e.target as Element).closest('jv-radio') as JvRadio);
+    if (current < 0) return;
+    e.preventDefault();
+    const next = radios[nextEnabled(radios.map((r) => r.disabled), current, step)];
+    if (!next) return;
+    this.choose(next.value);
+    next.focus();
   };
 
   private syncRadios() {
-    const radios = this.querySelectorAll('jv-radio');
+    const radios = this.radios;
+    const stop = radios.find((r) => r.value === this.value && !r.disabled) ?? radios.find((r) => !r.disabled);
     radios.forEach((radio) => {
       radio.checked = radio.value === this.value;
-      if (this.disabled) {
-        radio.disabled = true;
-      }
+      radio.groupDisabled = this.isDisabled;
+      radio.tabbable = radio === stop;
     });
   }
 
   render() {
     return html`
-      <div role="radiogroup" aria-label=${this.label || 'Opciones'}>
-        ${this.label ? html`<span class="group-label">${this.label}</span>` : nothing}
+      <div
+        class="group"
+        role="radiogroup"
+        tabindex="-1"
+        aria-labelledby=${this.label ? 'label' : nothing}
+        aria-label=${this.hostAriaLabel}
+        aria-describedby=${this.describedBy}
+        aria-required=${this.required ? 'true' : 'false'}
+        aria-invalid=${this.shownError ? 'true' : 'false'}
+      >
+        ${this.label ? html`<span id="label" class="group-label">${this.label} ${this.renderRequiredMark()}</span>` : nothing}
         <div class="items ${this.orientation}">
           <slot @slotchange=${this.syncRadios}></slot>
         </div>
-        ${this.error ? html`<span class="error-msg" role="alert">${this.error}</span>` : nothing}
+        ${this.renderMessage()}
       </div>
     `;
   }

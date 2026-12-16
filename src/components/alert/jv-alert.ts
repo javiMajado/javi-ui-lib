@@ -4,6 +4,7 @@ import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 import { I18nController } from '../../i18n/config.js';
+import { booleanAttribute } from '../../utils/converters.js';
 
 export type JvAlertVariant = 'info' | 'success' | 'warning' | 'danger' | 'neutral';
 
@@ -13,7 +14,7 @@ export class JvAlert extends LitElement {
   @property({ type: String, reflect: true }) variant: JvAlertVariant = 'info';
   @property({ type: String }) title = '';
   @property({ type: Boolean }) dismissible = false;
-  @property({ type: Boolean, reflect: true }) open = true;
+  @property({ reflect: true, converter: booleanAttribute }) open = true;
 
   static styles = [
     baseStyles,
@@ -22,7 +23,8 @@ export class JvAlert extends LitElement {
         display: block;
       }
 
-      :host(:not([open])) {
+      :host(:not([open])),
+      :host([open='false']) {
         display: none;
       }
 
@@ -150,7 +152,7 @@ export class JvAlert extends LitElement {
 
   render() {
     return html`
-      <div class="alert variant-${this.variant}" role="alert">
+      <div class="alert variant-${this.variant}" role="alert" title="">
         <div class="left">
           <jv-icon class="badge-dot" name=${this.getIcon()} size="md"></jv-icon>
           <div>

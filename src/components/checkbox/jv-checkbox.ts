@@ -1,25 +1,20 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { live } from 'lit/directives/live.js';
 import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
+import { JvFormControl, fieldStyles, requiredValidity } from '../../utils/form-control.js';
 
 @customElement('jv-checkbox')
-export class JvCheckbox extends LitElement {
-  static formAssociated = true;
-
-  private internals: ElementInternals | null = null;
-
+export class JvCheckbox extends JvFormControl {
   @property({ type: Boolean, reflect: true }) checked = false;
   @property({ type: Boolean, reflect: true }) indeterminate = false;
-  @property({ type: Boolean, reflect: true }) disabled = false;
-  @property({ type: String }) label = '';
-  @property({ type: String }) name = '';
   @property({ type: String }) value = 'on';
-  @property({ type: String }) error = '';
 
   static styles = [
     baseStyles,
+    fieldStyles,
     css`
       :host {
         display: inline-block;
@@ -78,49 +73,62 @@ export class JvCheckbox extends LitElement {
         border-color: var(--jv-primary, #4338ca);
       }
 
+      input[aria-invalid='true']:not(:checked) + .box {
+        border-color: var(--jv-danger, #dc2626);
+      }
+
       input:focus-visible + .box {
         box-shadow: var(--jv-shadow-focus, 0 0 0 3px rgba(67, 56, 202, 0.22));
       }
 
-      .error-msg {
-        font-size: 0.75rem;
-        font-weight: 500;
-        color: var(--jv-danger, #dc2626);
-      }
     `,
   ];
 
-  constructor() {
-    super();
-    if ('attachInternals' in this) {
-      this.internals = this.attachInternals();
-    }
+  protected formValue(): string | null {
+    return this.checked ? this.value : null;
   }
 
-  updated(changed: Map<string, unknown>) {
-    if (changed.has('checked') || changed.has('value')) {
-      this.internals?.setFormValue(this.checked ? this.value : null);
-    }
+  protected getState(): unknown {
+    return this.checked;
+  }
+
+  protected setState(value: unknown): void {
+    this.checked = Boolean(value);
+  }
+
+  protected parseRestored(state: string): unknown {
+    return state === this.value;
+  }
+
+  protected get controlElement(): HTMLElement | null {
+    return this.renderRoot.querySelector('input');
+  }
+
+  protected computeValidity() {
+    return requiredValidity(this.required && !this.checked, this.i18n.t.form.requiredCheck);
   }
 
   private handleChange(e: Event) {
     const target = e.target as HTMLInputElement;
     this.checked = target.checked;
     this.indeterminate = false;
-    this.internals?.setFormValue(this.checked ? this.value : null);
+    this.userChanged();
     emitEvent(this, 'jv-change', { checked: this.checked, value: this.value });
   }
 
   render() {
     return html`
       <div class="wrapper">
-        <label class=${this.disabled ? 'disabled' : ''}>
+        <label class=${this.isDisabled ? 'disabled' : ''}>
           <input
             type="checkbox"
-            name=${this.name}
-            .checked=${this.checked}
+            .checked=${live(this.checked)}
             .indeterminate=${this.indeterminate}
-            ?disabled=${this.disabled}
+            ?disabled=${this.isDisabled}
+            ?required=${this.required}
+            aria-label=${this.hostAriaLabel}
+            aria-describedby=${this.describedBy}
+            aria-invalid=${this.shownError ? 'true' : 'false'}
             @change=${this.handleChange}
           />
           <span class="box" aria-hidden="true">
@@ -130,9 +138,9 @@ export class JvCheckbox extends LitElement {
                 ? html`<jv-icon name="check" size="14" stroke-width="3"></jv-icon>`
                 : nothing}
           </span>
-          <span>${this.label}<slot></slot></span>
+          <span>${this.label}<slot></slot> ${this.renderRequiredMark()}</span>
         </label>
-        ${this.error ? html`<span class="error-msg" role="alert">${this.error}</span>` : nothing}
+        ${this.renderMessage()}
       </div>
     `;
   }

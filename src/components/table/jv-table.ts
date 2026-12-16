@@ -19,6 +19,7 @@ import type {
   JvTableRow,
 } from './table-types.js';
 import { I18nController } from '../../i18n/config.js';
+import { booleanAttribute } from '../../utils/converters.js';
 
 export * from './table-types.js';
 
@@ -59,8 +60,8 @@ export class JvTable extends LitElement {
   /** Campo que identifica cada fila (para la selección). Si falta, se usa la posición. */
   @property({ type: String, attribute: 'row-key' }) rowKey = 'id';
 
-  @property({ type: Boolean, reflect: true }) striped = true;
-  @property({ type: Boolean, reflect: true }) hoverable = true;
+  @property({ reflect: true, converter: booleanAttribute }) striped = true;
+  @property({ reflect: true, converter: booleanAttribute }) hoverable = true;
   @property({ type: Boolean, reflect: true }) compact = false;
   /** Texto sin datos. Por defecto, el del idioma configurado. */
   @property({ type: String, attribute: 'empty-text' }) emptyText = '';
@@ -254,11 +255,11 @@ export class JvTable extends LitElement {
         padding: 0.5rem 0.75rem;
       }
 
-      :host([striped]) tbody tr:nth-child(even) td {
+      :host([striped]:not([striped='false'])) tbody tr:nth-child(even) td {
         background: var(--jv-surface-alt, #f8fafc);
       }
 
-      :host([hoverable]) tbody tr.data:hover td {
+      :host([hoverable]:not([hoverable='false'])) tbody tr.data:hover td {
         background: var(--jv-surface-hover, #f1f5f9);
       }
 

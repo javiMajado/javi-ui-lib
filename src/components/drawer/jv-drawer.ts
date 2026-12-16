@@ -1,10 +1,16 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
 import { I18nController } from '../../i18n/config.js';
+import { OverlayController } from '../../utils/overlay.js';
+import { booleanAttribute } from '../../utils/converters.js';
 
+/**
+ * Panel lateral o inferior. Atrapa el foco dentro, lo devuelve al cerrar y bloquea el scroll
+ * de la página. Se cierra con la X, Escape o clic en el fondo (`close-on-backdrop="false"` lo evita).
+ */
 @customElement('jv-drawer')
 export class JvDrawer extends LitElement {
   private readonly i18n = new I18nController(this);
@@ -12,9 +18,14 @@ export class JvDrawer extends LitElement {
   @property({ type: String }) title = '';
   @property({ type: String, reflect: true }) placement: 'right' | 'left' | 'bottom' = 'right';
   @property({ type: String, reflect: true }) size: 'sm' | 'md' | 'lg' = 'md';
-  @property({ type: Boolean, attribute: 'close-on-backdrop' }) closeOnBackdrop = true;
+  @property({ attribute: 'close-on-backdrop', converter: booleanAttribute }) closeOnBackdrop = true;
 
   @state() private hasFooterSlot = false;
+
+  private readonly overlay = new OverlayController(this, {
+    panel: () => this.renderRoot.querySelector<HTMLElement>('.panel'),
+    onEscape: () => this.close('escape'),
+  });
 
   static styles = [
     baseStyles,
@@ -49,6 +60,10 @@ export class JvDrawer extends LitElement {
         flex-direction: column;
         overflow: hidden;
         box-shadow: var(--jv-shadow-lg, 0 14px 28px -4px rgba(15, 23, 42, 0.16));
+      }
+
+      .panel:focus {
+        outline: none;
       }
 
       .place-right .panel {
@@ -133,21 +148,11 @@ export class JvDrawer extends LitElement {
     `,
   ];
 
-  connectedCallback() {
-    super.connectedCallback();
-    document.addEventListener('keydown', this.handleKeyDown);
+  protected updated(changed: PropertyValues<this>): void {
+    if (!changed.has('open')) return;
+    if (this.open) this.overlay.open();
+    else this.overlay.close();
   }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    document.removeEventListener('keydown', this.handleKeyDown);
-  }
-
-  private handleKeyDown = (e: KeyboardEvent) => {
-    if (this.open && e.key === 'Escape') {
-      this.close('escape');
-    }
-  };
 
   public close(reason: 'button' | 'backdrop' | 'escape' = 'button') {
     if (!this.open) return;
@@ -170,8 +175,8 @@ export class JvDrawer extends LitElement {
     if (!this.open) return nothing;
 
     return html`
-      <div class="backdrop place-${this.placement}" @click=${this.handleBackdropClick}>
-        <aside class="panel size-${this.size}" role="dialog" aria-modal="true" aria-label=${this.title || this.i18n.t.drawer.label}>
+      <div class="backdrop place-${this.placement}" title="" @click=${this.handleBackdropClick}>
+        <aside class="panel size-${this.size}" role="dialog" aria-modal="true" tabindex="-1" aria-label=${this.title || this.i18n.t.drawer.label}>
           <header class="header">
             <h2 class="title">${this.title}<slot name="header"></slot></h2>
             <button

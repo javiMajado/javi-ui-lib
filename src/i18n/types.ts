@@ -12,6 +12,7 @@ export interface JvStrings {
     no: string;
     avatar: string;
   };
+  form: { required: string; requiredCheck: string; requiredOption: string };
   select: { placeholder: string };
   badge: { remove: string };
   alert: { close: string };

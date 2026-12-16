@@ -1,7 +1,8 @@
-import { LitElement, css, html } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { LitElement, css, html, nothing } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
 import { emitEvent } from '../../utils/events.js';
+import { submitForm } from '../../utils/form-submit.js';
 
 export type JvButtonVariant =
   | 'primary'
@@ -29,6 +30,13 @@ export class JvButton extends LitElement {
   @property({ type: Boolean, reflect: true, attribute: 'full-width' }) fullWidth = false;
   @property({ type: Boolean, reflect: true }) pill = false;
   @property({ type: String }) type: 'button' | 'submit' | 'reset' = 'button';
+  // ARIA puesto en el componente: se pasa al botón real, que es el que anuncian los lectores.
+  @property({ type: String, attribute: 'aria-label' }) ariaLabel: string | null = null;
+  @property({ type: String, attribute: 'aria-haspopup' }) ariaHasPopup: string | null = null;
+  @property({ type: String, attribute: 'aria-expanded' }) ariaExpanded: string | null = null;
+
+  /** Dentro de un `<fieldset disabled>`. */
+  @state() private formDisabled = false;
 
   static styles = [
     baseStyles,
@@ -187,8 +195,17 @@ export class JvButton extends LitElement {
     }
   }
 
+  formDisabledCallback(disabled: boolean): void {
+    this.formDisabled = disabled;
+  }
+
+  /** Pulsa el botón desde código, igual que un clic del usuario. */
+  click(): void {
+    this.renderRoot.querySelector('button')?.click();
+  }
+
   private handleClick(e: MouseEvent) {
-    if (this.disabled || this.loading) {
+    if (this.disabled || this.formDisabled || this.loading) {
       e.preventDefault();
       e.stopPropagation();
       return;
@@ -196,7 +213,7 @@ export class JvButton extends LitElement {
 
     if (this.type === 'submit') {
       const form = this.internals?.form ?? this.closest('form');
-      form?.requestSubmit();
+      if (form) submitForm(form);
     } else if (this.type === 'reset') {
       const form = this.internals?.form ?? this.closest('form');
       form?.reset();
@@ -219,7 +236,10 @@ export class JvButton extends LitElement {
       <button
         type="button"
         class=${classes}
-        ?disabled=${this.disabled || this.loading}
+        ?disabled=${this.disabled || this.formDisabled || this.loading}
+        aria-label=${this.ariaLabel ?? nothing}
+        aria-haspopup=${(this.ariaHasPopup ?? nothing) as 'menu'}
+        aria-expanded=${(this.ariaExpanded ?? nothing) as 'true'}
         aria-busy=${this.loading ? 'true' : 'false'}
         @click=${this.handleClick}
       >

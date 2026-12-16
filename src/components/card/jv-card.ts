@@ -138,7 +138,7 @@ export class JvCard extends LitElement {
     );
 
     return html`
-      <article class="card variant-${this.variant}">
+      <article class="card variant-${this.variant}" title="">
         <header class="card-header" ?hidden=${!showHeader}>
           <div>
             ${this.title ? html`<h3 class="card-title">${this.title}</h3>` : nothing}

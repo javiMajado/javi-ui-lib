@@ -5,21 +5,11 @@ import '../icon/jv-icon.js';
 import '../button/jv-button.js';
 import { emitEvent } from '../../utils/events.js';
 import { I18nController } from '../../i18n/config.js';
+import { OverlayController } from '../../utils/overlay.js';
+import { booleanAttribute } from '../../utils/converters.js';
 
 export type JvModalCloseReason = 'button' | 'backdrop' | 'escape' | 'confirm' | 'cancel';
 export type JvModalTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), jv-button:not([disabled]), jv-input:not([disabled]), jv-select:not([disabled])';
-
-let openModals = 0;
-
-/** Elemento enfocado real, atravesando Shadow DOM (document.activeElement solo da el host). */
-function deepActiveElement(): HTMLElement | null {
-  let el = document.activeElement as HTMLElement | null;
-  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement as HTMLElement;
-  return el;
-}
 
 /**
  * Diálogo modal.
@@ -36,8 +26,8 @@ export class JvModal extends LitElement {
   @property({ type: Boolean, reflect: true }) open = false;
   @property({ type: String }) title = '';
   @property({ type: String, reflect: true }) size: 'sm' | 'md' | 'lg' = 'md';
-  @property({ type: Boolean, attribute: 'close-on-backdrop' }) closeOnBackdrop = true;
-  @property({ type: Boolean, attribute: 'close-on-escape' }) closeOnEscape = true;
+  @property({ attribute: 'close-on-backdrop', converter: booleanAttribute }) closeOnBackdrop = true;
+  @property({ attribute: 'close-on-escape', converter: booleanAttribute }) closeOnEscape = true;
   /** Oculta la X de cierre. */
   @property({ type: Boolean, attribute: 'hide-close' }) hideClose = false;
 
@@ -58,7 +48,18 @@ export class JvModal extends LitElement {
 
   @state() private hasFooterSlot = false;
   @state() private busy = false;
-  private returnFocus: HTMLElement | null = null;
+
+  private readonly overlay = new OverlayController(this, {
+    panel: () => this.renderRoot.querySelector<HTMLElement>('.dialog'),
+    onEscape: () => {
+      if (this.closeOnEscape) this.dismiss('escape');
+    },
+    // En acciones peligrosas el foco inicial va a Cancelar, para no confirmar por accidente.
+    initialFocus: () =>
+      this.confirmText
+        ? this.renderRoot.querySelector<HTMLElement>(this.confirmVariant === 'danger' ? '.btn-cancel' : '.btn-confirm')
+        : null,
+  });
 
   static styles = [
     baseStyles,
@@ -211,92 +212,10 @@ export class JvModal extends LitElement {
     `,
   ];
 
-  connectedCallback() {
-    super.connectedCallback();
-    document.addEventListener('keydown', this.handleKeyDown);
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    document.removeEventListener('keydown', this.handleKeyDown);
-    if (this.open) this.releasePage();
-  }
-
   protected updated(changed: PropertyValues<this>): void {
     if (!changed.has('open')) return;
-    if (this.open) {
-      this.returnFocus = deepActiveElement();
-      openModals++;
-      document.documentElement.style.overflow = 'hidden';
-      requestAnimationFrame(() => this.focusInitial());
-    } else if (changed.get('open') === true) {
-      this.releasePage();
-      this.returnFocus?.focus?.();
-      this.returnFocus = null;
-    }
-  }
-
-  private releasePage() {
-    openModals = Math.max(0, openModals - 1);
-    if (openModals === 0) document.documentElement.style.overflow = '';
-  }
-
-  /** Elementos enfocables en orden visual: cabecera, contenido (light DOM), pie. */
-  private focusables(): HTMLElement[] {
-    const root = this.renderRoot;
-    const inShadow = (sel: string) => Array.from(root.querySelectorAll<HTMLElement>(sel));
-    const light = Array.from(this.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-      (el) => !el.closest('[hidden]') && el.getClientRects().length > 0
-    );
-    const footerLight = light.filter((el) => el.closest('[slot="footer"]'));
-    const bodyLight = light.filter((el) => !el.closest('[slot="footer"]'));
-    return [
-      ...inShadow('.close-btn'),
-      ...bodyLight,
-      ...footerLight,
-      ...inShadow('.footer jv-button:not([disabled])'),
-    ];
-  }
-
-  private focusInitial() {
-    if (!this.open) return;
-    const autofocus = this.querySelector<HTMLElement>('[autofocus]');
-    if (autofocus) return autofocus.focus();
-    // En acciones peligrosas el foco inicial va a Cancelar, para no confirmar por accidente.
-    const preferred = this.renderRoot.querySelector<HTMLElement>(
-      this.confirmVariant === 'danger' ? '.btn-cancel' : '.btn-confirm'
-    );
-    const target = (this.confirmText && preferred) || this.focusables().find((el) => !el.classList.contains('close-btn'));
-    (target ?? this.renderRoot.querySelector<HTMLElement>('.dialog'))?.focus();
-  }
-
-  private handleKeyDown = (e: KeyboardEvent) => {
-    if (!this.open) return;
-    if (this.closeOnEscape && e.key === 'Escape' && !this.busy) {
-      e.preventDefault();
-      this.dismiss('escape');
-      return;
-    }
-    if (e.key === 'Tab') this.trapFocus(e);
-  };
-
-  private trapFocus(e: KeyboardEvent) {
-    const items = this.focusables();
-    if (!items.length) return;
-    const active = this.activeInside();
-    const i = active ? items.indexOf(active) : -1;
-    const nextIndex = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : i === -1 || i === items.length - 1 ? 0 : i + 1;
-    e.preventDefault();
-    items[nextIndex].focus();
-  }
-
-  /** Elemento enfocado dentro del modal (atravesando Shadow DOM). */
-  private activeInside(): HTMLElement | null {
-    const shadowActive = (this.renderRoot as ShadowRoot).activeElement as HTMLElement | null;
-    if (shadowActive) return shadowActive;
-    const docActive = document.activeElement as HTMLElement | null;
-    if (!docActive || !this.contains(docActive)) return null;
-    return (docActive.closest(FOCUSABLE) as HTMLElement | null) ?? docActive;
+    if (this.open) this.overlay.open();
+    else this.overlay.close();
   }
 
   public close(reason: JvModalCloseReason = 'button') {
@@ -356,7 +275,7 @@ export class JvModal extends LitElement {
     const builtIn = Boolean(this.confirmText);
 
     return html`
-      <div class="backdrop" @click=${this.handleBackdropClick}>
+      <div class="backdrop" title="" @click=${this.handleBackdropClick}>
         <div
           class="dialog size-${this.size} tone-${this.tone}"
           role=${this.confirmVariant === 'danger' && builtIn ? 'alertdialog' : 'dialog'}

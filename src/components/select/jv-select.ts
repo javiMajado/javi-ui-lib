@@ -1,9 +1,11 @@
-import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { css, html, nothing, type PropertyValues } from 'lit';
+import { customElement, property, query, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
-import { I18nController } from '../../i18n/config.js';
+import { JvFormControl, fieldStyles, requiredValidity } from '../../utils/form-control.js';
+import { FloatingController } from '../../utils/floating.js';
+import { Typeahead, nextEnabled } from '../../utils/list-navigation.js';
 
 export interface JvSelectOption {
   label: string;
@@ -11,54 +13,36 @@ export interface JvSelectOption {
   disabled?: boolean;
 }
 
+/**
+ * Selector de una opción, con el patrón «combobox de solo selección» de WAI-ARIA.
+ *
+ * - Teclado: flechas, Inicio, Fin, Enter o espacio para elegir, Escape para cerrar y búsqueda al teclear.
+ * - La lista se pinta en la capa superior del navegador: no la recortan tarjetas, modales ni tablas.
+ */
 @customElement('jv-select')
-export class JvSelect extends LitElement {
-  static shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
-
-  private readonly i18n = new I18nController(this);
-  static formAssociated = true;
-
-  private internals: ElementInternals | null = null;
-
-  @property({ type: String }) label = '';
+export class JvSelect extends JvFormControl {
   @property({ type: String }) value = '';
-  @property({ type: String }) name = '';
   /** Por defecto, el del idioma configurado. */
   @property({ type: String }) placeholder = '';
-  @property({ type: String }) hint = '';
-  @property({ type: String }) error = '';
   @property({ type: Array }) options: JvSelectOption[] = [];
-  @property({ type: Boolean, reflect: true }) disabled = false;
-  @property({ type: Boolean, reflect: true }) required = false;
 
   @state() private open = false;
   @state() private slottedOptions: JvSelectOption[] = [];
   @state() private activeIndex = -1;
 
+  @query('.trigger') private trigger!: HTMLButtonElement | null;
+  @query('.menu') private menu!: HTMLElement | null;
+
+  private readonly floating = new FloatingController(this);
+  private readonly typeahead = new Typeahead();
+
   static styles = [
     baseStyles,
+    fieldStyles,
     css`
       :host {
         display: block;
         position: relative;
-      }
-
-      .field {
-        display: flex;
-        flex-direction: column;
-        gap: 0.375rem;
-      }
-
-      label {
-        font-size: 0.8125rem;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
-      }
-
-      .req {
-        color: var(--jv-danger, #dc2626);
       }
 
       .select-wrap {
@@ -117,28 +101,21 @@ export class JvSelect extends LitElement {
       }
 
       .menu {
-        position: absolute;
-        top: calc(100% + 4px);
-        left: 0;
-        right: 0;
+        position: fixed;
+        inset: auto;
+        margin: 0;
         z-index: var(--jv-z-dropdown, 1000);
         background: var(--jv-surface, #ffffff);
         border: var(--jv-border-width, 1px) solid var(--jv-border-color, #e2e8f0);
         border-radius: var(--jv-radius-md, 8px);
         box-shadow: var(--jv-shadow-lg, 0 14px 28px -4px rgba(15, 23, 42, 0.12));
-        max-height: 240px;
         overflow-y: auto;
         padding: 0.25rem;
       }
 
       .option {
-        width: 100%;
-        text-align: left;
         padding: 0.5rem 0.7rem;
-        border: none;
-        background: transparent;
         color: var(--jv-ink, #0f172a);
-        font-family: inherit;
         font-size: 0.875rem;
         font-weight: 500;
         border-radius: var(--jv-radius-sm, 6px);
@@ -148,8 +125,8 @@ export class JvSelect extends LitElement {
         justify-content: space-between;
       }
 
-      .option:hover:not(:disabled),
-      .option.active:not(:disabled) {
+      .option:hover:not([aria-disabled='true']),
+      .option.active {
         background: var(--jv-surface-alt, #f1f5f9);
       }
 
@@ -159,7 +136,11 @@ export class JvSelect extends LitElement {
         font-weight: 600;
       }
 
-      .option:disabled {
+      .option.selected.active {
+        box-shadow: inset 0 0 0 1px var(--jv-primary, #4338ca);
+      }
+
+      .option[aria-disabled='true'] {
         opacity: 0.45;
         cursor: not-allowed;
       }
@@ -168,25 +149,8 @@ export class JvSelect extends LitElement {
         display: none;
       }
 
-      .hint {
-        font-size: 0.75rem;
-        color: var(--jv-ink-muted, #475569);
-      }
-
-      .error-msg {
-        font-size: 0.75rem;
-        font-weight: 500;
-        color: var(--jv-danger, #dc2626);
-      }
     `,
   ];
-
-  constructor() {
-    super();
-    if ('attachInternals' in this) {
-      this.internals = this.attachInternals();
-    }
-  }
 
   connectedCallback() {
     super.connectedCallback();
@@ -196,11 +160,47 @@ export class JvSelect extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     document.removeEventListener('click', this.handleOutsideClick);
+    this.open = false;
   }
 
-  updated(changed: Map<string, unknown>) {
-    if (changed.has('value')) {
-      this.internals?.setFormValue(this.value);
+  protected formValue(): string {
+    return this.value ?? '';
+  }
+
+  protected getState(): unknown {
+    return this.value;
+  }
+
+  protected setState(value: unknown): void {
+    this.value = String(value ?? '');
+  }
+
+  protected get controlElement(): HTMLElement | null {
+    return this.trigger;
+  }
+
+  protected computeValidity() {
+    return requiredValidity(this.required && (this.value ?? '') === '', this.i18n.t.form.requiredOption);
+  }
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (this.isDisabled) this.open = false;
+  }
+
+  protected updated(changed: PropertyValues): void {
+    super.updated(changed);
+    if (this.open && this.trigger && this.menu) {
+      this.floating.show(this.trigger, this.menu, {
+        matchWidth: true,
+        maxHeight: 240,
+        onDetach: () => (this.open = false),
+      });
+      if (changed.has('activeIndex') || changed.has('open')) {
+        this.menu.querySelector('.option.active')?.scrollIntoView?.({ block: 'nearest' });
+      }
+    } else {
+      this.floating.hide();
     }
   }
 
@@ -226,106 +226,149 @@ export class JvSelect extends LitElement {
       }));
   }
 
+  private openMenu(activeIndex = this.selectedIndex) {
+    if (this.isDisabled) return;
+    this.open = true;
+    this.activeIndex = activeIndex >= 0 ? activeIndex : nextEnabled(this.disabledMap, -1, 1);
+  }
+
   private toggleOpen() {
-    if (this.disabled) return;
-    this.open = !this.open;
-    if (this.open) {
-      const idx = this.resolvedOptions.findIndex((o) => o.value === this.value);
-      this.activeIndex = idx >= 0 ? idx : 0;
-    }
+    if (this.open) this.open = false;
+    else this.openMenu();
+  }
+
+  private get selectedIndex(): number {
+    return this.resolvedOptions.findIndex((o) => o.value === this.value);
+  }
+
+  private get disabledMap(): boolean[] {
+    return this.resolvedOptions.map((o) => Boolean(o.disabled));
   }
 
   private selectOption(opt: JvSelectOption) {
     if (opt.disabled) return;
-    this.value = opt.value;
     this.open = false;
-    this.internals?.setFormValue(this.value);
+    if (opt.value === this.value) return;
+    this.value = opt.value;
+    this.userChanged();
     emitEvent(this, 'jv-change', { value: this.value, option: opt });
   }
 
   private handleKeyDown(e: KeyboardEvent) {
-    if (this.disabled) return;
+    if (this.isDisabled) return;
     const opts = this.resolvedOptions;
-    if (!opts.length) return;
 
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' || e.key === 'Tab') {
+      if (this.open && e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation(); // que no cierre también el modal que lo contiene
+      }
       this.open = false;
       return;
     }
 
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (!this.open) {
-        this.open = true;
-        this.activeIndex = 0;
-      } else {
-        this.activeIndex = (this.activeIndex + 1) % opts.length;
-      }
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (!this.open) {
-        this.open = true;
-        this.activeIndex = opts.length - 1;
-      } else {
-        this.activeIndex = (this.activeIndex - 1 + opts.length) % opts.length;
-      }
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      if (!this.open) {
-        this.open = true;
-      } else if (this.activeIndex >= 0 && opts[this.activeIndex]) {
-        this.selectOption(opts[this.activeIndex]);
-      }
+    if (Typeahead.accepts(e)) {
+      const from = this.open ? this.activeIndex : this.selectedIndex;
+      const match = this.typeahead.find(e.key, opts.map((o) => o.label), this.disabledMap, from);
+      if (match >= 0) this.openMenu(match);
+      return;
     }
+
+    const disabled = this.disabledMap;
+    const first = () => nextEnabled(disabled, -1, 1);
+    const last = () => nextEnabled(disabled, opts.length, -1);
+    switch (e.key) {
+      case 'ArrowDown':
+        this.openMenu(this.open ? nextEnabled(disabled, this.activeIndex, 1) : this.selectedIndex);
+        break;
+      case 'ArrowUp':
+        this.openMenu(
+          this.open
+            ? nextEnabled(disabled, this.activeIndex, -1)
+            : this.selectedIndex >= 0
+              ? this.selectedIndex
+              : last()
+        );
+        break;
+      case 'Home':
+        this.openMenu(first());
+        break;
+      case 'End':
+        this.openMenu(last());
+        break;
+      case 'Enter':
+      case ' ':
+        if (!this.open) this.openMenu();
+        else if (opts[this.activeIndex]) this.selectOption(opts[this.activeIndex]);
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
   }
 
   render() {
     const opts = this.resolvedOptions;
     const selected = opts.find((o) => o.value === this.value);
-    const hasError = Boolean(this.error);
+    const hasError = Boolean(this.shownError);
+    const placeholder = this.placeholder || this.i18n.t.select.placeholder;
 
     return html`
       <div class="field">
         ${this.label
-          ? html`<label
-              >${this.label}${this.required ? html`<span class="req">*</span>` : nothing}</label
+          ? html`<label id="label" class="field-label" @click=${() => this.trigger?.focus()}
+              >${this.label}${this.renderRequiredMark()}</label
             >`
           : nothing}
         <div class="select-wrap">
           <button
             type="button"
             class="trigger jv-focus-ring ${hasError ? 'has-error' : ''}"
-            ?disabled=${this.disabled}
+            ?disabled=${this.isDisabled}
+            role="combobox"
             aria-haspopup="listbox"
+            aria-controls="listbox"
+            aria-labelledby=${this.label ? 'label' : nothing}
+            aria-label=${this.label ? nothing : this.getAttribute('aria-label') || placeholder}
+            aria-describedby=${this.describedBy}
+            aria-required=${this.required ? 'true' : 'false'}
+            aria-invalid=${hasError ? 'true' : 'false'}
+            aria-activedescendant=${this.open && this.activeIndex >= 0 ? `option-${this.activeIndex}` : nothing}
             aria-expanded=${this.open ? 'true' : 'false'}
             @click=${this.toggleOpen}
             @keydown=${this.handleKeyDown}
           >
             <span class=${selected ? '' : 'placeholder'}>
-              ${selected ? selected.label : this.placeholder || this.i18n.t.select.placeholder}
+              ${selected ? selected.label : placeholder}
             </span>
             <jv-icon class="chevron ${this.open ? 'open' : ''}" name="chevron-down" size="sm"></jv-icon>
           </button>
 
           ${this.open
             ? html`
-                <div class="menu" role="listbox">
+                <div
+                  id="listbox"
+                  class="menu"
+                  role="listbox"
+                  popover="manual"
+                  aria-labelledby=${this.label ? 'label' : nothing}
+                  @mousedown=${(e: Event) => e.preventDefault()}
+                >
                   ${opts.map(
                     (opt, idx) => html`
-                      <button
-                        type="button"
+                      <div
+                        id="option-${idx}"
                         role="option"
-                        class="option ${opt.value === this.value ? 'selected' : ''} ${idx ===
-                        this.activeIndex
+                        class="option ${opt.value === this.value ? 'selected' : ''} ${idx === this.activeIndex
                           ? 'active'
                           : ''}"
                         aria-selected=${opt.value === this.value ? 'true' : 'false'}
-                        ?disabled=${Boolean(opt.disabled)}
+                        aria-disabled=${opt.disabled ? 'true' : 'false'}
                         @click=${() => this.selectOption(opt)}
                       >
                         <span>${opt.label}</span>
                         ${opt.value === this.value ? html`<jv-icon name="check" size="sm"></jv-icon>` : nothing}
-                      </button>
+                      </div>
                     `
                   )}
                 </div>
@@ -333,11 +376,7 @@ export class JvSelect extends LitElement {
             : nothing}
         </div>
         <div class="hidden-slot"><slot @slotchange=${this.handleSlotChange}></slot></div>
-        ${hasError
-          ? html`<span class="error-msg" role="alert">${this.error}</span>`
-          : this.hint
-            ? html`<span class="hint">${this.hint}</span>`
-            : nothing}
+        ${this.renderMessage()}
       </div>
     `;
   }

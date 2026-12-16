@@ -99,7 +99,7 @@ export class JvAccordionItem extends LitElement {
 
   render() {
     return html`
-      <div class="item">
+      <div class="item" title="">
         <button
           type="button"
           class="trigger jv-focus-ring"

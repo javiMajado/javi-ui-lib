@@ -1,57 +1,40 @@
-import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { css, html, nothing } from 'lit';
+import { customElement, property, query } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { live } from 'lit/directives/live.js';
 import { baseStyles } from '../../styles/shared.js';
 import '../icon/jv-icon.js';
 import { emitEvent } from '../../utils/events.js';
-import { I18nController } from '../../i18n/config.js';
+import { JvFormControl, fieldStyles, nativeValidity } from '../../utils/form-control.js';
+import { implicitSubmit } from '../../utils/form-submit.js';
 
 @customElement('jv-input')
-export class JvInput extends LitElement {
-  static shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
-
-  private readonly i18n = new I18nController(this);
-  static formAssociated = true;
-
-  private internals: ElementInternals | null = null;
-
-  @property({ type: String }) label = '';
+export class JvInput extends JvFormControl {
   @property({ type: String }) type: 'text' | 'email' | 'password' | 'number' | 'search' | 'url' | 'tel' =
     'text';
   @property({ type: String }) value = '';
-  @property({ type: String }) name = '';
   @property({ type: String }) placeholder = '';
-  @property({ type: String }) hint = '';
-  @property({ type: String }) error = '';
   @property({ type: String, reflect: true }) size: 'sm' | 'md' | 'lg' = 'md';
-  @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) readonly = false;
-  @property({ type: Boolean, reflect: true }) required = false;
   @property({ type: Boolean }) clearable = false;
+  /** Reglas nativas de validación. */
+  @property({ type: Number }) minlength?: number;
+  @property({ type: Number }) maxlength?: number;
+  /** Expresión regular que debe cumplir todo el valor. */
+  @property({ type: String }) pattern?: string;
+  @property({ type: String }) min?: string;
+  @property({ type: String }) max?: string;
+  @property({ type: String }) step?: string;
+  @property({ type: String }) autocomplete?: string;
+
+  @query('input') private inputEl!: HTMLInputElement | null;
 
   static styles = [
     baseStyles,
+    fieldStyles,
     css`
       :host {
         display: block;
-      }
-
-      .field {
-        display: flex;
-        flex-direction: column;
-        gap: 0.375rem;
-      }
-
-      label {
-        font-size: 0.8125rem;
-        font-weight: 600;
-        color: var(--jv-ink, #0f172a);
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
-      }
-
-      .req {
-        color: var(--jv-danger, #dc2626);
       }
 
       .control {
@@ -138,64 +121,64 @@ export class JvInput extends LitElement {
         padding: 0;
       }
 
-      .hint {
-        font-size: 0.75rem;
-        color: var(--jv-ink-muted, #475569);
-      }
-
-      .error-msg {
-        font-size: 0.75rem;
-        font-weight: 500;
-        color: var(--jv-danger, #dc2626);
-      }
     `,
   ];
 
-  constructor() {
-    super();
-    if ('attachInternals' in this) {
-      this.internals = this.attachInternals();
-    }
+  protected formValue(): string {
+    return this.value ?? '';
   }
 
-  updated(changed: Map<string, unknown>) {
-    if (changed.has('value')) {
-      this.internals?.setFormValue(this.value);
-    }
+  protected getState(): unknown {
+    return this.value;
+  }
+
+  protected setState(value: unknown): void {
+    this.value = String(value ?? '');
+    // Un número a medio escribir («1e») no está en `value`: hay que vaciar el campo a mano.
+    if (this.inputEl) this.inputEl.value = this.value;
+  }
+
+  protected get controlElement(): HTMLElement | null {
+    return this.inputEl;
+  }
+
+  protected computeValidity() {
+    return nativeValidity(this.inputEl, this.i18n.t.form.required);
   }
 
   private handleInput(e: Event) {
     const target = e.target as HTMLInputElement;
     this.value = target.value;
-    this.internals?.setFormValue(this.value);
+    this.userChanged();
     emitEvent(this, 'jv-input', { value: this.value });
   }
 
   private handleChange(e: Event) {
     const target = e.target as HTMLInputElement;
     this.value = target.value;
-    this.internals?.setFormValue(this.value);
+    this.userChanged();
     emitEvent(this, 'jv-change', { value: this.value });
   }
 
   private handleClear() {
-    this.value = '';
-    this.internals?.setFormValue('');
+    this.setState('');
+    this.userChanged();
+    this.inputEl?.focus();
     emitEvent(this, 'jv-input', { value: '' });
     emitEvent(this, 'jv-change', { value: '' });
   }
 
+  private handleKeyDown(e: KeyboardEvent) {
+    if (e.key === 'Enter' && !e.isComposing && !this.readonly && this.form) implicitSubmit(this.form);
+  }
+
   render() {
-    const hasError = Boolean(this.error);
+    const hasError = Boolean(this.shownError);
     return html`
       <div class="field">
-        ${this.label
-          ? html`<label for="input"
-              >${this.label}${this.required ? html`<span class="req">*</span>` : nothing}</label
-            >`
-          : nothing}
+        ${this.renderLabel('input')}
         <div
-          class="control size-${this.size} ${hasError ? 'has-error' : ''} ${this.disabled
+          class="control size-${this.size} ${hasError ? 'has-error' : ''} ${this.isDisabled
             ? 'disabled'
             : ''}"
         >
@@ -203,17 +186,26 @@ export class JvInput extends LitElement {
           <input
             id="input"
             .type=${this.type}
-            .value=${this.value}
-            name=${this.name}
+            .value=${live(this.value)}
             placeholder=${this.placeholder}
-            ?disabled=${this.disabled}
+            ?disabled=${this.isDisabled}
             ?readonly=${this.readonly}
             ?required=${this.required}
+            minlength=${ifDefined(this.minlength)}
+            maxlength=${ifDefined(this.maxlength)}
+            pattern=${ifDefined(this.pattern)}
+            min=${ifDefined(this.min)}
+            max=${ifDefined(this.max)}
+            step=${ifDefined(this.step)}
+            autocomplete=${ifDefined(this.autocomplete as AutoFill | undefined)}
+            aria-label=${this.hostAriaLabel}
+            aria-describedby=${this.describedBy}
             aria-invalid=${hasError ? 'true' : 'false'}
+            @keydown=${this.handleKeyDown}
             @input=${this.handleInput}
             @change=${this.handleChange}
           />
-          ${this.clearable && this.value && !this.disabled && !this.readonly
+          ${this.clearable && this.value && !this.isDisabled && !this.readonly
             ? html`<button
                 type="button"
                 class="clear-btn"
@@ -223,11 +215,7 @@ export class JvInput extends LitElement {
             : nothing}
           <slot name="suffix"></slot>
         </div>
-        ${hasError
-          ? html`<span class="error-msg" role="alert">${this.error}</span>`
-          : this.hint
-            ? html`<span class="hint">${this.hint}</span>`
-            : nothing}
+        ${this.renderMessage()}
       </div>
     `;
   }

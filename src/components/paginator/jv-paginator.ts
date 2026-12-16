@@ -209,6 +209,7 @@ export class JvPaginator extends LitElement {
           ? html`<label class="size">
               ${t.rows}
               <jv-select
+                aria-label=${t.rows}
                 .options=${options.map((o) => ({ label: String(o), value: String(o) }))}
                 .value=${String(this.pageSize)}
                 @jv-change=${this.changeSize}

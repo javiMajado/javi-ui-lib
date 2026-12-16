@@ -1,49 +1,29 @@
-import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { css, html } from 'lit';
+import { customElement, property, query } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { live } from 'lit/directives/live.js';
 import { baseStyles } from '../../styles/shared.js';
 import { emitEvent } from '../../utils/events.js';
+import { JvFormControl, fieldStyles, nativeValidity } from '../../utils/form-control.js';
 
 @customElement('jv-textarea')
-export class JvTextarea extends LitElement {
-  static formAssociated = true;
-
-  private internals: ElementInternals | null = null;
-
-  @property({ type: String }) label = '';
+export class JvTextarea extends JvFormControl {
   @property({ type: String }) value = '';
-  @property({ type: String }) name = '';
   @property({ type: String }) placeholder = '';
   @property({ type: Number }) rows = 4;
-  @property({ type: String }) hint = '';
-  @property({ type: String }) error = '';
   @property({ type: String }) resize: 'vertical' | 'none' | 'both' = 'vertical';
-  @property({ type: Boolean, reflect: true }) disabled = false;
   @property({ type: Boolean, reflect: true }) readonly = false;
-  @property({ type: Boolean, reflect: true }) required = false;
+  @property({ type: Number }) minlength?: number;
+  @property({ type: Number }) maxlength?: number;
+
+  @query('textarea') private textareaEl!: HTMLTextAreaElement | null;
 
   static styles = [
     baseStyles,
+    fieldStyles,
     css`
       :host {
         display: block;
-      }
-
-      .field {
-        display: flex;
-        flex-direction: column;
-        gap: 0.375rem;
-      }
-
-      label {
-        font-size: 0.8125rem;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.25rem;
-      }
-
-      .req {
-        color: var(--jv-danger, #dc2626);
       }
 
       textarea {
@@ -82,75 +62,67 @@ export class JvTextarea extends LitElement {
         cursor: not-allowed;
       }
 
-      .hint {
-        font-size: 0.75rem;
-        color: var(--jv-ink-muted, #475569);
-      }
-
-      .error-msg {
-        font-size: 0.75rem;
-        font-weight: 500;
-        color: var(--jv-danger, #dc2626);
-      }
     `,
   ];
 
-  constructor() {
-    super();
-    if ('attachInternals' in this) {
-      this.internals = this.attachInternals();
-    }
+  protected formValue(): string {
+    return this.value ?? '';
   }
 
-  updated(changed: Map<string, unknown>) {
-    if (changed.has('value')) {
-      this.internals?.setFormValue(this.value);
-    }
+  protected getState(): unknown {
+    return this.value;
+  }
+
+  protected setState(value: unknown): void {
+    this.value = String(value ?? '');
+  }
+
+  protected get controlElement(): HTMLElement | null {
+    return this.textareaEl;
+  }
+
+  protected computeValidity() {
+    return nativeValidity(this.textareaEl, this.i18n.t.form.required);
   }
 
   private handleInput(e: Event) {
     const target = e.target as HTMLTextAreaElement;
     this.value = target.value;
-    this.internals?.setFormValue(this.value);
+    this.userChanged();
     emitEvent(this, 'jv-input', { value: this.value });
   }
 
   private handleChange(e: Event) {
     const target = e.target as HTMLTextAreaElement;
     this.value = target.value;
-    this.internals?.setFormValue(this.value);
+    this.userChanged();
     emitEvent(this, 'jv-change', { value: this.value });
   }
 
   render() {
-    const hasError = Boolean(this.error);
+    const hasError = Boolean(this.shownError);
     return html`
       <div class="field">
-        ${this.label
-          ? html`<label for="textarea"
-              >${this.label}${this.required ? html`<span class="req">*</span>` : nothing}</label
-            >`
-          : nothing}
+        ${this.renderLabel('textarea')}
         <textarea
           id="textarea"
           class=${hasError ? 'has-error' : ''}
           style="resize: ${this.resize}"
-          .value=${this.value}
+          .value=${live(this.value)}
           rows=${this.rows}
-          name=${this.name}
           placeholder=${this.placeholder}
-          ?disabled=${this.disabled}
+          ?disabled=${this.isDisabled}
           ?readonly=${this.readonly}
           ?required=${this.required}
+          minlength=${ifDefined(this.minlength)}
+          maxlength=${ifDefined(this.maxlength)}
+          aria-label=${this.hostAriaLabel}
+          aria-describedby=${this.describedBy}
           aria-invalid=${hasError ? 'true' : 'false'}
           @input=${this.handleInput}
           @change=${this.handleChange}
         ></textarea>
-        ${hasError
-          ? html`<span class="error-msg" role="alert">${this.error}</span>`
-          : this.hint
-            ? html`<span class="hint">${this.hint}</span>`
-            : nothing}
+        ${this.renderMessage()}
       </div>
     `;
   }
