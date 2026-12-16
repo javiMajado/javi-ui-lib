@@ -381,8 +381,7 @@ jsDelivr resuelve las dependencias (`lit`, `lucide`) automáticamente. En produc
 `<jv-icon>` pinta SVG en línea que hereda el color y el tamaño del texto. Los iconos que usan los propios componentes ya vienen registrados; el resto de la colección de [Lucide](https://lucide.dev/icons) se registra a demanda:
 
 ```ts
-import { registerIcons } from 'jv-ui-kit';
-import { Bell, Download, Rocket } from 'lucide'; // instálalo también en tu proyecto: npm install lucide
+import { registerIcons, Bell, Download, Rocket } from 'jv-ui-kit/icons';
 
 registerIcons({ Bell, Download, Rocket });   // solo estos entran en tu bundle
 ```
@@ -392,7 +391,7 @@ registerIcons({ Bell, Download, Rocket });   // solo estos entran en tu bundle
 <jv-icon name="rocket" size="lg" label="Despegar"></jv-icon>
 ```
 
-Los iconos son SVG que viajan en tu paquete: no se descarga nada de un CDN ni de ningún otro servidor.
+No hay que instalar `lucide`: viene con la librería. Los iconos son SVG que viajan en tu paquete: no se descarga nada de un CDN ni de ningún otro servidor.
 
 Para prototipos, `registerAllIcons()` desde `jv-ui-kit/icons` registra los 2.500. Con `addIconResolver()` puedes conectar cualquier otro set de iconos.
 

@@ -314,7 +314,7 @@ Después de importar `tokens.css`, sobrescribe solo las variables que necesites 
 
 ```ts
 import { registerIcons } from 'jv-ui-kit';
-import { Bell, Download, CircleCheck } from 'lucide';
+import { Bell, Download, CircleCheck } from 'jv-ui-kit/icons';
 
 registerIcons({ Bell, Download, CircleCheck }); // name="bell", "download", "circle-check"
 ```

@@ -35,11 +35,9 @@ La API exacta de cada componente está en [API.md](API.md), junto a este archivo
 ## Instalación
 
 ```bash
-npm install jv-ui-kit lucide
+npm install jv-ui-kit
 npm install chart.js   # solo si hay gráficos
 ```
-
-`lucide` ya viene con la librería, pero instálalo también en el proyecto si importas iconos: con pnpm, por ejemplo, la importación falla si no es una dependencia directa.
 
 Estilos globales (`styles.css` o equivalente):
 
@@ -126,14 +124,14 @@ Errores habituales:
 Ten un único archivo, por ejemplo `src/iconos.ts`:
 
 ```ts
-import { registerIcons } from 'jv-ui-kit';
-import { House, Plus, Trash2, Users, Wallet } from 'lucide';
+import { registerIcons, House, Plus, Trash2, Users, Wallet } from 'jv-ui-kit/icons';
 
 registerIcons({ House, Plus, Trash2, Users, Wallet });
 ```
 
+- Impórtalos siempre de `jv-ui-kit/icons`. No instales `lucide`: ya viene con la librería.
 - Se importa en PascalCase (`Trash2`) y se usa en kebab-case (`trash-2`).
-- Comprueba que existen antes de usarlos. Esto escribe los que no: `node -e "import('lucide').then((l) => console.log(['Trash2', 'House'].filter((n) => !(n in l))))"`
+- Comprueba que existen antes de usarlos. Esto escribe los que no: `node -e "import('jv-ui-kit/icons').then((l) => console.log(['Trash2', 'House'].filter((n) => !(n in l))))"`
 - No uses `registerAllIcons()` en una aplicación: mete en el paquete los 2.500.
 
 ## Recetas

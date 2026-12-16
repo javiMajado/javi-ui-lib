@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+- Los iconos de Lucide se importan de `jv-ui-kit/icons`: ya no hay que instalar `lucide` en cada proyecto. Importarlos de `lucide` sigue funcionando.
+
 ## [0.6.0] — 2026-12-16
 
 ### Añadido

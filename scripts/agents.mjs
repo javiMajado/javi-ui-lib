@@ -30,7 +30,7 @@ const FUNCTIONS = [
 ];
 const FORM_BASE = 'JvFormControl';
 
-const program = ts.createProgram([resolve(root, 'src/index.ts'), resolve(root, 'src/charts/index.ts')], {
+const options = {
   target: ts.ScriptTarget.ES2021,
   module: ts.ModuleKind.ESNext,
   moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -39,7 +39,12 @@ const program = ts.createProgram([resolve(root, 'src/index.ts'), resolve(root, '
   strict: true,
   skipLibCheck: true,
   noEmit: true,
-});
+};
+// En Windows, git puede dejar el código con saltos CRLF: se unifican para generar siempre lo mismo.
+const host = ts.createCompilerHost(options);
+const readSource = host.readFile;
+host.readFile = (fileName) => readSource(fileName)?.replace(/\r\n/g, '\n');
+const program = ts.createProgram([resolve(root, 'src/index.ts'), resolve(root, 'src/charts/index.ts')], options, host);
 const checker = program.getTypeChecker();
 
 // ---------- Lectura del código ----------
