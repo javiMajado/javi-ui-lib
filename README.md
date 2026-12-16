@@ -72,7 +72,8 @@ Los componentes emiten eventos con prefijo `jv-` (`jv-click`, `jv-change`, `jv-i
 | --- | --- |
 | **Fundamentos** | `jv-button` · `jv-icon` · `jv-badge` · `jv-avatar` · `jv-spinner` · `jv-divider` · `jv-sparkline` · `jv-skeleton` |
 | **Formularios** | `jv-input` · `jv-textarea` · `jv-select` · `jv-autocomplete` · `jv-number-input` · `jv-date-picker` · `jv-calendar` · `jv-checkbox` · `jv-checkbox-group` · `jv-switch` · `jv-radio-group` / `jv-radio` · `jv-file-upload` |
-| **Layout** | `jv-card` · `jv-panel` · `jv-stat` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` |
+| **Layout** | `jv-card` · `jv-panel` · `jv-stat` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` · `jv-splitter` |
+| **Navegación** | `jv-app-shell` · `jv-sidebar` / `jv-nav-item` / `jv-nav-group` · `jv-topbar` · `jv-breadcrumb` |
 | **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-alert` · `jv-empty` · `jv-progress` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-dropdown` |
 | **Gráficos** | `jv-chart` (barras, líneas, áreas, donut, radar, mixtos) |
 
@@ -208,7 +209,55 @@ tabla.addEventListener('jv-row-action', (e) => console.log(e.detail.action, e.de
 <jv-table searchable selectable="multiple" page-size="10"></jv-table>
 ```
 
+Para tablas grandes:
+
+```ts
+tabla.columns = [
+  { key: 'cliente', label: 'Cliente', pinned: 'left', hideable: false },  // fija y siempre visible
+  { key: 'mrr', label: 'MRR', type: 'number', footer: 'sum' },             // total al pie
+];
+tabla.rowDetail = (fila) => `Contrato ${fila.plan}`;                       // fila desplegable
+boton.addEventListener('jv-click', () => tabla.exportCsv('clientes.csv')); // abre bien en Excel
+```
+
+```html
+<jv-table columns-menu resizable clickable-rows></jv-table>
+```
+
+Para recordar lo que elige cada usuario, guarda `hiddenColumns` y `columnWidths` al recibir `jv-columns-change` y `jv-column-resize`.
+
 ¿Datos en el servidor? Con `lazy` la tabla no procesa nada y emite `jv-query` con la búsqueda, los filtros, el orden y la página para que tu API devuelva el resultado.
+
+### Estructura de la aplicación
+
+Barra lateral, barra superior y contenido ya conectados. En pantallas pequeñas, la lateral se convierte en un menú:
+
+```html
+<jv-app-shell>
+  <jv-sidebar slot="sidebar" value="/clientes" collapsible>
+    <strong slot="header">Mi empresa</strong>
+    <jv-nav-item icon="house" label="Inicio" href="/"></jv-nav-item>
+    <jv-nav-item icon="wallet" label="Ventas">
+      <jv-nav-item label="Facturas" href="/ventas/facturas"></jv-nav-item>
+    </jv-nav-item>
+  </jv-sidebar>
+  <jv-topbar slot="topbar">
+    <jv-breadcrumb items='[{"label":"Inicio","href":"/"},{"label":"Clientes"}]'></jv-breadcrumb>
+  </jv-topbar>
+  Contenido de la página
+</jv-app-shell>
+```
+
+Con el router de tu framework, cancela el enlace y navega tú:
+
+```ts
+shell.addEventListener('jv-navigate', (e) => {
+  e.preventDefault();
+  router.navigateByUrl(e.detail.href);
+});
+```
+
+Los iconos como `house` hay que registrarlos (ver [Iconos](#iconos)).
 
 ### Confirmaciones
 

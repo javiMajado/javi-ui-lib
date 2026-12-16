@@ -41,7 +41,14 @@ export * from './components/accordion/jv-accordion.js';
 export * from './components/stepper/jv-step.js';
 export * from './components/stepper/jv-stepper.js';
 
+export * from './components/splitter/jv-splitter.js';
+
 // Feedback y Navegación
+export * from './components/nav/jv-nav-item.js';
+export * from './components/nav/jv-sidebar.js';
+export * from './components/nav/jv-topbar.js';
+export * from './components/nav/jv-app-shell.js';
+export * from './components/breadcrumb/jv-breadcrumb.js';
 export * from './components/alert/jv-alert.js';
 export * from './components/empty/jv-empty.js';
 export * from './components/progress/jv-progress.js';
@@ -49,4 +56,5 @@ export * from './components/tooltip/jv-tooltip.js';
 export * from './components/dropdown/jv-dropdown.js';
 export * from './components/table/jv-table.js';
 export * from './components/table/table-pipeline.js';
+export { toCsv, type JvCsvOptions } from './components/table/table-export.js';
 export * from './components/paginator/jv-paginator.js';

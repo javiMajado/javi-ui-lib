@@ -21,6 +21,9 @@ export interface JvTableAction<T extends JvTableRow = JvTableRow> {
   hidden?: (row: T) => boolean;
 }
 
+/** Cálculo del pie de una columna. Ignora los valores que no son números (salvo `count`). */
+export type JvTableAggregate = 'sum' | 'avg' | 'min' | 'max' | 'count';
+
 export interface JvTableColumn<T extends JvTableRow = JvTableRow> {
   /** Campo de la fila. Admite rutas con puntos: `cliente.nombre`. */
   key: string;
@@ -46,6 +49,14 @@ export interface JvTableColumn<T extends JvTableRow = JvTableRow> {
   actions?: JvTableAction<T>[];
   /** Valor usado para ordenar, si no es el propio campo. */
   sortValue?: (row: T) => unknown;
+  /** Se queda a la vista al desplazar la tabla en horizontal. */
+  pinned?: 'left' | 'right';
+  /** `false`: no se puede ocultar desde el menú de columnas. */
+  hideable?: boolean;
+  /** Pie de la columna: un cálculo (usa `format`, con la fila vacía) o una función con las filas. */
+  footer?: JvTableAggregate | ((rows: T[]) => JvTableCellContent);
+  /** Valor para exportar a CSV, si no es el propio campo. */
+  exportValue?: (row: T) => unknown;
   /** Control total de la celda. */
   render?: (row: T, index: number) => JvTableCellContent;
 }

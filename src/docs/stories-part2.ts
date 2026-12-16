@@ -603,19 +603,22 @@ onStep(e: CustomEvent) {
     controls: [
       { key: 'searchable', label: 'Buscador', type: 'boolean' },
       { key: 'selectable', label: 'Selección', type: 'select', options: ['none', 'single', 'multiple'] },
+      { key: 'columnsMenu', label: 'Menú de columnas', type: 'boolean' },
+      { key: 'resizable', label: 'Ancho ajustable', type: 'boolean' },
+      { key: 'detail', label: 'Filas desplegables', type: 'boolean' },
       { key: 'pageSize', label: 'Filas por página', type: 'select', options: ['0', '5', '10'] },
       { key: 'loading', label: 'Loading', type: 'boolean' },
       { key: 'compact', label: 'Compact', type: 'boolean' },
       { key: 'striped', label: 'Striped', type: 'boolean' },
     ],
-    defaultArgs: { searchable: true, selectable: 'multiple', pageSize: '5', loading: false, compact: false, striped: true },
+    defaultArgs: { searchable: true, selectable: 'multiple', columnsMenu: true, resizable: true, detail: true, pageSize: '5', loading: false, compact: false, striped: true },
     renderPreview: (args, _u, log) => {
       const columns: JvTableColumn[] = [
-        { key: 'cliente', label: 'Cliente', sortable: true, type: 'avatar' },
+        { key: 'cliente', label: 'Cliente', sortable: true, type: 'avatar', pinned: 'left', hideable: false },
         { key: 'plan', label: 'Plan', sortable: true, icon: (r) => (r.plan === 'Enterprise' ? 'gem' : 'package'), iconColor: (r) => (r.plan === 'Enterprise' ? 'var(--jv-primary)' : undefined) },
         { key: 'estado', label: 'Estado', sortable: true, type: 'badge', badge: { Activo: 'success', Revisión: 'warning', Baja: 'danger' } },
         { key: 'sso', label: 'SSO', type: 'boolean', align: 'center' },
-        { key: 'mrr', label: 'MRR', type: 'number', sortable: true, format: (v) => (typeof v === 'number' ? v.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }) : '') },
+        { key: 'mrr', label: 'MRR', type: 'number', sortable: true, footer: 'sum', format: (v) => (typeof v === 'number' ? v.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }) : '') },
         {
           key: 'acciones',
           label: 'Acciones',
@@ -647,6 +650,9 @@ onStep(e: CustomEvent) {
             ?loading=${Boolean(args.loading)}
             ?compact=${Boolean(args.compact)}
             ?striped=${Boolean(args.striped)}
+            ?columns-menu=${Boolean(args.columnsMenu)}
+            ?resizable=${Boolean(args.resizable)}
+            .rowDetail=${args.detail ? (r: Record<string, unknown>) => html`Contrato ${r.plan} de <strong>${r.cliente}</strong>.` : undefined}
             search-placeholder="Buscar cliente, plan…"
             caption="Clientes"
             .columns=${columns}
@@ -703,6 +709,13 @@ columnas: JvTableColumn[] = [
       { name: 'filters', type: 'Record<string, valor | valor[] | predicado>', defaultVal: '{}', description: 'Filtros por columna combinados con AND.' },
       { name: 'page-size / page', type: 'number', defaultVal: '0 / 1', description: 'Paginación (0 = sin paginar).' },
       { name: 'selectable / selectedKeys', type: "'none' | 'single' | 'multiple' / unknown[]", defaultVal: "'none' / []", description: 'Selección por la clave row-key (por defecto id).' },
+      { name: 'columns-menu / hiddenColumns', type: 'boolean / string[]', defaultVal: 'false / []', description: 'Botón para elegir columnas y claves ocultas. hideable: false impide ocultar una.' },
+      { name: 'resizable / columnWidths', type: 'boolean / Record<string, number>', defaultVal: 'false / {}', description: 'Ancho ajustable con el ratón o las flechas. Doble clic vuelve al automático.' },
+      { name: 'columna: pinned', type: "'left' | 'right'", defaultVal: '—', description: 'Columna fija al desplazar en horizontal.' },
+      { name: 'columna: footer', type: "'sum' | 'avg' | 'min' | 'max' | 'count' | (filas) => contenido", defaultVal: '—', description: 'Pie con totales de todas las páginas.' },
+      { name: 'rowDetail / rowExpandable / expandedKeys', type: 'función / función / unknown[]', defaultVal: '—', description: 'Contenido desplegable bajo cada fila, qué filas lo tienen y cuáles están abiertas.' },
+      { name: 'clickable-rows', type: 'boolean', defaultVal: 'false', description: 'Filas accesibles con Tab; Enter emite jv-row-click.' },
+      { name: 'exportCsv(nombre, { selected })', type: 'método', defaultVal: "'datos.csv'", description: 'Descarga el resultado actual o la selección, listo para Excel.' },
       { name: 'loading', type: 'boolean', defaultVal: 'false', description: 'Esqueletos de carga.' },
       { name: 'lazy / total-records', type: 'boolean / number', defaultVal: 'false / 0', description: 'Datos en servidor: emite jv-query y no procesa en cliente.' },
       { name: 'max-height', type: 'string', defaultVal: "''", description: 'Altura máxima con scroll y cabecera fija.' },

@@ -5,6 +5,10 @@ Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog]
 ## [Sin publicar]
 
 ### Añadido
+- **`jv-app-shell`**, **`jv-sidebar`** (con `jv-nav-item` y `jv-nav-group`) y **`jv-topbar`**: estructura de la aplicación con barra lateral contraíble, apartados desplegables y menú en pantallas pequeñas. `jv-navigate` se puede cancelar para usar el router.
+- **`jv-breadcrumb`**: ruta de navegación, con agrupación de los elementos del medio (`max`).
+- **`jv-splitter`**: dos paneles con divisor, para ratón y teclado.
+- **`jv-table`**: menú para ocultar columnas (`columns-menu`), columnas fijas (`pinned`) y de ancho ajustable (`resizable`), filas desplegables (`rowDetail`), totales al pie (`footer`), exportación a CSV (`exportCsv()`) y filas accesibles con teclado (`clickable-rows`).
 - **`jv-date-picker`** y **`jv-calendar`**: fecha o rango (`range`), escritos en el formato del idioma o elegidos en el calendario, con `min`, `max`, `isDateDisabled`, accesos rápidos (`presets`) y teclado completo.
 - **`jv-number-input`**: números, importes y porcentajes con formato, botones, límites y paso.
 - **`jv-autocomplete`**: texto libre con sugerencias, locales o del servidor (`remote` y `jv-search`).

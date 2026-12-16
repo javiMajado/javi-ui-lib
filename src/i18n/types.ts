@@ -80,7 +80,22 @@ export interface JvStrings {
     selectAll: string;
     selectRow: string;
     selectColumn: string;
+    columns: string;
+    resize: (column: string) => string;
+    expandRow: string;
+    collapseRow: string;
+    total: string;
   };
+  nav: {
+    label: string;
+    menu: string;
+    collapse: string;
+    expand: string;
+    skip: string;
+    breadcrumb: string;
+    more: string;
+  };
+  splitter: { label: string };
   paginator: {
     label: string;
     /** Conector del resumen «1–10 de 230». */

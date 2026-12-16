@@ -1,10 +1,12 @@
 import type {
   JvSortDirection,
+  JvTableAggregate,
   JvTableColumn,
   JvTableFilters,
   JvTableFilterValue,
   JvTableRow,
 } from './table-types.js';
+import { cleanFloat } from '../../utils/numbers.js';
 
 /** Lee un campo admitiendo rutas con puntos (`a.b.c`). */
 export function getValue(row: JvTableRow, key: string): unknown {
@@ -104,6 +106,17 @@ export function sortRows<T extends JvTableRow>(
       return compareValues(x.v, y.v, locale) * dir || x.i - y.i;
     })
     .map((x) => x.row);
+}
+
+/** Suma, media, mínimo, máximo o cuenta de una columna. null si no hay números. */
+export function aggregate(rows: readonly JvTableRow[], key: string, kind: JvTableAggregate): number | null {
+  const values = rows.map((r) => getValue(r, key));
+  if (kind === 'count') return values.filter((v) => v !== null && v !== undefined && v !== '').length;
+  const numbers = values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+  if (!numbers.length) return null;
+  if (kind === 'min' || kind === 'max') return numbers.reduce((a, b) => (kind === 'min' ? Math.min(a, b) : Math.max(a, b)));
+  const sum = numbers.reduce((a, b) => a + b, 0);
+  return cleanFloat(kind === 'avg' ? sum / numbers.length : sum);
 }
 
 export function pageCount(total: number, pageSize: number): number {
