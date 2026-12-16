@@ -1,3 +1,10 @@
+/**
+ * jv-ui-kit: componentes web `jv-*`.
+ *
+ * Agentes de IA: antes de montar interfaz, leed `node_modules/jv-ui-kit/agents/GUIA.md` (reglas y
+ * recetas) y buscad cada componente en `node_modules/jv-ui-kit/agents/API.md`.
+ */
+
 // Estilos / Tema
 export * from './utils/theme.js';
 export * from './utils/events.js';

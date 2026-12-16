@@ -1,3 +1,4 @@
+import { icons } from 'lucide';
 import { describe, expect, it, vi } from 'vitest';
 import { IconRegistry, toIconName, type JvIconNode } from './icon-registry.js';
 
@@ -25,6 +26,20 @@ describe('IconRegistry', () => {
     expect(r.get('CircleCheck')).toBe(CHECK);
     expect(r.has('circleCheck')).toBe(true);
     expect(r.names()).toEqual(['circle-check']);
+  });
+
+  it('encuentra los iconos cuyo nombre acaba en letras o cifras sueltas', () => {
+    const r = new IconRegistry();
+    r.register({ ArrowDownAZ: CHECK, ArrowDown01: STAR });
+    expect(r.get('arrow-down-a-z')).toBe(CHECK);
+    expect(r.get('arrow-down-0-1')).toBe(STAR);
+  });
+
+  it('encuentra todos los iconos de Lucide por el nombre de su web, sin mezclarlos', () => {
+    const r = new IconRegistry();
+    r.register(icons);
+    const wrong = Object.entries(icons).filter(([name, node]) => r.get(name) !== node);
+    expect(wrong.map(([name]) => name)).toEqual([]);
   });
 
   it('devuelve undefined para nombres vacíos o desconocidos', () => {

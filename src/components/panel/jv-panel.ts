@@ -140,6 +140,7 @@ export class JvPanel extends LitElement {
 
       .collapse {
         display: grid;
+        grid-template-columns: minmax(0, 1fr); /* el contenido ancho (gráficos, tablas) puede encoger */
         grid-template-rows: 0fr;
         visibility: hidden;
         transition:

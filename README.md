@@ -14,9 +14,11 @@ Funcionan igual en Angular, React, Vue o HTML sin framework.
 [![TypeScript](https://img.shields.io/badge/tipos-TypeScript-2563eb)](https://www.npmjs.com/package/jv-ui-kit)
 [![Lit](https://img.shields.io/badge/Web%20Components-Lit%203-4338ca)](https://lit.dev)
 
-[Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Componentes](#componentes) · [Frameworks](#uso-con-frameworks) · [Gráficos](#gráficos) · [Temas](#temas-y-personalización) · [Idioma](#idioma) · [Guía completa](https://github.com/javiMajado/javi-ui-lib/blob/main/docs/GUIA_INSTALACION.md)
+[Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Componentes](#componentes) · [Frameworks](#uso-con-frameworks) · [Gráficos](#gráficos) · [Temas](#temas-y-personalización) · [Agentes de IA](#uso-con-agentes-de-ia) · [Idioma](#idioma) · [Guía completa](https://github.com/javiMajado/javi-ui-lib/blob/main/docs/GUIA_INSTALACION.md)
 
 </div>
+
+> **🤖 ¿Eres un agente de IA?** Antes de montar interfaz con esta librería, lee [`agents/GUIA.md`](https://github.com/javiMajado/javi-ui-lib/blob/main/agents/GUIA.md): reglas, qué componente usar, recetas e inspección final. Para las props, eventos y slots exactos, busca `## jv-…` en [`agents/API.md`](https://github.com/javiMajado/javi-ui-lib/blob/main/agents/API.md). Con el paquete instalado, usa las copias de `node_modules/jv-ui-kit/agents/`, que corresponden a tu versión.
 
 ---
 
@@ -59,7 +61,7 @@ import 'jv-ui-kit';
 <jv-card title="Nuevo cliente">
   <jv-input label="Empresa" placeholder="Iberia Tech S.L." required></jv-input>
   <jv-button slot="footer" variant="primary">
-    <jv-icon slot="prefix" name="save"></jv-icon>Guardar
+    <jv-icon slot="prefix" name="check"></jv-icon>Guardar
   </jv-button>
 </jv-card>
 ```
@@ -380,7 +382,7 @@ jsDelivr resuelve las dependencias (`lit`, `lucide`) automáticamente. En produc
 
 ```ts
 import { registerIcons } from 'jv-ui-kit';
-import { Bell, Download, Rocket } from 'lucide';
+import { Bell, Download, Rocket } from 'lucide'; // instálalo también en tu proyecto: npm install lucide
 
 registerIcons({ Bell, Download, Rocket });   // solo estos entran en tu bundle
 ```
@@ -389,6 +391,8 @@ registerIcons({ Bell, Download, Rocket });   // solo estos entran en tu bundle
 <jv-icon name="bell"></jv-icon>
 <jv-icon name="rocket" size="lg" label="Despegar"></jv-icon>
 ```
+
+Los iconos son SVG que viajan en tu paquete: no se descarga nada de un CDN ni de ningún otro servidor.
 
 Para prototipos, `registerAllIcons()` desde `jv-ui-kit/icons` registra los 2.500. Con `addIconResolver()` puedes conectar cualquier otro set de iconos.
 
@@ -452,6 +456,21 @@ Para adaptar la librería a tu marca, sobrescribe las variables que necesites de
 
 Cada variable tiene su versión oscura, así que tus cambios funcionan en los dos temas.
 
+## Uso con agentes de IA
+
+Para que tu agente (Claude Code, Cursor, Codex…) monte pantallas con la librería, ejecuta esto una vez en tu proyecto:
+
+```bash
+npx jv-ui-kit init
+```
+
+Añade a `AGENTS.md` y `CLAUDE.md` unas líneas que le indican dónde está la guía, sin tocar lo que ya tengas. Después, pídele la pantalla con tus palabras.
+
+La guía viene dentro del paquete y corresponde siempre a la versión instalada:
+
+- [`agents/GUIA.md`](https://github.com/javiMajado/javi-ui-lib/blob/main/agents/GUIA.md): reglas, qué componente usar en cada caso, recetas y cómo revisar el resultado.
+- [`agents/API.md`](https://github.com/javiMajado/javi-ui-lib/blob/main/agents/API.md): props, eventos, slots, métodos y tipos de cada componente.
+
 ## Idioma
 
 Los componentes vienen en **español** por defecto e incluyen **inglés**. Un solo ajuste cambia los textos y el formato de números, monedas y fechas de toda la librería, y los componentes ya montados se actualizan solos:
@@ -500,6 +519,7 @@ npm install
 npm run dev          # explorador de componentes con ejemplos editables
 npm test             # tests (Vitest)
 npm run build        # compila la librería en dist/
+npm run agents       # regenera agents/API.md (hazlo si cambias props, eventos o slots)
 ```
 
 ### Publicar una versión

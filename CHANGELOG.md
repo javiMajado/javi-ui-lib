@@ -5,6 +5,7 @@ Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog]
 ## [Sin publicar]
 
 ### Añadido
+- **Guía para agentes de IA** en `agents/`: reglas, recetas e inspección (`GUIA.md`) y referencia de la API generada desde el código (`API.md`). `npx jv-ui-kit init` prepara tu proyecto para que el agente la encuentre.
 - **`jv-app-shell`**, **`jv-sidebar`** (con `jv-nav-item` y `jv-nav-group`) y **`jv-topbar`**: estructura de la aplicación con barra lateral contraíble, apartados desplegables y menú en pantallas pequeñas. `jv-navigate` se puede cancelar para usar el router.
 - **`jv-breadcrumb`**: ruta de navegación, con agrupación de los elementos del medio (`max`).
 - **`jv-splitter`**: dos paneles con divisor, para ratón y teclado.
@@ -35,6 +36,7 @@ Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog]
 - Con varias capas abiertas (un modal sobre un panel lateral), Escape cierra solo la de arriba.
 
 ### Corregido
+- `jv-icon`: ya se encuentran por el nombre de su web los iconos de ordenar de Lucide (`arrow-down-a-z`, `arrow-up-0-1`…).
 - Modo oscuro: los textos e iconos en color primario (badges, avatares, pestañas, opción elegida…) tienen contraste suficiente. Usan la variable nueva `--jv-primary-text`, que se calcula a partir de `--jv-primary`.
 - Los menús de `jv-select` y `jv-dropdown` ya no se cortan dentro de tarjetas, modales o contenedores con scroll, y se abren hacia arriba si no caben debajo.
 - `form.reset()`, `<fieldset disabled>` y el envío con Enter funcionan con los controles `jv-*`.

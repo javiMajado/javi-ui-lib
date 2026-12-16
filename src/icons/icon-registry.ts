@@ -28,8 +28,12 @@ export function toIconName(key: string): string {
     .toLowerCase();
 }
 
+/** Segundo intento de búsqueda, sin guiones: `ArrowDownAZ` y `arrow-down-a-z` son el mismo icono. */
+const compact = (iconName: string): string => iconName.replace(/-/g, '');
+
 export class IconRegistry {
   private readonly icons = new Map<string, JvIconNode>();
+  private readonly compactIcons = new Map<string, JvIconNode>();
   private readonly resolvers: JvIconResolver[] = [];
   private readonly listeners = new Set<Listener>();
 
@@ -37,7 +41,9 @@ export class IconRegistry {
     let changed = false;
     for (const [key, node] of Object.entries(set)) {
       if (!Array.isArray(node)) continue;
-      this.icons.set(toIconName(key), node);
+      const name = toIconName(key);
+      this.icons.set(name, node);
+      this.compactIcons.set(compact(name), node);
       changed = true;
     }
     if (changed) this.notify();
@@ -59,7 +65,7 @@ export class IconRegistry {
   get(name: string): JvIconNode | undefined {
     if (!name) return undefined;
     const key = toIconName(name);
-    const hit = this.icons.get(key);
+    const hit = this.icons.get(key) ?? this.compactIcons.get(compact(key));
     if (hit) return hit;
     for (const resolve of this.resolvers) {
       const node = resolve(key) ?? resolve(name);

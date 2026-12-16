@@ -38,6 +38,9 @@
   "main": "./dist/jv-ui.js",
   "module": "./dist/jv-ui.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "jv-ui-kit": "bin/jv-ui-kit.mjs"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -61,6 +64,8 @@
   },
   "files": [
     "dist",
+    "agents",
+    "bin/jv-ui-kit.mjs",
     "!dist/**/*.map",
     "README.md",
     "LICENSE",
@@ -82,7 +87,8 @@
     "prepublishOnly": "npm run build",
     "build:types": "tsc --emitDeclarationOnly",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run && node scripts/agents.mjs --check",
+    "agents": "node scripts/agents.mjs",
     "fonts": "node scripts/sync-fonts.mjs",
     "version": "node scripts/changelog-release.mjs && git add CHANGELOG.md"
   },

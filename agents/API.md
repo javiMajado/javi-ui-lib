@@ -1,0 +1,1774 @@
+# Referencia de la API de jv-ui-kit
+
+<!-- Generado desde el código con `npm run agents`. No lo edites a mano. -->
+
+Es una referencia para consultar, no para leer entera: busca `## jv-…` o el nombre del tipo. Cómo se montan las pantallas está en [GUIA.md](GUIA.md).
+
+Cada prop aparece como `nombre: tipo = valor por defecto`. El atributo HTML se llama igual salvo que se indique otro. «Solo propiedad» significa que no se puede escribir en el HTML: se asigna desde código o con el enlace del framework. Todos los eventos son `CustomEvent`, burbujean y atraviesan el Shadow DOM.
+
+**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-date-picker`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-paginator`, `jv-panel`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-sparkline`, `jv-spinner`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-tooltip`, `jv-topbar`
+
+## Campos de formulario
+
+Props y métodos comunes a `jv-autocomplete`, `jv-checkbox`, `jv-checkbox-group`, `jv-date-picker`, `jv-file-upload`, `jv-input`, `jv-number-input`, `jv-radio-group`, `jv-select`, `jv-switch`, `jv-textarea`:
+
+- `label: string`
+- `name: string` — Se refleja porque el navegador envía el valor con el atributo `name`.
+- `hint: string`
+- `error: string`
+- `disabled: boolean = false`
+- `required: boolean = false`
+
+- `checkValidity(): boolean` — Comprueba sin mostrar nada.
+- `reportValidity(): boolean` — Comprueba y, si no es válido, muestra el error y enfoca el campo.
+- `setCustomValidity(message: string): void` — Error propio que sí bloquea el envío. Cadena vacía para quitarlo.
+- `form`, `validity`, `validationMessage`, `willValidate` (solo lectura) — Como en un `<input>`.
+
+## jv-accordion
+
+**Props**
+
+- `multiple: boolean = false`
+
+**Slots:** contenido por defecto
+
+## jv-accordion-item
+
+**Props**
+
+- `title: string`
+- `open: boolean = false`
+- `disabled: boolean = false`
+
+**Eventos**
+
+- `jv-toggle` — detail: `{ open: boolean; item: HTMLElement; }`.
+
+**Slots:** contenido por defecto, `title`
+
+## jv-alert
+
+**Props**
+
+- `variant: 'info' | 'success' | 'warning' | 'danger' | 'neutral' = 'info'`
+- `title: string`
+- `dismissible: boolean = false`
+- `open: boolean = true` — Se desactiva con `open="false"`.
+
+**Eventos**
+
+- `jv-close`
+
+**Slots:** contenido por defecto
+
+## jv-app-shell
+
+Esqueleto de aplicación: barra lateral, barra superior y contenido con su propio scroll.
+Conecta las dos barras: en pantallas pequeñas, el botón de menú abre la lateral.
+
+```html
+<jv-app-shell>
+  <jv-sidebar slot="sidebar">…</jv-sidebar>
+  <jv-topbar slot="topbar">…</jv-topbar>
+  Contenido de la página
+</jv-app-shell>
+```
+
+Ocupa toda la ventana; `--jv-shell-height` cambia su altura y `--jv-shell-padding`, el margen interior.
+
+**Slots:** contenido por defecto, `sidebar`, `topbar`
+
+## jv-autocomplete
+
+Campo de texto libre con sugerencias: se puede elegir una o escribir otra cosa. El valor es el texto.
+(Para obligar a elegir de una lista, usa `<jv-select searchable>`.)
+
+- `options`: textos u objetos como los de `jv-select` (`label`, `value`, `icon`, `description`, `group`).
+- `remote`: no filtra; emite `jv-search` al escribir para que cargues las sugerencias.
+- Al elegir una, `jv-change` lleva `option`, con el `value` que le hayas puesto (por ejemplo, un id).
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `value: string`
+- `options: (string | JvSelectOption)[] = []` — Como atributo, en JSON.
+- `placeholder: string`
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `readonly: boolean = false`
+- `clearable: boolean = false`
+- `minChars: number = 1` (atributo `min-chars`) — Letras necesarias para sugerir. Con 0, se abre al pulsar el campo.
+- `limit: number = 50` — Sugerencias como máximo (0 = todas).
+- `remote: boolean = false`
+- `loading: boolean = false`
+
+**Eventos**
+
+- `jv-search` — detail: `{ query: string; }`.
+- `jv-input` — detail: `{ value: string; }`.
+- `jv-change` — detail: `{ value: string; option: JvSelectOption | undefined; }`.
+
+**Slots:** `prefix`, `suffix`
+
+## jv-avatar
+
+**Props**
+
+- `src: string`
+- `alt: string`
+- `name: string`
+- `size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md'`
+- `shape: 'square' | 'rounded' | 'circle' = 'rounded'`
+- `status: '' | 'online' | 'offline' | 'busy' | 'away'`
+
+## jv-badge
+
+**Props**
+
+- `variant: 'primary' | 'secondary' | 'accent' | 'neutral' | 'success' | 'warning' | 'danger' | 'info' = 'accent'`
+- `size: 'sm' | 'md' = 'md'`
+- `pill: boolean = false`
+- `dot: boolean = false`
+- `removable: boolean = false`
+
+**Eventos**
+
+- `jv-remove`
+
+**Slots:** contenido por defecto
+
+## jv-breadcrumb
+
+Ruta de navegación. El último elemento es la página actual y no se puede pulsar.
+
+```html
+<jv-breadcrumb items='[{"label":"Inicio","href":"/"},{"label":"Clientes"}]'></jv-breadcrumb>
+```
+
+Al pulsar emite `jv-navigate`, cancelable para usar el router de la app.
+
+**Props**
+
+- `items: JvBreadcrumbItem[] = []` — Como atributo, en JSON.
+- `max: number = 0` — Con más elementos, los del medio se agrupan en «…» (mínimo 3; 0 = nunca).
+
+**Eventos**
+
+- `jv-navigate` — detail: `JvNavigateDetail`. Cancelable con `preventDefault()`.
+
+## jv-button
+
+**Props**
+
+- `variant: 'primary' | 'secondary' | 'accent' | 'neutral' | 'outline' | 'ghost' | 'danger' = 'primary'`
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `disabled: boolean = false`
+- `loading: boolean = false`
+- `fullWidth: boolean = false` (atributo `full-width`)
+- `pill: boolean = false`
+- `type: 'button' | 'submit' | 'reset' = 'button'`
+- `ariaLabel: string | null = null` (atributo `aria-label`)
+- `ariaHasPopup: string | null = null` (atributo `aria-haspopup`)
+- `ariaExpanded: string | null = null` (atributo `aria-expanded`)
+
+**Eventos**
+
+- `jv-click` — detail: `{ originalEvent: MouseEvent; }`.
+
+**Slots:** contenido por defecto, `prefix`, `suffix`
+
+**Métodos**
+
+- `click(): void` — Pulsa el botón desde código, igual que un clic del usuario.
+
+## jv-calendar
+
+Calendario para elegir un día o, con `range`, un intervalo. Es el que abre `jv-date-picker`, pero
+también sirve suelto en una página.
+
+Teclado: flechas por días, Inicio y Fin de la semana, Re Pág y Av Pág por meses (con Mayús, por
+años) y Enter para elegir. Al pulsar el título se pasa a elegir mes y luego año.
+
+**Props**
+
+- `value: string`
+- `range: boolean = false`
+- `min: string` — Primer y último día permitidos (`AAAA-MM-DD`).
+- `max: string`
+- `isDateDisabled?: (date: IsoDate) => boolean` (solo propiedad) — Días que no se pueden elegir: `(iso) => boolean`.
+
+**Eventos**
+
+- `jv-change` — detail: `JvDateChangeDetail`.
+
+**Métodos**
+
+- `focus(): void` — Coloca el foco en el día actual del calendario.
+- `reset(): void` — Vuelve al mes del valor y descarta un rango a medio elegir.
+
+## jv-card
+
+Tarjeta con imagen, cabecera, cuerpo y pie.
+
+- `href`: toda la tarjeta es un enlace. `interactive`: toda la tarjeta es un botón. En ambos casos
+  emite `jv-card-click` (cancelable: útil para navegar con el router de tu framework).
+- `selectable`: se marca y desmarca; emite `jv-card-select` con `{ selected }`.
+- Los botones y enlaces de dentro siguen funcionando por su cuenta.
+
+**Props**
+
+- `title: string`
+- `subtitle: string`
+- `icon: string` — Icono junto al título.
+- `variant: 'surface' | 'outline' | 'plain' | 'alt' | 'accent' | 'primary' = 'surface'`
+- `interactive: boolean = false` — Toda la tarjeta se puede pulsar, también con el teclado.
+- `href: string` — Convierte la tarjeta en un enlace.
+- `target: string`
+- `selectable: boolean = false` — La tarjeta se puede marcar, como una casilla.
+- `selected: boolean = false`
+- `disabled: boolean = false`
+- `loading: boolean = false` — Muestra huecos animados en lugar del contenido.
+- `padding: 'none' | 'sm' | 'md' | 'lg' = 'md'`
+
+**Eventos**
+
+- `jv-card-click` — detail: `{ originalEvent: Event; }`. Cancelable con `preventDefault()`.
+- `jv-card-select` — detail: `{ selected: boolean; }`.
+
+**Slots:** contenido por defecto, `footer`, `header`, `header-actions`, `media`
+
+## jv-chart
+
+Se importa aparte: `import 'jv-ui-kit/charts'` (necesita `chart.js` instalado).
+
+`<jv-chart type="bar" .data=${…} height="320px" value-format="currency"></jv-chart>`
+
+Envoltorio de Chart.js con el tema de jv-ui: colores de la paleta (--jv-chart-1…8),
+tipografía, rejilla y tooltips con los tokens, y cambio automático claro/oscuro.
+Las `options` que pases se mezclan por encima de las de jv-ui.
+
+**Props**
+
+- `type: ChartType = 'bar'`
+- `data: ChartData = { labels: [], datasets: [] }` (solo propiedad)
+- `options: ChartOptions = {}` (solo propiedad)
+- `plugins: Plugin[] = []` (solo propiedad)
+- `height: string = '300px'` — Alto del gráfico (cualquier longitud CSS). El ancho se adapta al contenedor.
+- `label: string` — Descripción accesible del gráfico.
+- `locale: string` — Formato regional. Por defecto, el locale global (configureJvUi).
+- `valueFormat: 'number' | 'percent' | 'currency' = 'number'` (atributo `value-format`)
+- `currency: string = 'EUR'`
+- `formatter?: (value: number) => string` (solo propiedad) — Formateador propio para ejes y tooltips (sustituye a value-format).
+- `stacked: boolean = false` — Barras o áreas apiladas.
+- `horizontal: boolean = false` — Barras horizontales.
+- `area: boolean = false` — Rellena el área bajo las líneas.
+- `hideLegend: boolean = false` (atributo `hide-legend`)
+
+**Eventos**
+
+- `jv-chart-click` — detail: `JvChartClickDetail`.
+
+## jv-checkbox
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `checked: boolean = false`
+- `indeterminate: boolean = false`
+- `value: string = 'on'`
+
+**Eventos**
+
+- `jv-change` — detail: `{ checked: boolean; value: string; }`.
+
+**Slots:** contenido por defecto
+
+## jv-checkbox-group
+
+Varias casillas que forman un solo campo: sus valores marcados están en `values`.
+
+```html
+<jv-checkbox-group label="Avisos" name="avisos" values="email" required>
+  <jv-checkbox value="email" label="Correo"></jv-checkbox>
+  <jv-checkbox value="sms" label="SMS"></jv-checkbox>
+</jv-checkbox-group>
+```
+
+Se envía una entrada por valor marcado. Emite `jv-change` con `{ values }`.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `values: string[] = []` — Valores marcados. Como atributo, separados por comas.
+- `orientation: 'vertical' | 'horizontal' = 'vertical'`
+- `min: number = 0` — Mínimo de casillas marcadas.
+- `max: number = 0` — Máximo de casillas marcadas (0 = sin límite). Al llegar, las demás se deshabilitan.
+
+**Eventos**
+
+- `jv-change` — detail: `{ values: string[]; }`.
+
+**Slots:** contenido por defecto
+
+**Métodos**
+
+- `focus(options?: FocusOptions): void`
+
+## jv-date-picker
+
+Campo de fecha: se escribe a mano en el formato del idioma o se elige en el calendario.
+
+- `value` es texto ISO sin hora: `2026-12-24`. Con `range`, un intervalo: `2026-12-01/2026-12-15`.
+  Así no cambia de día al pasar por zonas horarias y se envía tal cual al servidor.
+- `min`, `max` e `isDateDisabled` limitan lo que se puede elegir, también al escribir.
+- `presets` añade accesos rápidos («Últimos 7 días»).
+- Teclado: flecha abajo abre el calendario; Escape lo cierra.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `value: string`
+- `range: boolean = false`
+- `min: string`
+- `max: string`
+- `isDateDisabled?: (date: IsoDate) => boolean` (solo propiedad)
+- `presets: JvDatePreset[] = []` — Como atributo, en JSON.
+- `placeholder: string` — Por defecto, la plantilla del idioma: «dd/mm/aaaa».
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `readonly: boolean = false`
+- `clearable: boolean = false`
+
+**Eventos**
+
+- `jv-change` — detail: `JvDateChangeDetail`.
+
+## jv-divider
+
+**Props**
+
+- `orientation: 'horizontal' | 'vertical' = 'horizontal'`
+- `variant: 'solid' | 'dashed' = 'solid'`
+- `label: string`
+
+## jv-drawer
+
+Panel lateral o inferior. Atrapa el foco dentro, lo devuelve al cerrar y bloquea el scroll
+de la página. Se cierra con la X, Escape o clic en el fondo (`close-on-backdrop="false"` lo evita).
+
+**Props**
+
+- `open: boolean = false`
+- `title: string`
+- `placement: 'right' | 'left' | 'bottom' = 'right'`
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `closeOnBackdrop: boolean = true` (atributo `close-on-backdrop`) — Se desactiva con `close-on-backdrop="false"`.
+
+**Eventos**
+
+- `jv-close` — detail: `{ reason: 'button' | 'backdrop' | 'escape'; }`.
+
+**Slots:** contenido por defecto, `footer`, `header`
+
+**Métodos**
+
+- `close(reason: 'button' | 'backdrop' | 'escape' = 'button'): void`
+
+## jv-dropdown
+
+Menú de acciones, con el patrón «menu button» de WAI-ARIA.
+
+- Teclado: flecha abajo o Enter para abrir; flechas, Inicio, Fin y letras para moverse; Escape para cerrar.
+- El menú se pinta en la capa superior del navegador: no lo recortan contenedores con overflow.
+
+**Props**
+
+- `items: JvDropdownItem[] = []` — Como atributo, en JSON.
+- `label: string` — Texto del botón por defecto. Por defecto, el del idioma configurado.
+- `placement: 'bottom-start' | 'bottom-end' = 'bottom-start'`
+
+**Eventos**
+
+- `jv-select` — detail: `{ value: string; item: JvDropdownItem; }`.
+
+**Slots:** contenido por defecto, `trigger`
+
+## jv-empty
+
+Estado vacío: qué falta y qué se puede hacer.
+
+```html
+<jv-empty icon="users" title="Aún no hay clientes" description="Crea el primero para empezar.">
+  <jv-button slot="actions">Nuevo cliente</jv-button>
+</jv-empty>
+```
+
+**Props**
+
+- `title: string`
+- `description: string`
+- `icon: string = 'inbox'`
+- `size: 'sm' | 'md' = 'md'`
+- `bordered: boolean = false` — Marco discontinuo, para zonas vacías dentro de una página.
+
+**Slots:** contenido por defecto, `actions`
+
+## jv-file-upload
+
+Zona para elegir o arrastrar archivos, con límites, vista previa y progreso.
+
+```html
+<jv-file-upload label="Adjuntos" name="adjuntos" multiple accept=".pdf,image/*" max-size="5MB"></jv-file-upload>
+```
+
+El componente no sube nada: los archivos están en `files` y viajan con el formulario. Si los subes
+tú, informa del avance con `setProgress(file, 40)` y de los fallos con `setFileError(file, 'texto')`.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `files: File[] = []` (solo propiedad)
+- `multiple: boolean = false`
+- `accept: string` — Como en `<input type="file">`: `.pdf,image/*`.
+- `maxSize: string` (atributo `max-size`) — Máximo por archivo: «5MB», «500KB» o bytes.
+- `maxFiles: number = 0` (atributo `max-files`) — Máximo de archivos con `multiple` (0 = sin límite).
+
+**Eventos**
+
+- `jv-change` — detail: `JvFilesChangeDetail`.
+
+**Métodos**
+
+- `addFiles(incoming: Iterable<File>): void` — Añade archivos aplicando los límites, como si los hubiera elegido el usuario.
+- `removeFile(file: File): void`
+- `setProgress(file: File, percent: number | null): void` — Avance de la subida, de 0 a 100; null para ocultarlo.
+- `setFileError(file: File, message: string): void` — Marca el archivo como fallido. Cadena vacía para quitar el error.
+
+## jv-icon
+
+`<jv-icon name="check" size="sm" label="Correcto"></jv-icon>`
+
+Pinta un icono del registro como SVG en línea con `currentColor`, así hereda el color del texto.
+Sin `label` es decorativo (`aria-hidden`); con `label` se anuncia como imagen.
+
+**Props**
+
+- `name: string`
+- `size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string = 'md'` — 'xs' | 'sm' | 'md' | 'lg' | 'xl', un número (px) o cualquier longitud CSS.
+- `strokeWidth: number = 2` (atributo `stroke-width`)
+- `label: string`
+
+## jv-input
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `type: 'text' | 'email' | 'password' | 'number' | 'search' | 'url' | 'tel' = 'text'`
+- `value: string`
+- `placeholder: string`
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `readonly: boolean = false`
+- `clearable: boolean = false`
+- `minlength?: number` — Reglas nativas de validación.
+- `maxlength?: number`
+- `pattern?: string` — Expresión regular que debe cumplir todo el valor.
+- `min?: string`
+- `max?: string`
+- `step?: string`
+- `autocomplete?: string`
+
+**Eventos**
+
+- `jv-input` — detail: `{ value: string; }`.
+- `jv-change` — detail: `{ value: string; }`.
+
+**Slots:** `prefix`, `suffix`
+
+## jv-modal
+
+Diálogo modal.
+
+- Con `confirm-text` pinta los botones Confirmar / Cancelar; emite `jv-confirm` (cancelable)
+  y `jv-cancel`. `before-confirm` (propiedad) admite una función asíncrona: mientras se
+  resuelve, el botón muestra carga; si devuelve false, el modal no se cierra.
+- Atrapa el foco dentro, lo devuelve al cerrar y bloquea el scroll de la página.
+- Cierre con la X, Escape o clic en el fondo (configurables); `jv-close` indica el motivo.
+
+**Props**
+
+- `open: boolean = false`
+- `title: string`
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `closeOnBackdrop: boolean = true` (atributo `close-on-backdrop`) — Se desactiva con `close-on-backdrop="false"`.
+- `closeOnEscape: boolean = true` (atributo `close-on-escape`) — Se desactiva con `close-on-escape="false"`.
+- `hideClose: boolean = false` (atributo `hide-close`) — Oculta la X de cierre.
+- `confirmText: string` (atributo `confirm-text`) — Texto del botón de confirmación. Si se indica, se pintan los botones integrados.
+- `cancelText: string` (atributo `cancel-text`) — Texto de Cancelar. Por defecto, el del idioma configurado.
+- `confirmVariant: 'primary' | 'secondary' | 'danger' = 'primary'` (atributo `confirm-variant`)
+- `confirmDisabled: boolean = false` (atributo `confirm-disabled`)
+- `hideCancel: boolean = false` (atributo `hide-cancel`) — Oculta el botón Cancelar (diálogos de solo aceptar).
+- `icon: string` — Icono destacado junto al contenido (p. ej. 'triangle-alert').
+- `tone: 'neutral' | 'info' | 'success' | 'warning' | 'danger' = 'neutral'` — Color del icono destacado.
+- `beforeConfirm?: () => boolean | void | Promise<boolean | void>` (solo propiedad) — Se ejecuta al confirmar; si devuelve false (o rechaza), el modal sigue abierto.
+
+**Eventos**
+
+- `jv-close` — detail: `{ reason: JvModalCloseReason; }`.
+- `jv-cancel` — detail: `{ reason: 'button' | 'backdrop' | 'escape'; }`.
+- `jv-confirm` — Cancelable con `preventDefault()`.
+
+**Slots:** contenido por defecto, `footer`, `header`
+
+**Métodos**
+
+- `close(reason: JvModalCloseReason = 'button'): void`
+- `confirm(): Promise<boolean>` — Confirma desde código (equivale a pulsar el botón de confirmar).
+
+## jv-nav-group
+
+Título que agrupa entradas de la barra: `<jv-nav-group label="Ventas">…</jv-nav-group>`.
+
+**Props**
+
+- `label: string`
+
+**Slots:** contenido por defecto
+
+## jv-nav-item
+
+Entrada de `<jv-sidebar>`: enlace si tiene `href`, botón si no. Con otros `<jv-nav-item>` dentro
+es un apartado que se despliega (entonces no navega).
+
+**Props**
+
+- `label: string`
+- `icon: string`
+- `href: string`
+- `target: string`
+- `value: string` — Identificador para el `value` de la barra. Por defecto, `href`.
+- `badge: string` — Contador o aviso a la derecha.
+- `active: boolean = false` — Página actual. Lo gestiona la barra si le das `value`.
+- `disabled: boolean = false`
+- `open: boolean = false` — Apartado desplegado.
+
+**Eventos**
+
+- `jv-navigate` — detail: `JvNavigateDetail`. Cancelable con `preventDefault()`.
+- `jv-nav-toggle` — detail: `{ open: boolean; }`.
+
+**Slots:** contenido por defecto
+
+## jv-number-input
+
+Campo numérico con el formato del idioma: se escribe «1234,5» y al salir se lee «1234,50 €».
+
+`value` es siempre un número (o `null` si está vacío). Con `format="percent"` es una proporción:
+escribir 12 da 0.12, igual que en `jv-stat` y `jv-chart`. En el formulario se envía con punto decimal.
+
+Teclado: flechas para sumar o restar `step`; con Mayús o Re Pág / Av Pág, diez veces más.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `value: number | null = null`
+- `min?: number`
+- `max?: number`
+- `step?: number` — Cuánto suman o restan los botones y las flechas. Por defecto 1 (o 0.01 en porcentajes).
+- `decimals?: number` — Decimales como máximo. Por defecto, los de la moneda o los que se escriban.
+- `format: 'number' | 'currency' | 'percent' = 'number'`
+- `currency: string = 'EUR'`
+- `placeholder: string`
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `readonly: boolean = false`
+- `hideStepper: boolean = false` (atributo `hide-stepper`) — Oculta los botones de subir y bajar.
+
+**Eventos**
+
+- `jv-input` — detail: `{ value: number | null; }`.
+- `jv-change` — detail: `{ value: number | null; }`.
+
+**Slots:** `prefix`, `suffix`
+
+## jv-paginator
+
+`<jv-paginator total="230" page="1" page-size="10"></jv-paginator>`
+
+Independiente de la tabla: sirve para cualquier listado. Las páginas empiezan en 1.
+
+**Props**
+
+- `total: number = 0`
+- `page: number = 1`
+- `pageSize: number = 10` (atributo `page-size`)
+- `pageSizeOptions: number[] = [10, 25, 50]` (atributo `page-size-options`) — Opciones del selector de tamaño. Vacío para ocultarlo. Como atributo, en JSON.
+- `hideSummary: boolean = false` (atributo `hide-summary`) — Oculta el texto "1–10 de 230".
+
+**Eventos**
+
+- `jv-page` — detail: `JvPageChangeDetail`.
+
+**Métodos**
+
+- `goTo(page: number): void`
+
+## jv-panel
+
+Sección de página con cabecera, acciones y, si quieres, plegable.
+
+```html
+<jv-panel title="Datos fiscales" icon="building" collapsible>
+  <jv-button slot="actions" size="sm">Editar</jv-button>
+  …
+</jv-panel>
+```
+
+A diferencia de `jv-accordion`, cada panel es independiente y admite botones en la cabecera.
+
+**Props**
+
+- `title: string`
+- `subtitle: string`
+- `icon: string` — Icono junto al título.
+- `variant: 'surface' | 'alt' | 'plain' = 'surface'` — `plain`: sin fondo ni borde, para separar secciones dentro de otra superficie.
+- `padding: 'none' | 'sm' | 'md' | 'lg' = 'md'`
+- `collapsible: boolean = false` — La cabecera pliega y despliega el contenido.
+- `open: boolean = true` — Desplegado. Solo se aplica con `collapsible`. Se desactiva con `open="false"`.
+
+**Eventos**
+
+- `jv-toggle` — detail: `{ open: boolean; }`.
+
+**Slots:** contenido por defecto, `actions`, `footer`
+
+**Métodos**
+
+- `toggle(): void`
+
+## jv-progress
+
+Barra de progreso. Sin `value`, muestra una animación de «en curso, sin saber cuánto queda».
+
+```html
+<jv-progress label="Importando clientes" value="40" show-value></jv-progress>
+```
+
+**Props**
+
+- `value?: number | null`
+- `max: number = 100`
+- `label: string`
+- `showValue: boolean = false` (atributo `show-value`) — Muestra el porcentaje.
+- `size: 'sm' | 'md' = 'md'`
+- `tone: 'primary' | 'success' | 'warning' | 'danger' = 'primary'`
+
+## jv-radio
+
+**Props**
+
+- `value: string`
+- `label: string`
+- `checked: boolean = false`
+- `disabled: boolean = false`
+
+**Slots:** contenido por defecto
+
+## jv-radio-group
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `value: string`
+- `orientation: 'vertical' | 'horizontal' = 'vertical'`
+
+**Eventos**
+
+- `jv-change` — detail: `{ value: string; }`.
+
+**Slots:** contenido por defecto
+
+**Métodos**
+
+- `focus(options?: FocusOptions): void` — Enfoca la opción marcada o, si no hay, la primera disponible.
+
+## jv-select
+
+Selector de una o varias opciones, con el patrón «combobox» de WAI-ARIA.
+
+- `multiple`: varias opciones en `values`, mostradas como etiquetas que se pueden quitar.
+- `searchable`: buscador dentro del menú. Con `remote`, no filtra: emite `jv-search` para que
+  cargues las opciones (y `loading` mientras llegan).
+- Teclado: flechas, Inicio, Fin, Enter o espacio para elegir, Escape para cerrar, búsqueda al
+  teclear y Retroceso para quitar la última etiqueta.
+- La lista se pinta en la capa superior del navegador: no la recortan tarjetas, modales ni tablas.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `value: string`
+- `values: string[] = []` — Valores elegidos con `multiple`. Como atributo, separados por comas.
+- `placeholder: string` — Por defecto, el del idioma configurado.
+- `options: JvSelectOption[] = []` — Como atributo, en JSON.
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `multiple: boolean = false`
+- `searchable: boolean = false` — Muestra un buscador dentro del menú.
+- `clearable: boolean = false` — Botón para vaciar la selección.
+- `remote: boolean = false` — Opciones en servidor: no filtra; emite `jv-search` al abrir y al escribir.
+- `loading: boolean = false` — Muestra «Cargando…» dentro del menú.
+- `maxChips: number = 3` (atributo `max-chips`) — Con `multiple`, etiquetas visibles antes de resumir el resto en «+N» (0 = todas).
+
+**Eventos**
+
+- `jv-search` — detail: `{ query: string; }`.
+- `jv-change` — detail: `JvSelectChangeDetail`.
+
+**Slots:** contenido por defecto
+
+## jv-sidebar
+
+Barra lateral de navegación. En pantallas pequeñas se convierte en un panel que se abre con `open`
+(dentro de `jv-app-shell`, con el botón de menú de la barra superior).
+
+```html
+<jv-sidebar value="/clientes" collapsible>
+  <b slot="header">Mi empresa</b>
+  <jv-nav-item icon="house" label="Inicio" href="/"></jv-nav-item>
+  <jv-nav-item icon="users" label="Clientes" href="/clientes" badge="12"></jv-nav-item>
+</jv-sidebar>
+```
+
+Contraída, la cabecera muestra el slot `header-collapsed` (por ejemplo, solo el logotipo).
+
+Con un router: escucha `jv-navigate`, llama a `preventDefault()` y navega tú a `detail.href`.
+
+**Props**
+
+- `value: string` — Entrada activa: el `value` o el `href` de uno de los `jv-nav-item`. Cambia al pulsar.
+- `collapsed: boolean = false` — Solo iconos.
+- `collapsible: boolean = false` — Muestra el botón para contraerla y expandirla.
+- `open: boolean = false` — Abierta en pantallas pequeñas.
+- `breakpoint: number = 900` — Ancho de pantalla, en píxeles, por debajo del cual se oculta. 0 = nunca.
+- `label: string`
+- `mobile: boolean = false` — Solo lectura: la pantalla es pequeña.
+
+**Eventos**
+
+- `jv-sidebar-toggle` — detail: `JvSidebarToggleDetail`.
+
+**Slots:** contenido por defecto, `footer`, `header`, `header-collapsed`
+
+**Métodos**
+
+- `setOpen(open: boolean): void` — Abre o cierra el panel en pantallas pequeñas.
+
+## jv-skeleton
+
+Hueco animado mientras carga el contenido. Es decorativo: pon `aria-busy="true"` en la zona
+que se está cargando para que los lectores de pantalla lo sepan.
+
+```html
+<jv-skeleton lines="3"></jv-skeleton>
+<jv-skeleton variant="circle" width="40px"></jv-skeleton>
+<jv-skeleton variant="rect" height="160px"></jv-skeleton>
+```
+
+**Props**
+
+- `variant: 'text' | 'rect' | 'circle' = 'text'`
+- `lines: number = 1` — Líneas de texto; la última es más corta.
+- `width: string` — Medidas CSS. Por defecto, el ancho disponible.
+- `height: string`
+
+## jv-sparkline
+
+`<jv-sparkline values="3,6,9,5,2,4" type="area"></jv-sparkline>`
+
+Mini gráfico SVG sin dependencias para tarjetas y tablas. Se adapta al ancho del contenedor
+y usa `color` (o el color del texto) para el trazo.
+
+**Props**
+
+- `values: number[] = []` — Valores: array o texto separado por comas.
+- `type: 'line' | 'area' | 'bar' = 'area'`
+- `color: string = 'var(--jv-primary, #4338ca)'` — Color CSS. Por defecto, el primario.
+- `height: number = 32` — Alto en px.
+- `min?: number`
+- `max?: number`
+- `showLast: boolean = false` (atributo `show-last`) — Marca el último valor con un punto.
+- `label: string` — Descripción accesible. Si falta, se genera ("de 3 a 9").
+
+## jv-spinner
+
+**Props**
+
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `variant: 'primary' | 'secondary' | 'ink' | 'accent' = 'primary'`
+- `label: string` — Texto accesible. Por defecto, el del idioma configurado.
+
+## jv-splitter
+
+Dos paneles con un divisor que se arrastra o se mueve con las flechas.
+
+```html
+<jv-splitter position="30" style="height:400px">
+  <div slot="start">Lista</div>
+  <div slot="end">Detalle</div>
+</jv-splitter>
+```
+
+Emite `jv-resize` con `{ position }` al soltar. Doble clic vuelve a la posición inicial.
+
+**Props**
+
+- `position: number = 50` — Tamaño del primer panel, en porcentaje.
+- `min: number = 10` — Límites del primer panel, en porcentaje.
+- `max: number = 90`
+- `orientation: 'horizontal' | 'vertical' = 'horizontal'` — `vertical` pone un panel encima del otro.
+- `disabled: boolean = false`
+- `label: string`
+
+**Eventos**
+
+- `jv-resize` — detail: `{ position: number; }`.
+
+**Slots:** `end`, `start`
+
+## jv-stat
+
+Indicador (KPI): cifra grande con etiqueta, variación y tendencia.
+
+```html
+<jv-stat label="Ingresos" value="48250" value-format="currency" trend="12.4"
+         trend-label="vs. mes anterior" icon="wallet" series="12,18,15,22,27,31"></jv-stat>
+```
+
+**Props**
+
+- `label: string`
+- `value: string | number`
+- `valueFormat: '' | 'number' | 'currency' | 'percent'` (atributo `value-format`)
+- `currency: string = 'EUR'`
+- `trend?: number` — Variación en puntos porcentuales: 12.4 → «+12,4 %».
+- `trendLabel: string` (atributo `trend-label`) — Con qué se compara («vs. mes anterior»).
+- `invertTrend: boolean = false` (atributo `invert-trend`) — Bajar es bueno (costes, incidencias, bajas): invierte los colores.
+- `icon: string`
+- `tone: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral' = 'primary'` — Color del icono.
+- `series: number[] = []` — Evolución para el mini gráfico: array o texto separado por comas.
+- `variant: 'surface' | 'plain' = 'surface'` — `plain`: sin borde ni fondo, para colocarlo dentro de una tarjeta.
+- `loading: boolean = false`
+
+**Slots:** contenido por defecto
+
+## jv-step
+
+Un paso de <jv-stepper>. Su contenido (slot por defecto) solo se muestra cuando es el paso activo.
+
+**Props**
+
+- `value: string` — Identificador del paso. Si se omite, el stepper usa su posición (1, 2, 3…).
+- `label: string`
+- `description: string`
+- `icon: string` — Icono del marcador (nombre de jv-icon). Si se omite, se muestra el número.
+- `disabled: boolean = false`
+- `error: boolean = false`
+- `optional: boolean = false`
+
+**Slots:** contenido por defecto
+
+## jv-stepper
+
+```html
+<jv-stepper value="datos" linear>
+  <jv-step value="datos" label="Datos" icon="user">…</jv-step>
+  <jv-step value="plan" label="Plan">…</jv-step>
+</jv-stepper>
+```
+
+Emite `jv-step-change` (cancelable) antes de cambiar de paso: llama a `preventDefault()`
+para bloquear el cambio, por ejemplo si el formulario del paso no es válido.
+
+**Props**
+
+- `value: string` — Valor del paso activo.
+- `orientation: 'horizontal' | 'vertical' = 'horizontal'`
+- `linear: boolean = false` — Obliga a avanzar en orden (solo se puede ir al siguiente o a pasos ya visitados).
+
+**Eventos**
+
+- `jv-step-change` — detail: `JvStepChangeDetail`. Cancelable con `preventDefault()`.
+
+**Métodos**
+
+- `next(): boolean` — Avanza al siguiente paso navegable. Devuelve false si no se pudo.
+- `prev(): boolean` — Vuelve al paso anterior navegable.
+- `goTo(value: string): boolean` — Va a un paso por su valor, respetando `linear`, `disabled` y el evento cancelable.
+- `reset(): void` — Vuelve al primer paso y olvida el progreso del modo lineal.
+
+## jv-switch
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `checked: boolean = false`
+- `size: 'sm' | 'md' = 'md'`
+
+**Eventos**
+
+- `jv-change` — detail: `{ checked: boolean; }`.
+
+**Slots:** contenido por defecto
+
+## jv-tab
+
+Una pestaña. El propio elemento lleva role="tab", así puede enlazarse con su panel
+(aria-controls / aria-labelledby) sin cruzar Shadow DOM.
+
+**Props**
+
+- `name: string`
+- `active: boolean = false`
+- `disabled: boolean = false`
+- `closable: boolean = false` — Muestra una X para cerrar la pestaña (emite jv-tab-close en jv-tabs; también con Supr).
+
+**Slots:** contenido por defecto
+
+## jv-tab-panel
+
+Panel de una pestaña. Con `lazy` en jv-tabs, si contiene un <template> se clona la primera vez
+que se muestra (útil para tablas o gráficos pesados).
+
+**Props**
+
+- `name: string`
+- `active: boolean = false`
+
+**Eventos**
+
+- `jv-tab-show` — detail: `{ name: string; first: boolean; }`.
+
+**Slots:** contenido por defecto
+
+## jv-table
+
+Tabla de datos con búsqueda, filtros, orden, paginación, selección y celdas enriquecidas.
+
+Toda la lógica de datos vive en `table-pipeline.ts` (funciones puras); el componente solo pinta.
+En modo `lazy` no procesa nada en cliente: emite `jv-query` y pinta lo que le pases en `data`.
+
+**Props**
+
+- `columns: JvTableColumn[] = []` — Como atributo, en JSON.
+- `data: JvTableRow[] = []` — Como atributo, en JSON.
+- `rowKey: string = 'id'` (atributo `row-key`) — Campo que identifica cada fila (para la selección). Si falta, se usa la posición.
+- `striped: boolean = true` — Se desactiva con `striped="false"`.
+- `hoverable: boolean = true` — Se desactiva con `hoverable="false"`.
+- `compact: boolean = false`
+- `emptyText: string` (atributo `empty-text`) — Texto sin datos. Por defecto, el del idioma configurado.
+- `caption: string` — Descripción de la tabla para lectores de pantalla.
+- `locale: string` — Formato regional para números y fechas. Por defecto, el locale global (configureJvUi).
+- `searchable: boolean = false` — Muestra el buscador global en la barra superior.
+- `searchPlaceholder: string` (atributo `search-placeholder`)
+- `query: string` — Texto de búsqueda actual.
+- `filters: JvTableFilters = {}` — Filtros por columna: `{ estado: 'Activo', plan: ['Pro', 'Enterprise'] }` o predicados. Como atributo, en JSON.
+- `sortKey: string` (atributo `sort-key`)
+- `sortDir: 'asc' | 'desc' = 'asc'` (atributo `sort-dir`)
+- `pageSize: number = 0` (atributo `page-size`) — Filas por página. 0 = sin paginación.
+- `page: number = 1`
+- `pageSizeOptions: number[] = [10, 25, 50]` (atributo `page-size-options`) — Como atributo, en JSON.
+- `selectable: 'none' | 'single' | 'multiple' = 'none'`
+- `selectedKeys: unknown[] = []` (atributo `selectedkeys`) — Claves (rowKey) de las filas seleccionadas. Como atributo, en JSON.
+- `loading: boolean = false`
+- `lazy: boolean = false` — Datos en servidor: la tabla no filtra, ordena ni pagina; emite `jv-query`.
+- `totalRecords: number = 0` (atributo `total-records`) — Total de registros en modo lazy (para el paginador).
+- `maxHeight: string` (atributo `max-height`) — Altura máxima con scroll y cabecera fija (p. ej. '420px').
+- `hiddenColumns: string[] = []` (atributo `hiddencolumns`) — Claves de las columnas ocultas. Como atributo, en JSON.
+- `columnsMenu: boolean = false` (atributo `columns-menu`) — Muestra el botón para elegir qué columnas se ven.
+- `resizable: boolean = false` — Las columnas se pueden ensanchar arrastrando su borde o con las flechas.
+- `columnWidths: Record<string, number> = {}` (solo propiedad) — Anchos elegidos por el usuario, en píxeles por clave. Guárdalos para recordarlos.
+- `rowDetail?: (row: JvTableRow) => unknown` (solo propiedad) — Contenido que se despliega bajo cada fila. Si se indica, aparece el botón para abrirlo.
+- `rowExpandable?: (row: JvTableRow) => boolean` (solo propiedad) — Filas que tienen detalle (por defecto, todas).
+- `expandedKeys: unknown[] = []` (atributo `expandedkeys`) — Claves (rowKey) de las filas desplegadas. Como atributo, en JSON.
+- `clickableRows: boolean = false` (atributo `clickable-rows`) — Las filas se enfocan con Tab y Enter emite `jv-row-click`.
+
+**Eventos**
+
+- `jv-columns-change` — detail: `{ hidden: string[]; }`.
+- `jv-column-resize` — detail: `{ key: string; width: number; widths: { [x: string]: number; }; }`.
+- `jv-row-expand` — detail: `JvRowExpandDetail`.
+- `jv-query` — detail: `JvTableQueryDetail`.
+- `jv-sort` — detail: `{ key: string; direction: JvSortDirection; }`.
+- `jv-filter` — detail: `{ query: string; filters: JvTableFilters; }`.
+- `jv-page` — detail: `JvPageChangeDetail`.
+- `jv-selection-change` — detail: `JvSelectionChangeDetail`.
+- `jv-row-action` — detail: `JvRowActionDetail`.
+- `jv-row-click` — detail: `{ row: JvTableRow; index: number; }`.
+
+**Slots:** `bulk-actions`, `empty`, `toolbar`, `toolbar-end`
+
+**Métodos**
+
+- `toCsv(options: JvCsvOptions & { selected?: boolean } = {}): string` — CSV con las columnas visibles y las filas del resultado actual (todas las páginas) o las seleccionadas.
+- `exportCsv(filename = 'datos.csv', options: JvCsvOptions & { selected?: boolean } = {}): void` — Descarga el CSV, listo para Excel. En modo `lazy` solo contiene las filas cargadas.
+- `clearSelection(): void`
+
+## jv-tabs
+
+```html
+<jv-tabs value="general" variant="underline">
+  <jv-tab name="general">General</jv-tab>
+  <jv-tab-panel name="general">…</jv-tab-panel>
+</jv-tabs>
+```
+
+Teclado (patrón WAI-ARIA): flechas, Inicio y Fin mueven entre pestañas; solo la activa
+está en el orden de tabulación. Con activation="manual" se activa con Intro o Espacio.
+
+**Props**
+
+- `value: string`
+- `variant: 'segmented' | 'underline' | 'pills' = 'segmented'`
+- `orientation: 'horizontal' | 'vertical' = 'horizontal'`
+- `activation: 'auto' | 'manual' = 'auto'` — 'auto': las flechas activan la pestaña. 'manual': solo mueven el foco (Intro/Espacio activan).
+- `fullWidth: boolean = false` (atributo `full-width`) — Las pestañas ocupan todo el ancho a partes iguales.
+- `lazy: boolean = false` — Los paneles con <template> se pintan la primera vez que se abren.
+- `label: string` — Etiqueta accesible de la lista de pestañas.
+
+**Eventos**
+
+- `jv-change` — detail: `{ value: string; previousValue: string; }`.
+- `jv-tab-close` — detail: `{ name: string; }`. Cancelable con `preventDefault()`.
+
+**Slots:** contenido por defecto, `tab`
+
+**Métodos**
+
+- `select(name: string): boolean` — Activa una pestaña por nombre. Devuelve false si no existe o está deshabilitada.
+
+## jv-textarea
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `value: string`
+- `placeholder: string`
+- `rows: number = 4`
+- `resize: 'vertical' | 'none' | 'both' = 'vertical'`
+- `readonly: boolean = false`
+- `minlength?: number`
+- `maxlength?: number`
+
+**Eventos**
+
+- `jv-input` — detail: `{ value: string; }`.
+- `jv-change` — detail: `{ value: string; }`.
+
+## jv-tooltip
+
+`<jv-tooltip text="Guardar cambios"><jv-button>…</jv-button></jv-tooltip>`
+
+- Se abre al pasar el ratón o al enfocar con teclado, tras `delay` ms; se cierra con Escape.
+- Se pinta en la capa superior del navegador (Popover API): no lo recortan contenedores con overflow.
+- Cambia de lado si no cabe y se mantiene dentro de la pantalla.
+- Se puede pasar el ratón por encima del tooltip sin que se cierre (WCAG 1.4.13).
+- Contenido rico con `<div slot="content">…</div>`; `text` también se anuncia a lectores de pantalla.
+
+**Props**
+
+- `text: string`
+- `placement: 'top' | 'bottom' | 'left' | 'right' = 'top'`
+- `delay: number = 150` — Retardo en ms antes de mostrarse.
+- `disabled: boolean = false`
+- `open: boolean = false` — Estado abierto. Se puede forzar desde fuera.
+
+**Eventos**
+
+- `jv-show`
+- `jv-hide`
+
+**Slots:** contenido por defecto, `content`
+
+**Métodos**
+
+- `show(): void`
+- `hide(): void`
+
+## jv-topbar
+
+Barra superior: contenido a la izquierda (slot por defecto), en el centro (`center`) y a la
+derecha (`end`). `menu` muestra el botón de menú, que emite `jv-menu-click`; dentro de
+`jv-app-shell` aparece solo en pantallas pequeñas y abre la barra lateral.
+
+**Props**
+
+- `menu: boolean = false`
+
+**Eventos**
+
+- `jv-menu-click`
+
+**Slots:** contenido por defecto, `center`, `end`
+
+## Funciones
+
+Se importan de `'jv-ui-kit'`.
+
+- `jvToast(options: JvToastOptions): void`
+- `jvConfirm(options: JvConfirmOptions): Promise<boolean>` — Abre un diálogo de confirmación y resuelve `true` al confirmar o `false` al cancelar o cerrar.
+- `registerIcons(set: JvIconSet): void`
+- `addIconResolver(resolver: JvIconResolver): (() => void)`
+- `hasIcon(name: string): boolean`
+- `setTheme(mode: JvThemeMode, target: HTMLElement | null = getDefaultTarget()): void` — Aplica un tema ('light' | 'dark' | 'system') sobre un elemento destino (por defecto document.documentElement).
+- `getTheme(target: HTMLElement | null = getDefaultTarget()): JvThemeMode` — Obtiene el tema actual configurado en el elemento destino.
+- `toggleTheme(target: HTMLElement | null = getDefaultTarget()): JvThemeMode` — Alterna entre 'light' y 'dark' (si estaba en 'system', resuelve según prefers-color-scheme).
+- `configureJvUi(options: JvUiConfigOptions): void`
+- `registerJvLocale(lang: string, strings: DeepPartial<JvStrings>): void` — Añade (o amplía) el catálogo de un idioma: registerJvLocale('pt', { … }).
+- `toCsv(columns: readonly JvTableColumn[], rows: readonly JvTableRow[], options: JvCsvOptions = {}): string` — Convierte filas en CSV (RFC 4180). Omite las columnas de acciones. Función pura.
+
+## Iconos ya registrados
+
+`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `columns-3`, `file`, `inbox`, `info`, `menu`, `minus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
+
+## Variables CSS
+
+Valores del modo claro; cada una cambia sola en el oscuro.
+
+- `--jv-font-sans`: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif
+- `--jv-font-mono`: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace
+- `--jv-bg`: #f8fafc
+- `--jv-surface`: #ffffff
+- `--jv-surface-alt`: #f1f5f9
+- `--jv-surface-hover`: #f8fafc
+- `--jv-ink`: #0f172a
+- `--jv-ink-muted`: #475569
+- `--jv-ink-subtle`: #64748b
+- `--jv-primary`: #4338ca
+- `--jv-primary-hover`: #3730a3
+- `--jv-primary-active`: #312e81
+- `--jv-primary-soft`: #eef2ff
+- `--jv-primary-text`: var(--jv-primary)
+- `--jv-on-primary`: #ffffff
+- `--jv-secondary`: #0f766e
+- `--jv-secondary-hover`: #115e59
+- `--jv-secondary-active`: #134e4a
+- `--jv-secondary-soft`: #f0fdfa
+- `--jv-on-secondary`: #ffffff
+- `--jv-accent`: #2563eb
+- `--jv-accent-soft`: #eff6ff
+- `--jv-on-accent`: #ffffff
+- `--jv-success`: #15803d
+- `--jv-success-soft`: #f0fdf4
+- `--jv-success-border`: #bbf7d0
+- `--jv-on-success`: #ffffff
+- `--jv-warning`: #b45309
+- `--jv-warning-soft`: #fffbeb
+- `--jv-warning-border`: #fde68a
+- `--jv-on-warning`: #ffffff
+- `--jv-danger`: #dc2626
+- `--jv-danger-soft`: #fef2f2
+- `--jv-danger-border`: #fecaca
+- `--jv-on-danger`: #ffffff
+- `--jv-info`: #0369a1
+- `--jv-info-soft`: #f0f9ff
+- `--jv-info-border`: #bae6fd
+- `--jv-on-info`: #ffffff
+- `--jv-border-color`: #e2e8f0
+- `--jv-border-strong`: #cbd5e1
+- `--jv-border-muted`: #e2e8f0
+- `--jv-border-width`: 1px
+- `--jv-radius-none`: 0px
+- `--jv-radius-sm`: 6px
+- `--jv-radius-md`: 8px
+- `--jv-radius-lg`: 12px
+- `--jv-radius-pill`: 9999px
+- `--jv-shadow-sm`: 0 1px 2px 0 rgba(15, 23, 42, 0.05)
+- `--jv-shadow-md`: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 4px 12px -2px rgba(15, 23, 42, 0.06)
+- `--jv-shadow-lg`: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 14px 28px -4px rgba(15, 23, 42, 0.12)
+- `--jv-shadow-focus`: 0 0 0 3px rgba(67, 56, 202, 0.22)
+- `--jv-backdrop`: rgba(15, 23, 42, 0.45)
+- `--jv-transition-fast`: 140ms cubic-bezier(0.2, 0.8, 0.2, 1)
+- `--jv-transition-base`: 200ms cubic-bezier(0.2, 0.8, 0.2, 1)
+- `--jv-z-dropdown`: 1000
+- `--jv-z-drawer`: 1100
+- `--jv-z-modal`: 1200
+- `--jv-z-toast`: 1300
+- `--jv-z-tooltip`: 1400
+- `--jv-chart-1`: #4338ca
+- `--jv-chart-2`: #0d9488
+- `--jv-chart-3`: #d97706
+- `--jv-chart-4`: #2563eb
+- `--jv-chart-5`: #db2777
+- `--jv-chart-6`: #7c3aed
+- `--jv-chart-7`: #059669
+- `--jv-chart-8`: #64748b
+
+## Tipos
+
+Se importan como tipo de `'jv-ui-kit'` (los de gráficos, de `'jv-ui-kit/charts'`).
+
+### DeepPartial
+
+```ts
+type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends (...args: never[]) => unknown ? T[K] : T[K] extends object ? DeepPartial<T[K]> : T[K];
+};
+```
+
+### IsoDate
+
+```ts
+type IsoDate = string;
+```
+
+### JvAlertVariant
+
+```ts
+type JvAlertVariant = 'info' | 'success' | 'warning' | 'danger' | 'neutral';
+```
+
+### JvBadgeVariant
+
+```ts
+type JvBadgeVariant =
+  | 'primary'
+  | 'secondary'
+  | 'accent'
+  | 'neutral'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'info';
+```
+
+### JvBreadcrumbItem
+
+```ts
+interface JvBreadcrumbItem {
+  label: string;
+  /** Sin `href` es un botón que solo emite `jv-navigate`. */
+  href?: string;
+  value?: string;
+  icon?: string;
+}
+```
+
+### JvChartClickDetail
+
+```ts
+interface JvChartClickDetail {
+  datasetIndex: number;
+  index: number;
+  label: unknown;
+  value: unknown;
+}
+```
+
+### JvConfirmOptions
+
+```ts
+interface JvConfirmOptions {
+  title: string;
+  /** Texto del cuerpo (se inserta como texto, nunca como HTML). */
+  message?: string;
+  /** Contenido propio en lugar de `message`. */
+  content?: Node;
+  confirmText?: string;
+  cancelText?: string;
+  /** 'danger' pinta el botón en rojo, usa icono de aviso y pone el foco en Cancelar. */
+  variant?: 'primary' | 'danger';
+  icon?: string;
+  tone?: JvModalTone;
+  size?: 'sm' | 'md' | 'lg';
+  /** Acción asíncrona al confirmar; el botón muestra carga. Si devuelve false o falla, no se cierra. */
+  onConfirm?: () => boolean | void | Promise<boolean | void>;
+  /** Diálogo de solo aceptar (sin Cancelar). */
+  hideCancel?: boolean;
+}
+```
+
+### JvCsvOptions
+
+```ts
+interface JvCsvOptions {
+  locale?: string;
+  /** Por defecto, `;` en los idiomas con coma decimal (lo que espera Excel) y `,` en los demás. */
+  separator?: string;
+  yes?: string;
+  no?: string;
+}
+```
+
+### JvDateChangeDetail
+
+```ts
+interface JvDateChangeDetail {
+  /** `AAAA-MM-DD`, o `AAAA-MM-DD/AAAA-MM-DD` con `range`. Vacío si no hay fecha. */
+  value: string;
+  start: string;
+  end: string;
+}
+```
+
+### JvDatePreset
+
+```ts
+interface JvDatePreset {
+  label: string;
+  /** Igual que `value`: un día o, con `range`, `inicio/fin`. */
+  value: string;
+}
+```
+
+### JvDropdownItem
+
+```ts
+interface JvDropdownItem {
+  label: string;
+  value: string;
+  danger?: boolean;
+  disabled?: boolean;
+  divider?: boolean;
+}
+```
+
+### JvFileRejection
+
+```ts
+interface JvFileRejection {
+  file: File;
+  reason: JvFileRejectReason;
+}
+```
+
+### JvFileRejectReason
+
+```ts
+type JvFileRejectReason = 'type' | 'size' | 'count';
+```
+
+### JvFilesChangeDetail
+
+```ts
+interface JvFilesChangeDetail {
+  files: File[];
+  /** Archivos descartados en esta acción. */
+  rejected: JvFileRejection[];
+}
+```
+
+### JvIconAttrs
+
+```ts
+type JvIconAttrs = Readonly<Record<string, string | number | undefined>>;
+```
+
+### JvIconNode
+
+```ts
+type JvIconNode = ReadonlyArray<readonly [tag: string, attrs: JvIconAttrs]>;
+```
+
+### JvIconResolver
+
+```ts
+type JvIconResolver = (name: string) => JvIconNode | undefined;
+```
+
+### JvIconSet
+
+```ts
+type JvIconSet = Readonly<Record<string, JvIconNode>>;
+```
+
+### JvModalCloseReason
+
+```ts
+type JvModalCloseReason = 'button' | 'backdrop' | 'escape' | 'confirm' | 'cancel';
+```
+
+### JvModalTone
+
+```ts
+type JvModalTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+```
+
+### JvNavigateDetail
+
+```ts
+interface JvNavigateDetail {
+  value: string;
+  href: string;
+  label: string;
+}
+```
+
+### JvPageChangeDetail
+
+```ts
+interface JvPageChangeDetail {
+  page: number;
+  pageSize: number;
+}
+```
+
+### JvRowActionDetail
+
+```ts
+interface JvRowActionDetail<T extends JvTableRow = JvTableRow> {
+  action: string;
+  row: T;
+  index: number;
+}
+```
+
+### JvRowExpandDetail
+
+```ts
+interface JvRowExpandDetail<T extends JvTableRow = JvTableRow> {
+  row: T;
+  key: unknown;
+  expanded: boolean;
+}
+```
+
+### JvSelectChangeDetail
+
+```ts
+interface JvSelectChangeDetail {
+  /** Valor elegido (con `multiple`, cadena vacía). */
+  value: string;
+  /** Valores elegidos (sin `multiple`, uno o ninguno). */
+  values: string[];
+  /** Opción que ha cambiado; falta al vaciar la selección. */
+  option?: JvSelectOption;
+}
+```
+
+### JvSelectionChangeDetail
+
+```ts
+interface JvSelectionChangeDetail<T extends JvTableRow = JvTableRow> {
+  keys: unknown[];
+  rows: T[];
+}
+```
+
+### JvSelectOption
+
+```ts
+interface JvSelectOption {
+  label: string;
+  value: string;
+  disabled?: boolean;
+  /** Encabezado bajo el que se agrupa. */
+  group?: string;
+  /** Icono antes del texto. */
+  icon?: string;
+  /** Segunda línea, más pequeña. También se usa al buscar. */
+  description?: string;
+}
+```
+
+### JvSidebarToggleDetail
+
+```ts
+interface JvSidebarToggleDetail {
+  collapsed: boolean;
+  /** Abierta como panel en pantallas pequeñas. */
+  open: boolean;
+  mobile: boolean;
+}
+```
+
+### JvSortDirection
+
+```ts
+type JvSortDirection = 'asc' | 'desc';
+```
+
+### JvStepChangeDetail
+
+```ts
+interface JvStepChangeDetail {
+  value: string;
+  index: number;
+  previousValue: string;
+  previousIndex: number;
+}
+```
+
+### JvStrings
+
+```ts
+interface JvStrings {
+  common: {
+    close: string;
+    cancel: string;
+    confirm: string;
+    delete: string;
+    clear: string;
+    loading: string;
+    menu: string;
+    yes: string;
+    no: string;
+    avatar: string;
+  };
+  form: {
+    required: string;
+    requiredCheck: string;
+    requiredOption: string;
+    requiredFile: string;
+    invalidNumber: string;
+    /** `pattern`: plantilla del idioma, como «dd/mm/aaaa». */
+    invalidDate: (pattern: string) => string;
+    invalidRange: (pattern: string) => string;
+    unavailableDate: string;
+    min: (value: string) => string;
+    max: (value: string) => string;
+    minSelected: (count: number) => string;
+    maxSelected: (count: number) => string;
+  };
+  number: { increase: string; decrease: string };
+  date: {
+    open: string;
+    calendar: string;
+    today: string;
+    clear: string;
+    previous: string;
+    next: string;
+    /** Cambiar a la vista de meses o años. */
+    chooseMonth: string;
+    chooseYear: string;
+    /** Letras de la plantilla: «dd/mm/aaaa». */
+    letters: { day: string; month: string; year: string };
+  };
+  file: {
+    choose: string;
+    drop: string;
+    /** Cuando solo se admite un archivo. */
+    chooseOne: string;
+    dropOne: string;
+    /** Familias de `accept`: `image/*` → «imágenes». */
+    families: Record<string, string>;
+    remove: (name: string) => string;
+    wrongType: (name: string) => string;
+    tooLarge: (name: string, max: string) => string;
+    tooMany: (max: number) => string;
+    limits: (max: string) => string;
+  };
+  progress: { label: string };
+  select: {
+    placeholder: string;
+    search: string;
+    noResults: string;
+    clear: string;
+    remove: (label: string) => string;
+    /** Opciones elegidas que no caben como etiquetas. */
+    more: (count: number) => string;
+  };
+  stat: { up: (amount: string) => string; down: (amount: string) => string; same: string };
+  badge: { remove: string };
+  alert: { close: string };
+  drawer: { label: string; close: string };
+  modal: { close: string; dialog: string };
+  table: {
+    search: string;
+    empty: string;
+    noResults: (query: string) => string;
+    noMatches: string;
+    selected: (count: number) => string;
+    clearSelection: string;
+    selectAll: string;
+    selectRow: string;
+    selectColumn: string;
+    columns: string;
+    resize: (column: string) => string;
+    expandRow: string;
+    collapseRow: string;
+    total: string;
+  };
+  nav: {
+    label: string;
+    menu: string;
+    collapse: string;
+    expand: string;
+    skip: string;
+    breadcrumb: string;
+    more: string;
+  };
+  splitter: { label: string };
+  paginator: {
+    label: string;
+    /** Conector del resumen «1–10 de 230». */
+    of: string;
+    rows: string;
+    first: string;
+    previous: string;
+    next: string;
+    last: string;
+    page: (n: number) => string;
+  };
+  tabs: { close: string; scrollBack: string; scrollForward: string };
+  stepper: {
+    label: string;
+    step: (n: number) => string;
+    position: (index: number, total: number) => string;
+    completed: string;
+    error: string;
+    optional: string;
+  };
+  chart: { label: string; series: (n: number) => string };
+  sparkline: { trend: (from: string, to: string) => string };
+}
+```
+
+### JvTableAction
+
+```ts
+interface JvTableAction<T extends JvTableRow = JvTableRow> {
+  /** Identificador que llega en el evento `jv-row-action`. */
+  id: string;
+  /** Texto del botón; si es solo icono, se usa como tooltip y aria-label. */
+  label: string;
+  icon?: string;
+  /** Solo icono (por defecto, true si hay icono). */
+  iconOnly?: boolean;
+  /** Pinta la acción en rojo. */
+  danger?: boolean;
+  disabled?: (row: T) => boolean;
+  hidden?: (row: T) => boolean;
+}
+```
+
+### JvTableAggregate
+
+```ts
+type JvTableAggregate = 'sum' | 'avg' | 'min' | 'max' | 'count';
+```
+
+### JvTableCellContent
+
+```ts
+type JvTableCellContent = unknown;
+```
+
+### JvTableColumn
+
+```ts
+interface JvTableColumn<T extends JvTableRow = JvTableRow> {
+  /** Campo de la fila. Admite rutas con puntos: `cliente.nombre`. */
+  key: string;
+  label: string;
+  type?: JvTableColumnType;
+  sortable?: boolean;
+  align?: 'left' | 'center' | 'right';
+  /** Ancho CSS de la columna (p. ej. '120px' o '20%'). */
+  width?: string;
+  /** Si la búsqueda global mira esta columna (por defecto sí, salvo acciones). */
+  searchable?: boolean;
+  /** Icono antes del valor: nombre fijo o calculado por fila. */
+  icon?: string | ((row: T) => string | undefined);
+  /** Color CSS del icono: fijo o por fila (p. ej. 'var(--jv-success)'). */
+  iconColor?: string | ((row: T) => string | undefined);
+  /** Texto a mostrar a partir del valor (moneda, fechas…). También se usa al buscar. */
+  format?: (value: unknown, row: T) => string;
+  /** type 'badge': variante por valor o calculada. */
+  badge?: Partial<Record<string, JvBadgeVariant>> | ((row: T) => JvBadgeVariant);
+  /** type 'avatar': campo con la URL de la imagen (opcional). */
+  avatarSrc?: string;
+  /** type 'actions': botones de la fila. */
+  actions?: JvTableAction<T>[];
+  /** Valor usado para ordenar, si no es el propio campo. */
+  sortValue?: (row: T) => unknown;
+  /** Se queda a la vista al desplazar la tabla en horizontal. */
+  pinned?: 'left' | 'right';
+  /** `false`: no se puede ocultar desde el menú de columnas. */
+  hideable?: boolean;
+  /** Pie de la columna: un cálculo (usa `format`, con la fila vacía) o una función con las filas. */
+  footer?: JvTableAggregate | ((rows: T[]) => JvTableCellContent);
+  /** Valor para exportar a CSV, si no es el propio campo. */
+  exportValue?: (row: T) => unknown;
+  /** Control total de la celda. */
+  render?: (row: T, index: number) => JvTableCellContent;
+}
+```
+
+### JvTableColumnType
+
+```ts
+type JvTableColumnType = 'text' | 'number' | 'badge' | 'boolean' | 'avatar' | 'actions';
+```
+
+### JvTableFilters
+
+```ts
+type JvTableFilters = Record<string, JvTableFilterValue>;
+```
+
+### JvTableFilterValue
+
+```ts
+type JvTableFilterValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | ReadonlyArray<string | number | boolean>
+  | ((value: unknown, row: JvTableRow) => boolean);
+```
+
+### JvTableQueryDetail
+
+```ts
+interface JvTableQueryDetail {
+  query: string;
+  filters: JvTableFilters;
+  sortKey: string;
+  sortDir: JvSortDirection;
+  page: number;
+  pageSize: number;
+}
+```
+
+### JvTableRow
+
+```ts
+type JvTableRow = Record<string, unknown>;
+```
+
+### JvThemeMode
+
+```ts
+type JvThemeMode = 'light' | 'dark' | 'system';
+```
+
+### JvToastOptions
+
+```ts
+interface JvToastOptions {
+  title?: string;
+  message: string;
+  variant?: JvAlertVariant;
+  duration?: number;
+  position?: 'top-right' | 'bottom-right' | 'top-left' | 'bottom-left';
+}
+```
+
+### JvUiConfigOptions
+
+```ts
+interface JvUiConfigOptions {
+  /** Etiqueta BCP 47 ('es-ES', 'en', 'pt-BR'…) o 'auto'. Controla textos y formato de números. */
+  locale?: string;
+  /** Textos a sobrescribir sobre el catálogo del idioma. */
+  strings?: DeepPartial<JvStrings>;
+}
+```
