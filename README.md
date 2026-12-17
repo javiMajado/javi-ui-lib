@@ -78,7 +78,7 @@ Los componentes emiten eventos con prefijo `jv-` (`jv-click`, `jv-change`, `jv-i
 | **Formularios** | `jv-input` · `jv-textarea` · `jv-select` · `jv-autocomplete` · `jv-number-input` · `jv-date-picker` · `jv-calendar` · `jv-checkbox` · `jv-checkbox-group` · `jv-switch` · `jv-radio-group` / `jv-radio` · `jv-file-upload` |
 | **Layout** | `jv-card` · `jv-panel` · `jv-stat` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` · `jv-splitter` |
 | **Navegación** | `jv-app-shell` · `jv-sidebar` / `jv-nav-item` / `jv-nav-group` · `jv-topbar` · `jv-breadcrumb` |
-| **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-alert` · `jv-empty` · `jv-progress` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-dropdown` |
+| **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-scheduler` · `jv-alert` · `jv-empty` · `jv-progress` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-dropdown` |
 | **Gráficos** | `jv-chart` (barras, líneas, áreas, donut, radar, mixtos) |
 
 Los controles de formulario se integran con `<form>` nativos (`ElementInternals`): envían su valor y participan en la validación como un `<input>`.
@@ -153,6 +153,31 @@ ciudad.options = ['Madrid', 'Málaga', 'Sevilla'];
 - Las **fechas** son texto ISO sin hora (`2026-12-24`) y los rangos, `inicio/fin`: no cambian de día por la zona horaria. El usuario las escribe y las lee en el formato de su idioma.
 - `jv-number-input` entrega siempre un **número** o `null`. Con `format="percent"`, `0.15` es 15 %.
 - `jv-autocomplete` admite texto libre. Para obligar a elegir de la lista, usa `jv-select searchable`.
+
+### Calendario de eventos
+
+`jv-scheduler` muestra reuniones y eventos por mes, semana, semana laborable, día o agenda. Con `editable`, el usuario pulsa un hueco para crear un evento, lo abre para cambiarlo o eliminarlo y lo arrastra para moverlo o alargarlo:
+
+```html
+<jv-scheduler id="agenda" view="week" editable></jv-scheduler>
+```
+
+```ts
+agenda.events = [
+  { id: '1', title: 'Revisión de diseño', start: '2026-12-17T10:30', end: '2026-12-17T12:00', location: 'Sala Norte' },
+  { id: '2', title: 'Feria', start: '2026-12-16', end: '2026-12-18', color: 'danger' }, // sin hora: todo el día
+];
+
+agenda.addEventListener('jv-event-add', (e) => api.crear(e.detail.event));
+agenda.addEventListener('jv-event-change', (e) => api.guardar(e.detail.event));
+agenda.addEventListener('jv-event-delete', (e) => api.eliminar(e.detail.event.id));
+```
+
+- **Tamaños:** `size` (`sm`, `md`, `lg`) cambia la densidad y la altura; para otra altura, usa CSS (`style="height: 100%"`). En sitios estrechos el mes muestra puntos, así que también sirve en un panel lateral.
+- **Cargar por fechas:** `jv-range-change` trae los días visibles (`start` y `end`), también al empezar.
+- **Formulario propio:** cancela `jv-slot-click` y `jv-event-click` con `preventDefault()` y abre el tuyo.
+- **Horas:** van sin zona horaria, como las ve el usuario. Si tu API las envía con zona (`…Z`), se muestran en la hora local, y al cambiarlas vuelven sin ella.
+- No genera repeticiones: para una reunión semanal, añade un evento por cada día.
 
 ### Archivos
 

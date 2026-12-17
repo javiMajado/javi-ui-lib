@@ -95,6 +95,41 @@ export interface JvStrings {
     breadcrumb: string;
     more: string;
   };
+  scheduler: {
+    today: string;
+    previous: string;
+    next: string;
+    /** Nombre del selector de vistas. */
+    view: string;
+    views: { month: string; week: string; workweek: string; day: string; agenda: string };
+    /** Eventos que no caben en un día del mes. */
+    more: (count: number) => string;
+    count: (count: number) => string;
+    empty: string;
+    newEvent: string;
+    editEvent: string;
+    eventTitle: string;
+    allDay: string;
+    when: string;
+    startDate: string;
+    startTime: string;
+    endDate: string;
+    endTime: string;
+    endBeforeStart: string;
+    location: string;
+    description: string;
+    color: string;
+    colors: {
+      primary: string;
+      secondary: string;
+      success: string;
+      warning: string;
+      danger: string;
+      info: string;
+      neutral: string;
+    };
+    save: string;
+  };
   splitter: { label: string };
   paginator: {
     label: string;

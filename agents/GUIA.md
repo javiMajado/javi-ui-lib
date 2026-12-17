@@ -86,6 +86,7 @@ Tema e idioma, si hacen falta: `setTheme('dark' | 'light' | 'system')` y `config
 | Activar algo al momento | `jv-switch`; si se guarda con el formulario, `jv-checkbox` |
 | Número, importe o porcentaje | `jv-number-input` |
 | Fecha o periodo | `jv-date-picker` (`range`) |
+| Reuniones, citas o eventos en un calendario | `jv-scheduler` (`editable` para crearlos y moverlos) |
 | Archivos | `jv-file-upload` |
 | Aviso en la página / aviso pasajero | `jv-alert` / `jvToast()` |
 | Nada que mostrar / cargando | `jv-empty` / `jv-skeleton`, `jv-spinner`, `jv-progress` |

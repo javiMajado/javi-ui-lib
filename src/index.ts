@@ -65,3 +65,4 @@ export * from './components/table/jv-table.js';
 export * from './components/table/table-pipeline.js';
 export { toCsv, type JvCsvOptions } from './components/table/table-export.js';
 export * from './components/paginator/jv-paginator.js';
+export * from './components/scheduler/jv-scheduler.js';

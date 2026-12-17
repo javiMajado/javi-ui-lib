@@ -244,8 +244,9 @@ function readComponents() {
         slots: readSlots(node),
         methods: readMethods(node),
       };
-      if (tag) components.push(component);
-      else formBase = component;
+      if (!tag) formBase = component;
+      // Piezas que monta otro componente: no se usan sueltas.
+      else if (!component.doc.startsWith('Interno:')) components.push(component);
     });
   }
   components.sort((a, b) => a.tag.localeCompare(b.tag));

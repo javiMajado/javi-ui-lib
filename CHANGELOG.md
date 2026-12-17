@@ -5,6 +5,8 @@ Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog]
 ## [Sin publicar]
 
 ### Añadido
+- **`jv-scheduler`**: calendario de reuniones y eventos con vistas de mes, semana, semana laborable, día y agenda, en tres tamaños. Con `editable`, los eventos se crean, cambian y eliminan desde un formulario, y se mueven y alargan con el ratón.
+- Los iconos `clock`, `map-pin` y `plus` ya vienen registrados.
 - **[Web con todos los componentes](https://javimajado.github.io/javi-ui-lib/)**, con ejemplos que se pueden modificar.
 
 ## [0.7.0] — 2026-12-16

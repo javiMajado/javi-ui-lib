@@ -6,7 +6,7 @@ Es una referencia para consultar, no para leer entera: busca `## jv-…` o el no
 
 Cada prop aparece como `nombre: tipo = valor por defecto`. El atributo HTML se llama igual salvo que se indique otro. «Solo propiedad» significa que no se puede escribir en el HTML: se asigna desde código o con el enlace del framework. Todos los eventos son `CustomEvent`, burbujean y atraviesan el Shadow DOM.
 
-**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-date-picker`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-paginator`, `jv-panel`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-sparkline`, `jv-spinner`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-tooltip`, `jv-topbar`
+**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-date-picker`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-paginator`, `jv-panel`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-scheduler`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-sparkline`, `jv-spinner`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-tooltip`, `jv-topbar`
 
 ## Campos de formulario
 
@@ -696,6 +696,53 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 
 - `focus(options?: FocusOptions): void` — Enfoca la opción marcada o, si no hay, la primera disponible.
 
+## jv-scheduler
+
+Calendario de eventos y reuniones, con vistas de mes, semana, semana laborable, día y agenda.
+
+Con `editable`, al pulsar un hueco (o arrastrar sobre varios) se abre un formulario para crear un
+evento; los que hay se abren para cambiarlos o eliminarlos, y con el ratón se mueven y se alargan.
+El componente actualiza `events` y avisa con `jv-event-add`, `jv-event-change` y `jv-event-delete`:
+si se cancelan, el cambio no se aplica.
+
+- `jv-slot-click`: se pulsa un hueco (con `editable`). Cancélalo para usar tu propio formulario.
+- `jv-event-click`: se pulsa un evento. Cancélalo para que no se abra su ventana.
+- `jv-range-change`: cambian los días visibles, también al empezar. Sirve para pedir los eventos.
+
+No repite eventos: para una reunión semanal, añade uno por cada día.
+
+Para elegir una fecha en un formulario, usa `jv-date-picker` o `jv-calendar`.
+
+Cada `size` tiene su altura; para otra, dásela con CSS (`style="height: 100%"`). El slot `actions`
+añade botones a la cabecera.
+
+**Props**
+
+- `events: JvSchedulerEvent[] = []` (solo propiedad)
+- `view: 'month' | 'week' | 'workweek' | 'day' | 'agenda' = 'week'`
+- `date: string` — Día de referencia (`AAAA-MM-DD`): se ve su mes, su semana… Vacío: hoy.
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `editable: boolean = false` — Permite crear, cambiar, mover y eliminar eventos.
+- `views: JvSchedulerView[] = VIEWS` — Vistas que se pueden elegir; por defecto, todas. Como atributo, separadas por comas. Con una sola, no hay selector.
+- `startHour: number = 0` (atributo `start-hour`) — Primera y última hora visibles (0–24). Se amplían si hay eventos fuera.
+- `endHour: number = 24` (atributo `end-hour`)
+
+**Eventos**
+
+- `jv-range-change` — detail: `JvSchedulerRangeDetail`.
+- `jv-slot-click` — detail: `JvSchedulerSlotDetail`. Cancelable con `preventDefault()`.
+- `jv-event-click` — detail: `{ event: JvSchedulerEvent; }`. Cancelable con `preventDefault()`.
+- `jv-event-add` — detail: `JvSchedulerEventDetail`. Cancelable con `preventDefault()`.
+- `jv-event-change` — detail: `JvSchedulerChangeDetail`. Cancelable con `preventDefault()`.
+- `jv-event-delete` — detail: `JvSchedulerEventDetail`. Cancelable con `preventDefault()`.
+
+**Slots:** `actions`
+
+**Métodos**
+
+- `goTo(date: string, view: JvSchedulerView = this.currentView): void` — Va a una fecha (`AAAA-MM-DD`) y, si se indica, a otra vista.
+- `create(start?: string, end?: string): void` — Abre el formulario de un evento nuevo. Sin fecha, propone la próxima media hora.
+
 ## jv-select
 
 Selector de una o varias opciones, con el patrón «combobox» de WAI-ARIA.
@@ -1134,7 +1181,7 @@ Se importan de `'jv-ui-kit'`.
 
 ## Iconos ya registrados
 
-`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `columns-3`, `file`, `inbox`, `info`, `menu`, `minus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
+`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `file`, `inbox`, `info`, `map-pin`, `menu`, `minus`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
 
 ## Variables CSS
 
@@ -1438,6 +1485,83 @@ interface JvRowExpandDetail<T extends JvTableRow = JvTableRow> {
 }
 ```
 
+### JvSchedulerChangeDetail
+
+```ts
+interface JvSchedulerChangeDetail extends JvSchedulerEventDetail {
+  /** El evento antes del cambio. */
+  previous: JvSchedulerEvent;
+}
+```
+
+### JvSchedulerColor
+
+```ts
+type JvSchedulerColor = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+```
+
+### JvSchedulerEvent
+
+```ts
+interface JvSchedulerEvent {
+  /** Único y obligatorio. A los que crea el usuario se lo pone el calendario. */
+  id: string;
+  title: string;
+  /**
+   * `2026-12-24T09:30` (hora local) o `2026-12-24` si dura todo el día. Si lleva zona horaria
+   * (`…Z`, `…+02:00`), se muestra en la hora del usuario.
+   */
+  start: string;
+  /** Igual que `start`. En los de todo el día es el último día, incluido. Por defecto, 30 minutos o un día. */
+  end?: string;
+  allDay?: boolean;
+  color?: JvSchedulerColor;
+  location?: string;
+  description?: string;
+  /** No se puede mover, cambiar ni eliminar, aunque el calendario sea `editable`. */
+  readonly?: boolean;
+  /** Lo que necesite tu aplicación (asistentes, enlace…). El calendario lo conserva sin tocarlo. */
+  data?: unknown;
+}
+```
+
+### JvSchedulerEventDetail
+
+```ts
+interface JvSchedulerEventDetail {
+  event: JvSchedulerEvent;
+  /** La lista completa, con el cambio aplicado. */
+  events: JvSchedulerEvent[];
+}
+```
+
+### JvSchedulerRangeDetail
+
+```ts
+interface JvSchedulerRangeDetail {
+  view: JvSchedulerView;
+  /** Primer y último día visibles (`AAAA-MM-DD`). */
+  start: string;
+  end: string;
+}
+```
+
+### JvSchedulerSlotDetail
+
+```ts
+interface JvSchedulerSlotDetail {
+  start: string;
+  end: string;
+  allDay: boolean;
+}
+```
+
+### JvSchedulerView
+
+```ts
+type JvSchedulerView = 'month' | 'week' | 'workweek' | 'day' | 'agenda';
+```
+
 ### JvSelectChangeDetail
 
 ```ts
@@ -1602,6 +1726,41 @@ interface JvStrings {
     skip: string;
     breadcrumb: string;
     more: string;
+  };
+  scheduler: {
+    today: string;
+    previous: string;
+    next: string;
+    /** Nombre del selector de vistas. */
+    view: string;
+    views: { month: string; week: string; workweek: string; day: string; agenda: string };
+    /** Eventos que no caben en un día del mes. */
+    more: (count: number) => string;
+    count: (count: number) => string;
+    empty: string;
+    newEvent: string;
+    editEvent: string;
+    eventTitle: string;
+    allDay: string;
+    when: string;
+    startDate: string;
+    startTime: string;
+    endDate: string;
+    endTime: string;
+    endBeforeStart: string;
+    location: string;
+    description: string;
+    color: string;
+    colors: {
+      primary: string;
+      secondary: string;
+      success: string;
+      warning: string;
+      danger: string;
+      info: string;
+      neutral: string;
+    };
+    save: string;
   };
   splitter: { label: string };
   paginator: {

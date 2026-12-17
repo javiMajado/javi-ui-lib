@@ -4,6 +4,7 @@ import { FORM_STORIES } from './stories-forms.js';
 import { NAV_STORIES } from './stories-nav.js';
 import { SURFACE_STORIES } from './stories-surfaces.js';
 import { CHART_STORIES } from './stories-charts.js';
+import { SCHEDULER_STORIES } from './stories-scheduler.js';
 import type { ComponentStory } from './types.js';
 
 export * from './types.js';
@@ -13,6 +14,7 @@ export const ALL_STORIES: ComponentStory[] = [
   ...FORM_STORIES,
   ...LAYOUT_AND_FEEDBACK_STORIES,
   ...SURFACE_STORIES,
+  ...SCHEDULER_STORIES,
   ...NAV_STORIES,
   ...CHART_STORIES,
 ];
