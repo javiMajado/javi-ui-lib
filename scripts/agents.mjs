@@ -376,7 +376,7 @@ function buildApi({ components, formBase }) {
     '',
     '## Variables CSS',
     '',
-    'Valores del modo claro; cada una cambia sola en el oscuro.',
+    'Valores del modo claro; el oscuro tiene los suyos.',
     '',
     ...tokens(),
     '',

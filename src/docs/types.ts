@@ -7,7 +7,8 @@ export type ControlDef =
       key: string;
       label: string;
       type: 'select';
-      options: string[];
+      /** Si dependen de otros controles, una función. */
+      options: string[] | ((args: Record<string, unknown>) => string[]);
     }
   | {
       key: string;

@@ -63,6 +63,8 @@ import './iconos';             // ver «Iconos»
 
 Tema e idioma, si hacen falta: `setTheme('dark' | 'light' | 'system')` y `configureJvUi({ locale: 'en-US' })`. Por defecto, claro y en español.
 
+Para los colores de la marca, cambia `--jv-primary` (y `--jv-secondary` si hace falta) en `:root`, después de `tokens.css`. Los tonos `-hover`, `-active` y `-soft` salen solos: no los escribas. Lo de `:root` vale también en oscuro; si ahí no se lee bien, da otro valor en `[data-theme='dark']`.
+
 ## Qué componente usar
 
 | Necesitas | Usa |

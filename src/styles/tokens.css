@@ -22,23 +22,25 @@
   --jv-ink-muted: #475569;
   --jv-ink-subtle: #64748b;
 
-  /* Marca: Primario (Índigo Profundo) y Secundario (Teal Corporativo) */
+  /* Marca: Primario (Índigo Profundo) y Secundario (Teal Corporativo).
+     Los tonos -hover, -active y -soft salen del color principal: basta con cambiar ese. */
   --jv-primary: #4338ca;
-  --jv-primary-hover: #3730a3;
-  --jv-primary-active: #312e81;
-  --jv-primary-soft: #eef2ff;
+  --jv-primary-hover: color-mix(in srgb, var(--jv-primary) 82%, black);
+  --jv-primary-active: color-mix(in srgb, var(--jv-primary) 70%, black);
+  --jv-primary-soft: color-mix(in srgb, var(--jv-primary) 8%, var(--jv-surface));
   --jv-primary-text: var(--jv-primary);
   --jv-on-primary: #ffffff;
 
   --jv-secondary: #0f766e;
-  --jv-secondary-hover: #115e59;
-  --jv-secondary-active: #134e4a;
-  --jv-secondary-soft: #f0fdfa;
+  --jv-secondary-hover: color-mix(in srgb, var(--jv-secondary) 82%, black);
+  --jv-secondary-active: color-mix(in srgb, var(--jv-secondary) 70%, black);
+  --jv-secondary-soft: color-mix(in srgb, var(--jv-secondary) 8%, var(--jv-surface));
+  --jv-secondary-text: var(--jv-secondary);
   --jv-on-secondary: #ffffff;
 
   /* Acento & Semánticos */
   --jv-accent: #2563eb;
-  --jv-accent-soft: #eff6ff;
+  --jv-accent-soft: color-mix(in srgb, var(--jv-accent) 8%, var(--jv-surface));
   --jv-on-accent: #ffffff;
 
   --jv-success: #15803d;
@@ -78,7 +80,7 @@
   --jv-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
   --jv-shadow-md: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
   --jv-shadow-lg: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 14px 28px -4px rgba(15, 23, 42, 0.12);
-  --jv-shadow-focus: 0 0 0 3px rgba(67, 56, 202, 0.22);
+  --jv-shadow-focus: 0 0 0 3px color-mix(in srgb, var(--jv-primary) 22%, transparent);
 
   /* Overlay / Backdrop */
   --jv-backdrop: rgba(15, 23, 42, 0.45);
@@ -118,20 +120,21 @@
   --jv-ink-subtle: #64748b;
 
   --jv-primary: #4f46e5;
-  --jv-primary-hover: #6366f1;
-  --jv-primary-active: #4338ca;
-  --jv-primary-soft: rgba(99, 102, 241, 0.16);
+  --jv-primary-hover: color-mix(in srgb, var(--jv-primary) 85%, white);
+  --jv-primary-active: color-mix(in srgb, var(--jv-primary) 85%, black);
+  --jv-primary-soft: color-mix(in srgb, var(--jv-primary-hover) 16%, transparent);
   --jv-primary-text: color-mix(in srgb, var(--jv-primary) 45%, white);
   --jv-on-primary: #ffffff;
 
   --jv-secondary: #0d9488;
-  --jv-secondary-hover: #14b8a6;
-  --jv-secondary-active: #0f766e;
-  --jv-secondary-soft: rgba(20, 184, 166, 0.15);
+  --jv-secondary-hover: color-mix(in srgb, var(--jv-secondary) 85%, white);
+  --jv-secondary-active: color-mix(in srgb, var(--jv-secondary) 85%, black);
+  --jv-secondary-soft: color-mix(in srgb, var(--jv-secondary-hover) 15%, transparent);
+  --jv-secondary-text: color-mix(in srgb, var(--jv-secondary) 60%, white);
   --jv-on-secondary: #ffffff;
 
   --jv-accent: #3b82f6;
-  --jv-accent-soft: rgba(59, 130, 246, 0.16);
+  --jv-accent-soft: color-mix(in srgb, var(--jv-accent) 16%, transparent);
   --jv-on-accent: #ffffff;
 
   --jv-success: #22c55e;
@@ -161,7 +164,7 @@
   --jv-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
   --jv-shadow-md: 0 2px 6px 0 rgba(0, 0, 0, 0.35), 0 6px 16px -4px rgba(0, 0, 0, 0.4);
   --jv-shadow-lg: 0 10px 28px -4px rgba(0, 0, 0, 0.55);
-  --jv-shadow-focus: 0 0 0 3px rgba(99, 102, 241, 0.38);
+  --jv-shadow-focus: 0 0 0 3px color-mix(in srgb, var(--jv-primary-hover) 38%, transparent);
 
   --jv-backdrop: rgba(2, 6, 23, 0.7);
 
@@ -189,20 +192,21 @@
     --jv-ink-subtle: #64748b;
 
     --jv-primary: #4f46e5;
-    --jv-primary-hover: #6366f1;
-    --jv-primary-active: #4338ca;
-    --jv-primary-soft: rgba(99, 102, 241, 0.16);
+    --jv-primary-hover: color-mix(in srgb, var(--jv-primary) 85%, white);
+    --jv-primary-active: color-mix(in srgb, var(--jv-primary) 85%, black);
+    --jv-primary-soft: color-mix(in srgb, var(--jv-primary-hover) 16%, transparent);
     --jv-primary-text: color-mix(in srgb, var(--jv-primary) 45%, white);
     --jv-on-primary: #ffffff;
 
     --jv-secondary: #0d9488;
-    --jv-secondary-hover: #14b8a6;
-    --jv-secondary-active: #0f766e;
-    --jv-secondary-soft: rgba(20, 184, 166, 0.15);
+    --jv-secondary-hover: color-mix(in srgb, var(--jv-secondary) 85%, white);
+    --jv-secondary-active: color-mix(in srgb, var(--jv-secondary) 85%, black);
+    --jv-secondary-soft: color-mix(in srgb, var(--jv-secondary-hover) 15%, transparent);
+    --jv-secondary-text: color-mix(in srgb, var(--jv-secondary) 60%, white);
     --jv-on-secondary: #ffffff;
 
     --jv-accent: #3b82f6;
-    --jv-accent-soft: rgba(59, 130, 246, 0.16);
+    --jv-accent-soft: color-mix(in srgb, var(--jv-accent) 16%, transparent);
     --jv-on-accent: #ffffff;
 
     --jv-success: #22c55e;
@@ -232,7 +236,7 @@
     --jv-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
     --jv-shadow-md: 0 2px 6px 0 rgba(0, 0, 0, 0.35), 0 6px 16px -4px rgba(0, 0, 0, 0.4);
     --jv-shadow-lg: 0 10px 28px -4px rgba(0, 0, 0, 0.55);
-    --jv-shadow-focus: 0 0 0 3px rgba(99, 102, 241, 0.38);
+    --jv-shadow-focus: 0 0 0 3px color-mix(in srgb, var(--jv-primary-hover) 38%, transparent);
 
     --jv-backdrop: rgba(2, 6, 23, 0.7);
     --jv-chart-1: #818cf8;

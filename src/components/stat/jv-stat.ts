@@ -122,7 +122,7 @@ export class JvStat extends LitElement {
         background: var(--jv-primary-soft, #eef2ff);
       }
       .tone-secondary {
-        color: var(--jv-secondary, #0f766e);
+        color: var(--jv-secondary-text, var(--jv-secondary, #0f766e));
         background: var(--jv-secondary-soft, #f0fdfa);
       }
       .tone-success {

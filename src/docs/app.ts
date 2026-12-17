@@ -7,8 +7,11 @@ import { jvToast } from '../components/alert/jv-alert.js';
 import { ALL_STORIES, type ComponentStory, type DocCategory } from './stories.js';
 import './install-view.js';
 import './tokens-view.js';
+import './theme-view.js';
+import { DEFAULT_THEME, setDocsTheme } from './docs-theme.js';
+import logo from './brand/favicon.svg';
 
-type PageId = 'install' | 'tokens' | string;
+type PageId = 'install' | 'theme' | 'tokens' | string;
 
 const CATEGORIES: DocCategory[] = [
   'Fundamentos',
@@ -75,6 +78,14 @@ export class JvDocsApp extends LitElement {
         font-weight: 700;
         letter-spacing: -0.02em;
         margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .logo-title img {
+        width: 26px;
+        height: 26px;
       }
 
       .nav-group-title {
@@ -118,7 +129,7 @@ export class JvDocsApp extends LitElement {
 
       .nav-item.active {
         background: var(--jv-primary-soft);
-        color: var(--jv-primary);
+        color: var(--jv-primary-text);
         font-weight: 600;
       }
 
@@ -285,11 +296,8 @@ export class JvDocsApp extends LitElement {
     this.theme = toggleTheme();
   }
 
-  private applyPreset(primary: string, primaryHover: string, secondary: string) {
-    const root = document.documentElement;
-    root.style.setProperty('--jv-primary', primary);
-    root.style.setProperty('--jv-primary-hover', primaryHover);
-    root.style.setProperty('--jv-secondary', secondary);
+  private applyPreset(primary: string, secondary: string) {
+    setDocsTheme({ ...DEFAULT_THEME, primary, secondary });
     jvToast({ title: 'Tema actualizado', message: `Primario: ${primary}`, variant: 'info', duration: 1800 });
   }
 
@@ -305,13 +313,14 @@ export class JvDocsApp extends LitElement {
         !q ||
         s.title.toLowerCase().includes(q) ||
         s.tag.toLowerCase().includes(q) ||
-        s.category.toLowerCase().includes(q)
+        s.category.toLowerCase().includes(q) ||
+        s.description.toLowerCase().includes(q)
     );
 
     return html`
       <aside class="sidebar">
         <div class="logo">
-          <h1 class="logo-title">jv-ui-kit</h1>
+          <h1 class="logo-title"><img src=${logo} alt="" />jv-ui-kit</h1>
           <jv-badge variant="primary" size="sm">v${version}</jv-badge>
         </div>
 
@@ -332,6 +341,13 @@ export class JvDocsApp extends LitElement {
               @click=${() => this.selectPage('install')}
             >
               Guía de Instalación
+            </button>
+            <button
+              type="button"
+              class="nav-item ${this.activePage === 'theme' ? 'active' : ''}"
+              @click=${() => this.selectPage('theme')}
+            >
+              Tema
             </button>
             <button
               type="button"
@@ -435,7 +451,7 @@ export class JvDocsApp extends LitElement {
                       <jv-select
                         label=${ctrl.label}
                         value=${String(args[ctrl.key] ?? '')}
-                        .options=${ctrl.options.map((o) => ({ label: o || '(ninguno)', value: o }))}
+                        .options=${(typeof ctrl.options === 'function' ? ctrl.options(args) : ctrl.options).map((o) => ({ label: o || '(ninguno)', value: o }))}
                         @jv-change=${(e: CustomEvent<{ value: string }>) =>
                           this.updateArg(story.id, ctrl.key, e.detail.value)}
                       ></jv-select>
@@ -546,9 +562,11 @@ export class JvDocsApp extends LitElement {
     const pageTitle =
       this.activePage === 'install'
         ? 'Guía de Instalación'
-        : this.activePage === 'tokens'
-          ? 'Design Tokens'
-          : currentStory?.title ?? '';
+        : this.activePage === 'theme'
+          ? 'Tema'
+          : this.activePage === 'tokens'
+            ? 'Design Tokens'
+            : currentStory?.title ?? '';
 
     return html`
       <div class="layout">
@@ -569,21 +587,21 @@ export class JvDocsApp extends LitElement {
                   class="dot-btn"
                   style="background:#4338ca"
                   aria-label="Índigo"
-                  @click=${() => this.applyPreset('#4338ca', '#3730a3', '#0f766e')}
+                  @click=${() => this.applyPreset('#4338ca', '#0f766e')}
                 ></button>
                 <button
                   type="button"
                   class="dot-btn"
                   style="background:#1e3a8a"
                   aria-label="Navy"
-                  @click=${() => this.applyPreset('#1e3a8a', '#1e40af', '#475569')}
+                  @click=${() => this.applyPreset('#1e3a8a', '#475569')}
                 ></button>
                 <button
                   type="button"
                   class="dot-btn"
                   style="background:#18181b"
                   aria-label="Grafito"
-                  @click=${() => this.applyPreset('#18181b', '#27272a', '#047857')}
+                  @click=${() => this.applyPreset('#18181b', '#047857')}
                 ></button>
               </div>
 
@@ -596,11 +614,13 @@ export class JvDocsApp extends LitElement {
           <main class="content">
             ${this.activePage === 'install'
               ? html`<jv-docs-install></jv-docs-install>`
-              : this.activePage === 'tokens'
-                ? html`<jv-docs-tokens></jv-docs-tokens>`
-                : currentStory
-                  ? this.renderStory(currentStory)
-                  : nothing}
+              : this.activePage === 'theme'
+                ? html`<jv-docs-theme></jv-docs-theme>`
+                : this.activePage === 'tokens'
+                  ? html`<jv-docs-tokens></jv-docs-tokens>`
+                  : currentStory
+                    ? this.renderStory(currentStory)
+                    : nothing}
           </main>
         </div>
       </div>

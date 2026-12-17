@@ -2,6 +2,22 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+Primera versión estable. Desde aquí, las props, los eventos, los slots, los métodos y las variables `--jv-*` documentados solo cambian de forma incompatible en una versión mayor. Para pasar de la 0.10 no hay que tocar nada.
+
+### Añadido
+- La web tiene una página **Tema** para elegir colores y bordes, verlos aplicados y copiar el CSS.
+
+### Cambiado
+- Basta con cambiar `--jv-primary`: los tonos `-hover`, `-active`, `-soft` y el borde de enfoque se calculan a partir de él. Igual con `--jv-secondary`; en `--jv-accent`, el tono `-soft`. Con los colores por defecto apenas cambian.
+- En la web, los ejemplos de `jv-scheduler` (reuniones, horarios de servicios y vacaciones) están en una sola página.
+
+### Corregido
+- `jv-scheduler`: en el cronograma de la semana, el nombre quedaba desplazado respecto a su hora.
+- Las etiquetas y cifras del color secundario se leen mejor en modo oscuro. Usan `--jv-secondary-text`, que sale de `--jv-secondary`.
+- La guía decía que los colores cambiados en `:root` se adaptaban solos al modo oscuro. Ahora explica cómo dar su valor oscuro.
+
 ## [0.10.0] — 2026-12-17
 
 ### Añadido

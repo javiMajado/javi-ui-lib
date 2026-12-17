@@ -63,7 +63,7 @@ export class JvBadge extends LitElement {
       }
       .variant-secondary {
         background: var(--jv-secondary-soft, #f0fdfa);
-        color: var(--jv-secondary, #0f766e);
+        color: var(--jv-secondary-text, var(--jv-secondary, #0f766e));
         border-color: var(--jv-border-color, #e2e8f0);
       }
       .variant-accent {

@@ -146,13 +146,13 @@ export function App() {
   );
 }`;
 
-    const htmlCode = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/tokens.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/fonts.css" />
+    const htmlCode = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@1/dist/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@1/dist/fonts.css" />
 <script type="module">
   // jsDelivr resuelve lit y lucide automáticamente con /+esm
-  import 'https://cdn.jsdelivr.net/npm/jv-ui-kit@0/+esm';
+  import 'https://cdn.jsdelivr.net/npm/jv-ui-kit@1/+esm';
   // Opcional: toda la colección de iconos
-  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/icons.js/+esm';
+  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/jv-ui-kit@1/dist/icons.js/+esm';
   registerAllIcons();
 </script>
 
@@ -163,10 +163,10 @@ export function App() {
 setTheme('dark'); // 'light' | 'dark' | 'system'
 toggleTheme();
 
-/* Personalización CSS en tu app (después de tokens.css):
+/* Tu marca, en el CSS de tu app (después de tokens.css).
+   En la página «Tema» eliges los colores y copias el código:
 :root {
-  --jv-primary: #1e3a8a;
-  --jv-secondary: #0f766e;
+  --jv-primary: #0f766e;
   --jv-radius-md: 6px;
 } */`;
 

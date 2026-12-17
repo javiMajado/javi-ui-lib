@@ -6,7 +6,7 @@ import { SURFACE_STORIES } from './stories-surfaces.js';
 import { CHART_STORIES } from './stories-charts.js';
 import { COLLECTION_STORIES } from './stories-collections.js';
 import { SCHEDULER_STORIES } from './stories-scheduler.js';
-import { CAROUSEL_STORIES, SCHEDULE_STORIES } from './stories-schedules.js';
+import { CAROUSEL_STORIES } from './stories-carousel.js';
 import type { ComponentStory } from './types.js';
 
 export * from './types.js';
@@ -18,7 +18,6 @@ export const ALL_STORIES: ComponentStory[] = [
   ...CAROUSEL_STORIES,
   ...SURFACE_STORIES,
   ...SCHEDULER_STORIES,
-  ...SCHEDULE_STORIES,
   ...COLLECTION_STORIES,
   ...NAV_STORIES,
   ...CHART_STORIES,

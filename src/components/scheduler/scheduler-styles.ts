@@ -928,7 +928,7 @@ export const schedulerStyles = css`
   .by-week .in {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    row-gap: 1px;
+    gap: 1px 0;
   }
   .by-week .in .name {
     grid-row: 1;

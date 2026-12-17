@@ -43,7 +43,7 @@ npm install ../ui-javi-lib/jv-ui-kit-0.3.0.tgz
 Sube `ui-javi-lib` a Git (incluyendo `dist/` o con script `prepare`) e instala directamente desde la URL del repo o tag:
 
 ```bash
-npm install git+https://github.com/javiMajado/javi-ui-lib.git#v0.1.0
+npm install git+https://github.com/javiMajado/javi-ui-lib.git#v1.0.0
 ```
 
 ---
@@ -252,13 +252,13 @@ import 'jv-ui-kit';
 Carga la librería directamente desde jsDelivr, sin instalar nada:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/tokens.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/fonts.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@1/dist/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@1/dist/fonts.css" />
 <script type="module">
   // jsDelivr resuelve lit y lucide automáticamente con /+esm
-  import 'https://cdn.jsdelivr.net/npm/jv-ui-kit@0/+esm';
+  import 'https://cdn.jsdelivr.net/npm/jv-ui-kit@1/+esm';
   // Opcional: toda la colección de iconos
-  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/icons.js/+esm';
+  import { registerAllIcons } from 'https://cdn.jsdelivr.net/npm/jv-ui-kit@1/dist/icons.js/+esm';
   registerAllIcons();
 </script>
 
@@ -283,16 +283,22 @@ O directamente en HTML:
 ```
 
 ### Adaptar colores corporativos en cada web
-Después de importar `tokens.css`, sobrescribe solo las variables que necesites en el CSS global de tu web:
+Después de importar `tokens.css`, sobrescribe solo las variables que necesites en el CSS global de tu web. Los tonos derivados (ratón encima, fondos suaves, borde de enfoque) salen solos del color principal:
 
 ```css
 :root {
   --jv-primary: #1e3a8a;
-  --jv-primary-hover: #1e40af;
   --jv-secondary: #0f766e;
   --jv-radius-md: 6px;
 }
+
+/* Lo de :root vale también en oscuro: da otro valor si ahí no se ve bien */
+[data-theme='dark'] {
+  --jv-primary: #3b5fc0;
+}
 ```
+
+La página **Tema** de [la web](https://javimajado.github.io/javi-ui-lib/) te escribe este CSS.
 
 ---
 

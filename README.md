@@ -475,16 +475,16 @@ import 'jv-ui-kit';
 <summary><strong>HTML sin bundler (CDN)</strong></summary>
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/tokens.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@0/dist/fonts.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@1/dist/tokens.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jv-ui-kit@1/dist/fonts.css" />
 <script type="module">
-  import 'https://cdn.jsdelivr.net/npm/jv-ui-kit@0/+esm';
+  import 'https://cdn.jsdelivr.net/npm/jv-ui-kit@1/+esm';
 </script>
 
 <jv-button variant="primary">Hola mundo</jv-button>
 ```
 
-jsDelivr resuelve las dependencias (`lit`, `lucide`) automáticamente. En producción, fija la versión exacta (`jv-ui-kit@0.7.0`).
+jsDelivr resuelve las dependencias (`lit`, `lucide`) automáticamente. En producción, fija la versión exacta (`jv-ui-kit@1.0.0`).
 
 </details>
 
@@ -545,27 +545,48 @@ setTheme('dark');     // 'light' | 'dark' | 'system'
 toggleTheme();
 ```
 
-Para adaptar la librería a tu marca, sobrescribe las variables que necesites después de importar `tokens.css`:
+Para adaptar la librería a tu marca, cambia el color principal después de importar `tokens.css`. Los tonos al pasar el ratón, los fondos suaves y el borde de enfoque salen solos de él:
 
 ```css
 :root {
   --jv-primary: #0f766e;
-  --jv-primary-hover: #115e59;
-  --jv-radius-md: 6px;
-  --jv-chart-1: #0f766e;   /* primer color de los gráficos */
 }
 ```
 
+En la página **Tema** de [la web](https://javimajado.github.io/javi-ui-lib/) eliges los colores y los bordes, los ves aplicados y copias el CSS.
+
 | Grupo | Variables principales |
 | --- | --- |
-| Marca | `--jv-primary`, `--jv-primary-text` (texto e iconos), `--jv-secondary`, `--jv-accent` |
+| Marca | `--jv-primary`, `--jv-on-primary` (texto encima), `--jv-primary-text` (texto e iconos de ese color), `--jv-secondary` (con las mismas variantes), `--jv-accent` |
 | Superficies y texto | `--jv-bg`, `--jv-surface`, `--jv-ink`, `--jv-ink-muted`, `--jv-border-color` |
-| Estados | `--jv-success`, `--jv-warning`, `--jv-danger`, `--jv-info` |
+| Estados | `--jv-success`, `--jv-warning`, `--jv-danger`, `--jv-info`; cada uno con su `-soft` y su `-border`, que se cambian aparte |
 | Forma | `--jv-radius-sm/md/lg`, `--jv-shadow-sm/md/lg` |
 | Gráficos | `--jv-chart-1` … `--jv-chart-8` |
 | Tipografía | `--jv-font-sans`, `--jv-font-mono` |
 
-Cada variable tiene su versión oscura, así que tus cambios funcionan en los dos temas.
+La lista completa, con sus valores, está en [agents/API.md](https://github.com/javiMajado/javi-ui-lib/blob/main/agents/API.md).
+
+**Modo oscuro.** Lo que pongas en `:root` vale para los dos modos. Si un color no queda bien en oscuro, o cambias fondos y textos, da también su valor oscuro:
+
+```css
+:root {
+  --jv-primary: #1e3a8a;
+  --jv-surface: #fffdf8;
+}
+
+[data-theme='dark'] {
+  --jv-primary: #3b5fc0;
+  --jv-surface: #1f2430;
+}
+
+/* Solo si usas setTheme('system') */
+@media (prefers-color-scheme: dark) {
+  [data-theme='system'] {
+    --jv-primary: #3b5fc0;
+    --jv-surface: #1f2430;
+  }
+}
+```
 
 ## Uso con agentes de IA
 

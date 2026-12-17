@@ -1521,7 +1521,7 @@ Se importan de `'jv-ui-kit'`.
 
 ## Variables CSS
 
-Valores del modo claro; cada una cambia sola en el oscuro.
+Valores del modo claro; el oscuro tiene los suyos.
 
 - `--jv-font-sans`: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif
 - `--jv-font-mono`: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace
@@ -1533,18 +1533,19 @@ Valores del modo claro; cada una cambia sola en el oscuro.
 - `--jv-ink-muted`: #475569
 - `--jv-ink-subtle`: #64748b
 - `--jv-primary`: #4338ca
-- `--jv-primary-hover`: #3730a3
-- `--jv-primary-active`: #312e81
-- `--jv-primary-soft`: #eef2ff
+- `--jv-primary-hover`: color-mix(in srgb, var(--jv-primary) 82%, black)
+- `--jv-primary-active`: color-mix(in srgb, var(--jv-primary) 70%, black)
+- `--jv-primary-soft`: color-mix(in srgb, var(--jv-primary) 8%, var(--jv-surface))
 - `--jv-primary-text`: var(--jv-primary)
 - `--jv-on-primary`: #ffffff
 - `--jv-secondary`: #0f766e
-- `--jv-secondary-hover`: #115e59
-- `--jv-secondary-active`: #134e4a
-- `--jv-secondary-soft`: #f0fdfa
+- `--jv-secondary-hover`: color-mix(in srgb, var(--jv-secondary) 82%, black)
+- `--jv-secondary-active`: color-mix(in srgb, var(--jv-secondary) 70%, black)
+- `--jv-secondary-soft`: color-mix(in srgb, var(--jv-secondary) 8%, var(--jv-surface))
+- `--jv-secondary-text`: var(--jv-secondary)
 - `--jv-on-secondary`: #ffffff
 - `--jv-accent`: #2563eb
-- `--jv-accent-soft`: #eff6ff
+- `--jv-accent-soft`: color-mix(in srgb, var(--jv-accent) 8%, var(--jv-surface))
 - `--jv-on-accent`: #ffffff
 - `--jv-success`: #15803d
 - `--jv-success-soft`: #f0fdf4
@@ -1574,7 +1575,7 @@ Valores del modo claro; cada una cambia sola en el oscuro.
 - `--jv-shadow-sm`: 0 1px 2px 0 rgba(15, 23, 42, 0.05)
 - `--jv-shadow-md`: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 4px 12px -2px rgba(15, 23, 42, 0.06)
 - `--jv-shadow-lg`: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 14px 28px -4px rgba(15, 23, 42, 0.12)
-- `--jv-shadow-focus`: 0 0 0 3px rgba(67, 56, 202, 0.22)
+- `--jv-shadow-focus`: 0 0 0 3px color-mix(in srgb, var(--jv-primary) 22%, transparent)
 - `--jv-backdrop`: rgba(15, 23, 42, 0.45)
 - `--jv-transition-fast`: 140ms cubic-bezier(0.2, 0.8, 0.2, 1)
 - `--jv-transition-base`: 200ms cubic-bezier(0.2, 0.8, 0.2, 1)

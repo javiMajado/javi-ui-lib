@@ -1,4 +1,4 @@
-import { CARD_IMAGE } from './stories-schedules.js';
+import { CARD_IMAGE } from './stories-carousel.js';
 import { html } from 'lit';
 import { jvToast } from '../components/alert/jv-alert.js';
 import { jvConfirm } from '../components/modal/confirm.js';
