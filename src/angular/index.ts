@@ -14,30 +14,38 @@ export const JV_VALUE_FORM_TAGS = [
   'jv-autocomplete',
   'jv-checkbox-group',
   'jv-file-upload',
+  'jv-time-picker',
+  'jv-slider',
+  'jv-rating',
 ] as const;
 
 export const JV_CHECKBOX_FORM_TAGS = ['jv-checkbox', 'jv-switch'] as const;
 
 export type JvFormControlElement = HTMLElement & {
-  /** Numérico (o null) en `<jv-number-input>`; texto en los demás. */
+  /** Numérico en `<jv-number-input>`, `<jv-slider>` y `<jv-rating>` (o null, si está vacío); texto en los demás. */
   value?: string | number | null;
-  /** `<jv-select multiple>` y `<jv-checkbox-group>`. */
-  values?: string[];
+  /** `<jv-select multiple>` y `<jv-checkbox-group>`; números en `<jv-slider range>`. */
+  values?: string[] | number[];
   /** `<jv-file-upload>`. */
   files?: File[];
   multiple?: boolean;
+  /** `<jv-slider range>` entrega `values`; `<jv-date-picker range>`, un solo texto. */
+  range?: boolean;
   checked?: boolean;
   disabled?: boolean;
 };
 
-const usesValues = (el: JvFormControlElement): boolean => el.tagName === 'JV-CHECKBOX-GROUP' || Boolean(el.multiple);
+const usesValues = (el: JvFormControlElement): boolean =>
+  el.tagName === 'JV-CHECKBOX-GROUP' || Boolean(el.multiple) || (el.tagName === 'JV-SLIDER' && Boolean(el.range));
+
+const isNumeric = (el: JvFormControlElement): boolean => ['JV-NUMBER-INPUT', 'JV-SLIDER', 'JV-RATING'].includes(el.tagName);
 
 /** Escribe en el control el valor que llega del formulario (para `writeValue`). */
 export function writeJvControlValue(el: JvFormControlElement, isBooleanControl: boolean, value: unknown): void {
   if (isBooleanControl) el.checked = Boolean(value);
   else if (el.tagName === 'JV-FILE-UPLOAD') el.files = Array.isArray(value) ? value : [];
   else if (usesValues(el)) el.values = Array.isArray(value) ? value : [];
-  else if (el.tagName === 'JV-NUMBER-INPUT') el.value = (value as number) ?? null;
+  else if (isNumeric(el)) el.value = (value as number) ?? null;
   else el.value = (value as string) ?? '';
 }
 
@@ -60,7 +68,7 @@ export function bindJvControlValueAccessor(
       onChange(detail?.values ?? el.values ?? []);
     } else {
       const value = detail && 'value' in detail ? detail.value : el.value;
-      onChange(el.tagName === 'JV-NUMBER-INPUT' ? (value ?? null) : (value ?? ''));
+      onChange(isNumeric(el) ? (value ?? null) : (value ?? ''));
     }
   };
 

@@ -2,6 +2,21 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+- **`jv-time-picker`**: campo de hora, escrita a mano o elegida en una lista. El formulario de `jv-scheduler` ya lo usa.
+- **`jv-slider`**: un número o un intervalo (`range`), con formato de importe y porcentaje.
+- **`jv-rating`**: valoración con estrellas, también de solo lectura con decimales.
+- **`jv-popover`**: panel flotante con cualquier contenido.
+- **`jv-descriptions`**: ficha de datos con etiqueta y valor.
+- **`jv-timeline`**: historial de actividad, con fechas relativas que se actualizan solas.
+- **`jv-kanban`**: tablero de columnas con tarjetas que se mueven con ratón, dedo o teclado.
+- **`jv-tree`**: árbol con selección, casillas, filtro y carga bajo demanda.
+- **`jv-command`**: buscador de pantallas y acciones con Ctrl+K.
+- **`jv-avatar-group`**: avatares superpuestos con «+N».
+- `jv-ui-kit/angular` admite los campos nuevos. Si ya copiaste la directiva de formularios, añade sus etiquetas al `selector`.
+
 ## [0.8.0] — 2026-12-17
 
 ### Añadido

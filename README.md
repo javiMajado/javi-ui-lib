@@ -74,11 +74,11 @@ Los componentes emiten eventos con prefijo `jv-` (`jv-click`, `jv-change`, `jv-i
 
 | Categoría | Componentes |
 | --- | --- |
-| **Fundamentos** | `jv-button` · `jv-icon` · `jv-badge` · `jv-avatar` · `jv-spinner` · `jv-divider` · `jv-sparkline` · `jv-skeleton` |
-| **Formularios** | `jv-input` · `jv-textarea` · `jv-select` · `jv-autocomplete` · `jv-number-input` · `jv-date-picker` · `jv-calendar` · `jv-checkbox` · `jv-checkbox-group` · `jv-switch` · `jv-radio-group` / `jv-radio` · `jv-file-upload` |
-| **Layout** | `jv-card` · `jv-panel` · `jv-stat` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` · `jv-splitter` |
-| **Navegación** | `jv-app-shell` · `jv-sidebar` / `jv-nav-item` / `jv-nav-group` · `jv-topbar` · `jv-breadcrumb` |
-| **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-scheduler` · `jv-alert` · `jv-empty` · `jv-progress` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-dropdown` |
+| **Fundamentos** | `jv-button` · `jv-icon` · `jv-badge` · `jv-avatar` / `jv-avatar-group` · `jv-spinner` · `jv-divider` · `jv-sparkline` · `jv-skeleton` |
+| **Formularios** | `jv-input` · `jv-textarea` · `jv-select` · `jv-autocomplete` · `jv-number-input` · `jv-date-picker` · `jv-time-picker` · `jv-calendar` · `jv-slider` · `jv-rating` · `jv-checkbox` · `jv-checkbox-group` · `jv-switch` · `jv-radio-group` / `jv-radio` · `jv-file-upload` |
+| **Layout** | `jv-card` · `jv-panel` · `jv-stat` · `jv-descriptions` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` · `jv-splitter` |
+| **Navegación** | `jv-app-shell` · `jv-sidebar` / `jv-nav-item` / `jv-nav-group` · `jv-topbar` · `jv-breadcrumb` · `jv-command` |
+| **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-scheduler` · `jv-kanban` · `jv-tree` · `jv-timeline` · `jv-alert` · `jv-empty` · `jv-progress` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-popover` · `jv-dropdown` |
 | **Gráficos** | `jv-chart` (barras, líneas, áreas, donut, radar, mixtos) |
 
 Los controles de formulario se integran con `<form>` nativos (`ElementInternals`): envían su valor y participan en la validación como un `<input>`.
@@ -135,7 +135,10 @@ equipo.addEventListener('jv-search', async (e) => {
 ```html
 <jv-date-picker name="alta" label="Fecha de alta" min="2026-01-01" required></jv-date-picker>
 <jv-date-picker id="periodo" label="Periodo" range clearable></jv-date-picker>
+<jv-time-picker name="hora" label="Hora" min="08:00" max="20:00" step="30"></jv-time-picker>
 <jv-number-input name="precio" label="Precio" format="currency" min="0"></jv-number-input>
+<jv-slider id="presupuesto" label="Presupuesto" range max="5000" step="50" format="currency"></jv-slider>
+<jv-rating name="servicio" label="Servicio" required></jv-rating>
 <jv-autocomplete id="ciudad" label="Ciudad"></jv-autocomplete>
 
 <jv-checkbox-group name="avisos" label="Avisarme por" max="2" required>
@@ -151,6 +154,8 @@ ciudad.options = ['Madrid', 'Málaga', 'Sevilla'];
 ```
 
 - Las **fechas** son texto ISO sin hora (`2026-12-24`) y los rangos, `inicio/fin`: no cambian de día por la zona horaria. El usuario las escribe y las lee en el formato de su idioma.
+- Las **horas** son texto de 24 horas (`09:30`). El usuario puede escribir «930» o «9:30 pm».
+- `jv-slider` usa `value` o, con `range`, `values` (`[200, 1500]`).
 - `jv-number-input` entrega siempre un **número** o `null`. Con `format="percent"`, `0.15` es 15 %.
 - `jv-autocomplete` admite texto libre. Para obligar a elegir de la lista, usa `jv-select searchable`.
 
@@ -178,6 +183,35 @@ agenda.addEventListener('jv-event-delete', (e) => api.eliminar(e.detail.event.id
 - **Formulario propio:** cancela `jv-slot-click` y `jv-event-click` con `preventDefault()` y abre el tuyo.
 - **Horas:** van sin zona horaria, como las ve el usuario. Si tu API las envía con zona (`…Z`), se muestran en la hora local, y al cambiarlas vuelven sin ella.
 - No genera repeticiones: para una reunión semanal, añade un evento por cada día.
+
+### Tablero, árbol y buscador de comandos
+
+```html
+<jv-kanban id="tablero" addable></jv-kanban>
+<jv-tree id="permisos" checkable></jv-tree>
+<jv-command id="buscador"></jv-command>
+```
+
+```ts
+tablero.columns = [
+  { id: 'pendiente', title: 'Pendiente' },
+  { id: 'curso', title: 'En curso', color: 'primary', limit: 3 },
+];
+tablero.cards = [{ id: '1', column: 'pendiente', title: 'Preparar la demo', tags: ['Ventas'], assignee: 'Ana Ruiz' }];
+tablero.addEventListener('jv-card-move', (e) => api.mover(e.detail.card.id, e.detail.to, e.detail.index));
+
+permisos.items = [
+  { id: 'clientes', label: 'Clientes', children: [{ id: 'clientes.ver', label: 'Ver' }, { id: 'clientes.editar', label: 'Editar' }] },
+];
+permisos.addEventListener('jv-change', (e) => guardar(e.detail.checked)); // ['clientes.ver', …]
+
+buscador.items = [{ id: 'facturas', label: 'Ir a facturas', group: 'Pantallas', data: '/facturas' }];
+buscador.addEventListener('jv-select', (e) => router.navigate(e.detail.item.data));
+```
+
+- **`jv-kanban`** actualiza `cards` al mover una tarjeta; si cancelas `jv-card-move`, vuelve a su sitio. En pantallas táctiles se mantiene pulsada para cogerla. `renderCard` cambia su contenido.
+- **`jv-tree`** admite `filter` y carga bajo demanda (`lazy` y `loadChildren`).
+- **`jv-command`** se abre con Ctrl+K (⌘K en Mac): pon uno en la raíz de la aplicación.
 
 ### Archivos
 

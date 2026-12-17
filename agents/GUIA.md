@@ -71,6 +71,10 @@ Tema e idioma, si hacen falta: `setTheme('dark' | 'light' | 'system')` y `config
 | Saber dónde está el usuario | `jv-breadcrumb` |
 | Listado con búsqueda, orden, páginas o acciones | `jv-table` |
 | Cifra destacada (KPI) | `jv-stat` |
+| Ficha con los datos de algo (pantalla de detalle) | `jv-descriptions` con `jv-description` |
+| Historial de actividad | `jv-timeline` con `jv-timeline-item` |
+| Tareas u oportunidades por estado, que se arrastran | `jv-kanban` |
+| Elementos anidados: carpetas, categorías, permisos | `jv-tree` (`checkable` para marcar) |
 | Gráfico | `jv-chart`; en miniatura, `jv-sparkline` |
 | Agrupar contenido suelto | `jv-card` |
 | Sección de página con acciones o plegable | `jv-panel` |
@@ -86,12 +90,18 @@ Tema e idioma, si hacen falta: `setTheme('dark' | 'light' | 'system')` y `config
 | Activar algo al momento | `jv-switch`; si se guarda con el formulario, `jv-checkbox` |
 | Número, importe o porcentaje | `jv-number-input` |
 | Fecha o periodo | `jv-date-picker` (`range`) |
+| Hora | `jv-time-picker`; fecha y hora, los dos campos juntos |
+| Cantidad aproximada o intervalo (filtros) | `jv-slider` (`range`); si importa la cifra exacta, `jv-number-input` |
+| Valoración | `jv-rating` (`readonly` para mostrarla) |
 | Reuniones, citas o eventos en un calendario | `jv-scheduler` (`editable` para crearlos y moverlos) |
 | Archivos | `jv-file-upload` |
 | Aviso en la página / aviso pasajero | `jv-alert` / `jvToast()` |
 | Nada que mostrar / cargando | `jv-empty` / `jv-skeleton`, `jv-spinner`, `jv-progress` |
 | Estado o etiqueta | `jv-badge` |
 | Menú de acciones | `jv-dropdown` |
+| Filtros, ficha rápida u otro contenido junto a un botón | `jv-popover`; un texto corto, `jv-tooltip` |
+| Ir a cualquier pantalla con Ctrl+K | `jv-command`, uno en la raíz |
+| Varias personas en poco sitio | `jv-avatar-group` |
 
 ## Cómo se enlazan
 
@@ -383,7 +393,7 @@ import { bindJvControlValueAccessor, writeJvControlValue, type JvFormControlElem
 
 @Directive({
   selector:
-    'jv-input[formControlName], jv-textarea[formControlName], jv-select[formControlName], jv-radio-group[formControlName], jv-number-input[formControlName], jv-date-picker[formControlName], jv-autocomplete[formControlName], jv-checkbox-group[formControlName], jv-file-upload[formControlName], jv-checkbox[formControlName], jv-switch[formControlName], jv-input[ngModel], jv-textarea[ngModel], jv-select[ngModel], jv-radio-group[ngModel], jv-number-input[ngModel], jv-date-picker[ngModel], jv-autocomplete[ngModel], jv-checkbox-group[ngModel], jv-file-upload[ngModel], jv-checkbox[ngModel], jv-switch[ngModel]',
+    'jv-input[formControlName], jv-textarea[formControlName], jv-select[formControlName], jv-radio-group[formControlName], jv-number-input[formControlName], jv-date-picker[formControlName], jv-autocomplete[formControlName], jv-checkbox-group[formControlName], jv-file-upload[formControlName], jv-time-picker[formControlName], jv-slider[formControlName], jv-rating[formControlName], jv-checkbox[formControlName], jv-switch[formControlName], jv-input[ngModel], jv-textarea[ngModel], jv-select[ngModel], jv-radio-group[ngModel], jv-number-input[ngModel], jv-date-picker[ngModel], jv-autocomplete[ngModel], jv-checkbox-group[ngModel], jv-file-upload[ngModel], jv-time-picker[ngModel], jv-slider[ngModel], jv-rating[ngModel], jv-checkbox[ngModel], jv-switch[ngModel]',
   standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => JvValueAccessorDirective), multi: true }],
 })

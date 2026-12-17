@@ -8,10 +8,9 @@ import '../date-picker/jv-date-picker.js';
 import '../icon/jv-icon.js';
 import '../input/jv-input.js';
 import '../modal/jv-modal.js';
-import '../select/jv-select.js';
-import type { JvSelectOption } from '../select/jv-select.js';
 import '../switch/jv-switch.js';
 import '../textarea/jv-textarea.js';
+import '../time-picker/jv-time-picker.js';
 import { colorStyles, formatTime } from './scheduler-shared.js';
 import {
   DAY,
@@ -242,13 +241,6 @@ export class JvSchedulerEditor extends LitElement {
     this.notify('save', event);
   }
 
-  private timeOptions(current: number): JvSelectOption[] {
-    const times = new Set([...Array(96).keys()].map((i) => i * 15).concat(current % DAY));
-    return [...times]
-      .sort((a, b) => a - b)
-      .map((m) => ({ value: fromMinutes(m).slice(11), label: formatTime(m, this.i18n.locale) }));
-  }
-
   private renderWhen(which: 'start' | 'end') {
     const t = this.i18n.t.scheduler;
     const d = this.draft!;
@@ -264,13 +256,13 @@ export class JvSchedulerEditor extends LitElement {
       ></jv-date-picker>
       ${d.allDay
         ? nothing
-        : html`<jv-select
+        : html`<jv-time-picker
             label=${start ? t.startTime : t.endTime}
-            .options=${this.timeOptions(d[which])}
+            required
             .value=${fromMinutes(d[which]).slice(11)}
             error=${error}
             @jv-change=${(e: CustomEvent) => this.setTime(which, e.detail.value)}
-          ></jv-select>`}
+          ></jv-time-picker>`}
     `;
   }
 

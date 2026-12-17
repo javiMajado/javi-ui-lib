@@ -6,11 +6,11 @@ Es una referencia para consultar, no para leer entera: busca `## jv-…` o el no
 
 Cada prop aparece como `nombre: tipo = valor por defecto`. El atributo HTML se llama igual salvo que se indique otro. «Solo propiedad» significa que no se puede escribir en el HTML: se asigna desde código o con el enlace del framework. Todos los eventos son `CustomEvent`, burbujean y atraviesan el Shadow DOM.
 
-**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-date-picker`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-paginator`, `jv-panel`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-scheduler`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-sparkline`, `jv-spinner`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-tooltip`, `jv-topbar`
+**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-command`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-scheduler`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-tooltip`, `jv-topbar`, `jv-tree`
 
 ## Campos de formulario
 
-Props y métodos comunes a `jv-autocomplete`, `jv-checkbox`, `jv-checkbox-group`, `jv-date-picker`, `jv-file-upload`, `jv-input`, `jv-number-input`, `jv-radio-group`, `jv-select`, `jv-switch`, `jv-textarea`:
+Props y métodos comunes a `jv-autocomplete`, `jv-checkbox`, `jv-checkbox-group`, `jv-date-picker`, `jv-file-upload`, `jv-input`, `jv-number-input`, `jv-radio-group`, `jv-rating`, `jv-select`, `jv-slider`, `jv-switch`, `jv-textarea`, `jv-time-picker`:
 
 - `label: string`
 - `name: string` — Se refleja porque el navegador envía el valor con el atributo `name`.
@@ -120,6 +120,28 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 - `size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md'`
 - `shape: 'square' | 'rounded' | 'circle' = 'rounded'`
 - `status: '' | 'online' | 'offline' | 'busy' | 'away'`
+
+## jv-avatar-group
+
+Avatares superpuestos, con «+N» para los que no caben:
+
+```html
+<jv-avatar-group max="3">
+  <jv-avatar name="Ana Ruiz"></jv-avatar>
+  <jv-avatar name="Leo Vidal"></jv-avatar>
+</jv-avatar-group>
+```
+
+El tamaño y la forma del grupo se aplican a todos.
+
+**Props**
+
+- `max: number = 0` — Avatares visibles como máximo (0 = todos).
+- `total: number = 0` — Personas en total, si hay más de las que has puesto como avatar.
+- `size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md'`
+- `shape: 'square' | 'rounded' | 'circle' = 'circle'`
+
+**Slots:** contenido por defecto
 
 ## jv-badge
 
@@ -316,6 +338,35 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 
 - `focus(options?: FocusOptions): void`
 
+## jv-command
+
+Buscador de pantallas y acciones que se abre con Ctrl+K (⌘K en Mac).
+
+Pon uno en la raíz de la aplicación y actúa al recibir `jv-select`, que llega con el elemento
+elegido. Con `remote` no filtra: emite `jv-search` al escribir y tú cambias `items`.
+
+Para elegir un valor en un formulario, usa `jv-select` o `jv-autocomplete`.
+
+**Props**
+
+- `open: boolean = false`
+- `items: JvCommandItem[] = []` (solo propiedad)
+- `placeholder: string`
+- `hotkey: string = 'k'` — Letra que lo abre junto con Ctrl o ⌘. Vacía, ninguna.
+- `remote: boolean = false` — Busca el servidor.
+- `loading: boolean = false`
+
+**Eventos**
+
+- `jv-close`
+- `jv-search` — detail: `{ query: string; }`.
+- `jv-select` — detail: `{ item: JvCommandItem; }`.
+
+**Métodos**
+
+- `show(): void`
+- `hide(): void`
+
 ## jv-date-picker
 
 Campo de fecha: se escribe a mano en el formato del idioma o se elige en el calendario.
@@ -344,6 +395,40 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 **Eventos**
 
 - `jv-change` — detail: `JvDateChangeDetail`.
+
+## jv-description
+
+Un dato de `jv-descriptions`: la etiqueta y, como contenido, el valor. Vacío se muestra «—».
+
+**Props**
+
+- `label: string`
+- `icon: string`
+- `full: boolean = false` — Ocupa toda la fila, para textos largos.
+
+**Slots:** contenido por defecto
+
+## jv-descriptions
+
+Ficha de datos: pares de etiqueta y valor para las pantallas de detalle.
+
+```html
+<jv-descriptions columns="3">
+  <jv-description label="Cliente">Iberia Tech</jv-description>
+  <jv-description label="Estado"><jv-badge variant="success">Activo</jv-badge></jv-description>
+  <jv-description label="Notas" full>Prefiere que le llamen por la mañana.</jv-description>
+</jv-descriptions>
+```
+
+Reduce las columnas si no caben. No pinta fondo: ponla dentro de un `jv-card` o un `jv-panel`.
+
+**Props**
+
+- `columns: number = 2` — Columnas como máximo.
+- `layout: 'vertical' | 'horizontal' = 'vertical'` — `horizontal` pone la etiqueta a la izquierda del valor.
+- `divided: boolean = false` — Línea de separación entre los datos.
+
+**Slots:** contenido por defecto
 
 ## jv-divider
 
@@ -487,6 +572,33 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 - `jv-change` — detail: `{ value: string; }`.
 
 **Slots:** `prefix`, `suffix`
+
+## jv-kanban
+
+Tablero de columnas con tarjetas que se arrastran, con ratón o manteniendo pulsado el dedo.
+
+El componente actualiza `cards` y avisa con `jv-card-move`: si se cancela, la tarjeta vuelve a su
+sitio. `jv-card-click` avisa al pulsar una tarjeta y, con `addable`, `jv-card-add` al pulsar «Añadir»
+en una columna: abre ahí tu formulario y añade la tarjeta a `cards`.
+
+Teclado: Espacio coge la tarjeta, las flechas la mueven, Espacio la suelta y Escape lo cancela.
+Enter equivale a pulsarla.
+
+Llena la altura que le des (`style="height: 100%"`) y entonces cada columna tiene su scroll.
+
+**Props**
+
+- `columns: JvKanbanColumn[] = []` (solo propiedad)
+- `cards: JvKanbanCard[] = []` (solo propiedad)
+- `readonly: boolean = false` — Las tarjetas no se mueven.
+- `addable: boolean = false` — Botón para añadir tarjetas en cada columna.
+- `renderCard?: (card: JvKanbanCard) => unknown` (solo propiedad) — Contenido propio de cada tarjeta: una plantilla de Lit, un nodo o texto.
+
+**Eventos**
+
+- `jv-card-move` — detail: `JvKanbanMoveDetail`. Cancelable con `preventDefault()`.
+- `jv-card-click` — detail: `{ card: JvKanbanCard; }`.
+- `jv-card-add` — detail: `{ column: string; }`.
 
 ## jv-modal
 
@@ -649,6 +761,39 @@ A diferencia de `jv-accordion`, cada panel es independiente y admite botones en 
 
 - `toggle(): void`
 
+## jv-popover
+
+Panel flotante con cualquier contenido, junto al elemento que lo abre:
+
+```html
+<jv-popover label="Filtros">
+  <jv-button slot="trigger">Filtrar</jv-button>
+  <jv-select label="Estado"></jv-select>
+</jv-popover>
+```
+
+Se cierra con Escape, al pulsar fuera o al salir con Tab; `hide()` lo cierra desde el código. No
+bloquea la página: para eso, usa `jv-modal`. Para un texto corto, `jv-tooltip`; para acciones, `jv-dropdown`.
+
+**Props**
+
+- `open: boolean = false`
+- `label: string` — Nombre del panel para lectores de pantalla.
+- `placement: 'bottom-start' | 'bottom-end' = 'bottom-start'`
+- `width: string` — Ancho del panel (cualquier longitud CSS). Por defecto, el del contenido.
+- `flush: boolean = false` — Quita el relleno, por ejemplo para una lista que llega a los bordes.
+
+**Eventos**
+
+- `jv-toggle` — detail: `{ open: boolean; }`.
+
+**Slots:** contenido por defecto, `trigger`
+
+**Métodos**
+
+- `show(): void`
+- `hide(): void`
+
 ## jv-progress
 
 Barra de progreso. Sin `value`, muestra una animación de «en curso, sin saber cuánto queda».
@@ -695,6 +840,28 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 **Métodos**
 
 - `focus(options?: FocusOptions): void` — Enfoca la opción marcada o, si no hay, la primera disponible.
+
+## jv-rating
+
+Valoración con estrellas. Con `readonly` solo se muestra y admite decimales (`4.3`).
+
+`value` es un número, o `null` si no se ha valorado. Pulsar la estrella elegida quita la valoración,
+salvo con `required`. Teclado: flechas para cambiarla, Inicio y Fin para el mínimo y el máximo.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `value: number | null = null`
+- `max: number = 5`
+- `half: boolean = false` — Permite medias estrellas.
+- `readonly: boolean = false`
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `showValue: boolean = false` (atributo `show-value`) — Escribe la cifra junto a las estrellas.
+
+**Eventos**
+
+- `jv-change` — detail: `{ value: number | null; }`.
 
 ## jv-scheduler
 
@@ -831,6 +998,34 @@ que se está cargando para que los lectores de pantalla lo sepan.
 - `lines: number = 1` — Líneas de texto; la última es más corta.
 - `width: string` — Medidas CSS. Por defecto, el ancho disponible.
 - `height: string`
+
+## jv-slider
+
+Control deslizante para un número o, con `range`, para un mínimo y un máximo.
+
+Con un solo tirador se usa `value`; con `range`, `values` (`[20, 80]`). `jv-input` avisa mientras se
+mueve y `jv-change` al soltarlo. Con `format="percent"`, los valores son proporciones: de 0 a 1.
+
+Para escribir una cifra exacta, usa `jv-number-input`.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `value: number = 0`
+- `values: number[] = []` — Menor y mayor, con `range`. Como atributo, separados por una coma. Por defecto, los extremos.
+- `range: boolean = false`
+- `min: number = 0`
+- `max?: number` — Por defecto 100 (o 1 en porcentajes).
+- `step?: number` — Por defecto 1 (o 0.01 en porcentajes).
+- `format: 'number' | 'currency' | 'percent' = 'number'`
+- `currency: string = 'EUR'`
+- `showValue: boolean = true` (atributo `show-value`) — Muestra el valor junto a la etiqueta. Se desactiva con `show-value="false"`.
+
+**Eventos**
+
+- `jv-input` — detail: `JvSliderDetail`.
+- `jv-change` — detail: `JvSliderDetail`.
 
 ## jv-sparkline
 
@@ -1117,6 +1312,62 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 - `jv-input` — detail: `{ value: string; }`.
 - `jv-change` — detail: `{ value: string; }`.
 
+## jv-time-picker
+
+Campo de hora: se escribe a mano («930», «9:30», «9:30 pm») o se elige en la lista.
+
+- `value` es texto de 24 horas sin zona horaria: `09:30`. El usuario la lee en el formato de su idioma.
+- `step` son los minutos entre las horas de la lista; escribiendo se puede poner cualquiera.
+- Teclado: flechas para recorrer la lista, Enter para elegir y Escape para cerrarla.
+
+Para fecha y hora, ponlo junto a un `jv-date-picker`.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `value: string`
+- `min: string` — Primera y última hora permitidas (`HH:mm`).
+- `max: string`
+- `step: number = 15` — Minutos entre las horas de la lista.
+- `placeholder: string`
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `readonly: boolean = false`
+- `clearable: boolean = false`
+
+**Eventos**
+
+- `jv-change` — detail: `{ value: string; }`.
+
+## jv-timeline
+
+Historial de actividad o hitos, en vertical y en el orden en que se escriben:
+
+```html
+<jv-timeline>
+  <jv-timeline-item title="Factura enviada" date="2026-12-17T10:30" icon="mail"></jv-timeline-item>
+  <jv-timeline-item title="Factura creada" date="2026-12-16">Por Ana Ruiz</jv-timeline-item>
+</jv-timeline>
+```
+
+Es para leer lo que ha pasado; para un proceso que el usuario va completando, usa `jv-stepper`.
+
+**Slots:** contenido por defecto
+
+## jv-timeline-item
+
+Una entrada de `jv-timeline`. El contenido es el detalle, y el slot `marker` cambia el punto por otra
+cosa, como un `jv-avatar` de tamaño `sm`.
+
+**Props**
+
+- `title: string`
+- `date: string` — Fecha ISO (`2026-12-17T10:30`), que se lee como «hace 2 horas» y se actualiza sola. Otro texto («Fase 1») se muestra tal cual.
+- `icon: string`
+- `tone: 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info' = 'neutral'`
+
+**Slots:** contenido por defecto, `marker`
+
 ## jv-tooltip
 
 `<jv-tooltip text="Guardar cambios"><jv-button>…</jv-button></jv-tooltip>`
@@ -1162,6 +1413,40 @@ derecha (`end`). `menu` muestra el botón de menú, que emite `jv-menu-click`; d
 - `jv-menu-click`
 
 **Slots:** contenido por defecto, `center`, `end`
+
+## jv-tree
+
+Árbol de elementos anidados: carpetas, categorías, permisos…
+
+- Al pulsar un elemento se elige (`selected`) y avisa con `jv-select`.
+- Con `checkable`, cada uno tiene una casilla. `checked` guarda solo los del último nivel: marcar una
+  carpeta marca todo lo que hay dentro.
+- `filter` deja a la vista lo que coincide y sus carpetas; conéctalo a un `jv-input`.
+- Para cargar los hijos al desplegar, marca el elemento como `lazy` y define `loadChildren`.
+
+Teclado: flechas para moverse, desplegar y plegar; Enter para elegir; Espacio para marcar; letras para buscar.
+
+**Props**
+
+- `items: JvTreeItem[] = []` (solo propiedad)
+- `selected: string` — `id` del elemento elegido.
+- `expanded: string[] = []` — `id` de los desplegados. Como atributo, separados por comas.
+- `checkable: boolean = false`
+- `checked: string[] = []` — `id` de los marcados, solo del último nivel. Como atributo, separados por comas.
+- `filter: string`
+- `label: string` — Nombre del árbol para lectores de pantalla.
+- `loadChildren?: (item: JvTreeItem) => Promise<JvTreeItem[]>` (solo propiedad) — Pide los hijos de un elemento `lazy`.
+
+**Eventos**
+
+- `jv-toggle` — detail: `{ id: string; open: boolean; item: JvTreeItem; }`.
+- `jv-select` — detail: `{ id: string; item: JvTreeItem; }`.
+- `jv-change` — detail: `{ checked: string[]; }`.
+
+**Métodos**
+
+- `expandAll(): void` — Despliega todo lo que ya está cargado.
+- `collapseAll(): void`
 
 ## Funciones
 
@@ -1317,6 +1602,26 @@ interface JvChartClickDetail {
 }
 ```
 
+### JvCommandItem
+
+```ts
+interface JvCommandItem {
+  id: string;
+  label: string;
+  description?: string;
+  icon?: string;
+  /** Título bajo el que se agrupa. */
+  group?: string;
+  /** Atajo que se muestra a la derecha, como «Ctrl+N». Solo informa: no lo activa. */
+  shortcut?: string;
+  /** Otras palabras con las que encontrarlo. */
+  keywords?: string[];
+  disabled?: boolean;
+  /** Lo que necesite tu aplicación, como la ruta a la que ir. */
+  data?: unknown;
+}
+```
+
 ### JvConfirmOptions
 
 ```ts
@@ -1432,6 +1737,61 @@ type JvIconResolver = (name: string) => JvIconNode | undefined;
 
 ```ts
 type JvIconSet = Readonly<Record<string, JvIconNode>>;
+```
+
+### JvKanbanCard
+
+```ts
+interface JvKanbanCard {
+  /** Único y obligatorio. */
+  id: string;
+  /** `id` de su columna. */
+  column: string;
+  title: string;
+  description?: string;
+  tags?: string[];
+  /** Nombre de la persona asignada: se muestra como avatar. */
+  assignee?: string;
+  /** Texto pequeño al pie, como la fecha de entrega. */
+  meta?: string;
+  /** No se puede mover. */
+  locked?: boolean;
+  /** Lo que necesite tu aplicación. El tablero lo conserva sin tocarlo. */
+  data?: unknown;
+}
+```
+
+### JvKanbanColor
+
+```ts
+type JvKanbanColor = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+```
+
+### JvKanbanColumn
+
+```ts
+interface JvKanbanColumn {
+  id: string;
+  title: string;
+  color?: JvKanbanColor;
+  /** Tarjetas recomendadas como máximo. Al pasarse se avisa, pero no se impide. */
+  limit?: number;
+}
+```
+
+### JvKanbanMoveDetail
+
+```ts
+interface JvKanbanMoveDetail {
+  /** La tarjeta, ya en su columna nueva. */
+  card: JvKanbanCard;
+  from: string;
+  to: string;
+  /** Posición en la columna de destino. */
+  index: number;
+  /** La lista completa, con el cambio aplicado. */
+  cards: JvKanbanCard[];
+}
 ```
 
 ### JvModalCloseReason
@@ -1611,6 +1971,17 @@ interface JvSidebarToggleDetail {
 }
 ```
 
+### JvSliderDetail
+
+```ts
+interface JvSliderDetail {
+  /** Con `range`, el valor menor. */
+  value: number;
+  /** Uno o, con `range`, dos valores: menor y mayor. */
+  values: number[];
+}
+```
+
 ### JvSortDirection
 
 ```ts
@@ -1654,6 +2025,8 @@ interface JvStrings {
     invalidDate: (pattern: string) => string;
     invalidRange: (pattern: string) => string;
     unavailableDate: string;
+    /** `example`: una hora en el formato del idioma. */
+    invalidTime: (example: string) => string;
     min: (value: string) => string;
     max: (value: string) => string;
     minSelected: (count: number) => string;
@@ -1762,6 +2135,24 @@ interface JvStrings {
     };
     save: string;
   };
+  time: { open: string; clear: string };
+  slider: { from: string; to: string };
+  rating: { label: string; none: string; value: (value: string, max: number) => string };
+  avatarGroup: { more: (count: number) => string };
+  kanban: {
+    add: string;
+    empty: string;
+    count: (count: number) => string;
+    /** La columna pasa de su límite. */
+    over: string;
+    help: string;
+    lifted: (card: string) => string;
+    moved: (column: string, position: number, total: number) => string;
+    dropped: (card: string) => string;
+    cancelled: string;
+  };
+  tree: { label: string; empty: string };
+  command: { label: string; placeholder: string };
   splitter: { label: string };
   paginator: {
     label: string;
@@ -1918,6 +2309,25 @@ interface JvToastOptions {
   variant?: JvAlertVariant;
   duration?: number;
   position?: 'top-right' | 'bottom-right' | 'top-left' | 'bottom-left';
+}
+```
+
+### JvTreeItem
+
+```ts
+interface JvTreeItem {
+  /** Único en todo el árbol. */
+  id: string;
+  label: string;
+  icon?: string;
+  children?: JvTreeItem[];
+  disabled?: boolean;
+  /** Texto a la derecha, como una cantidad. */
+  badge?: string | number;
+  /** Tiene hijos que aún no se han cargado: se piden a `loadChildren` al desplegarlo. */
+  lazy?: boolean;
+  /** Lo que necesite tu aplicación. */
+  data?: unknown;
 }
 ```
 

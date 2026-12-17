@@ -22,6 +22,8 @@ export interface JvStrings {
     invalidDate: (pattern: string) => string;
     invalidRange: (pattern: string) => string;
     unavailableDate: string;
+    /** `example`: una hora en el formato del idioma. */
+    invalidTime: (example: string) => string;
     min: (value: string) => string;
     max: (value: string) => string;
     minSelected: (count: number) => string;
@@ -130,6 +132,24 @@ export interface JvStrings {
     };
     save: string;
   };
+  time: { open: string; clear: string };
+  slider: { from: string; to: string };
+  rating: { label: string; none: string; value: (value: string, max: number) => string };
+  avatarGroup: { more: (count: number) => string };
+  kanban: {
+    add: string;
+    empty: string;
+    count: (count: number) => string;
+    /** La columna pasa de su límite. */
+    over: string;
+    help: string;
+    lifted: (card: string) => string;
+    moved: (column: string, position: number, total: number) => string;
+    dropped: (card: string) => string;
+    cancelled: string;
+  };
+  tree: { label: string; empty: string };
+  command: { label: string; placeholder: string };
   splitter: { label: string };
   paginator: {
     label: string;

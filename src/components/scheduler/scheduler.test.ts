@@ -239,18 +239,18 @@ describe('<jv-scheduler>', () => {
     await submit(el);
     expect(el.events).toHaveLength(3);
     await write(el, 'Demo');
-    const end = all(editorOf(el), 'jv-select')[1];
+    const end = all(editorOf(el), 'jv-time-picker')[1];
     end.dispatchEvent(new CustomEvent('jv-change', { detail: { value: '15:00' } }));
     await submit(el);
     expect(el.events).toHaveLength(3);
-    expect(all(editorOf(el), 'jv-select')[1].getAttribute('error')).toBe('Debe terminar después de empezar.');
+    expect(all(editorOf(el), 'jv-time-picker')[1].getAttribute('error')).toBe('Debe terminar después de empezar.');
   });
 
   it('al cambiar el inicio se mantiene la duración', async () => {
     const { el, log } = await mount();
     byName(el, 'Reunión').click();
     await settle(el);
-    all(editorOf(el), 'jv-select')[0].dispatchEvent(new CustomEvent('jv-change', { detail: { value: '15:30' } }));
+    all(editorOf(el), 'jv-time-picker')[0].dispatchEvent(new CustomEvent('jv-change', { detail: { value: '15:30' } }));
     await submit(el);
     const [name, detail] = log[log.length - 1];
     expect(name).toBe('jv-event-change');
