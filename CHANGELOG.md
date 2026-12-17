@@ -2,7 +2,7 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [1.0.0] — 2026-12-17
 
 Primera versión estable. Desde aquí, las props, los eventos, los slots, los métodos y las variables `--jv-*` documentados solo cambian de forma incompatible en una versión mayor. Para pasar de la 0.10 no hay que tocar nada.
 
@@ -173,6 +173,7 @@ Primera versión publicada como **`jv-ui-kit`** (antes `@javimajado1/jv-ui`). Pa
 
 - Primera versión: 20 componentes (botones, formularios, tarjetas, modal, drawer, pestañas, acordeón, alertas y toasts, tooltip, dropdown, tabla), design tokens con modo claro y oscuro y helpers para Angular.
 
+[1.0.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.0.0
 [0.10.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.10.0
 [0.9.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.9.0
 [0.8.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.8.0
