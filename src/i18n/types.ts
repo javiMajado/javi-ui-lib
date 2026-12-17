@@ -103,7 +103,37 @@ export interface JvStrings {
     next: string;
     /** Nombre del selector de vistas. */
     view: string;
-    views: { month: string; week: string; workweek: string; day: string; agenda: string };
+    views: {
+      month: string;
+      week: string;
+      workweek: string;
+      day: string;
+      agenda: string;
+      'timeline-day': string;
+      'timeline-week': string;
+      'timeline-month': string;
+    };
+    /** Nombre del filtro por tipos. */
+    types: string;
+    type: string;
+    /** Nombre de los recursos si no se indica otro (`resource-label`). */
+    resource: string;
+    /** Fila de los eventos sin recurso. */
+    general: string;
+    noResources: string;
+    /** Eventos de un recurso en las fechas visibles. */
+    schedule: string;
+    repeat: string;
+    repeatOptions: { none: string; day: string; week: string; month: string; year: string };
+    repeatDays: string;
+    repeatUntil: string;
+    /** Resumen: «Cada 2 semanas: lun, mié, hasta el 24 dic». `days` y `until` pueden ir vacíos. */
+    repeats: (every: 'day' | 'week' | 'month' | 'year', interval: number, days: string, until: string) => string;
+    /** Aviso al editar un evento que se repite. */
+    series: string;
+    skipDate: (date: string) => string;
+    yes: string;
+    no: string;
     /** Eventos que no caben en un día del mes. */
     more: (count: number) => string;
     count: (count: number) => string;
@@ -136,6 +166,15 @@ export interface JvStrings {
   slider: { from: string; to: string };
   rating: { label: string; none: string; value: (value: string, max: number) => string };
   avatarGroup: { more: (count: number) => string };
+  carousel: {
+    label: string;
+    previous: string;
+    next: string;
+    play: string;
+    pause: string;
+    goTo: (index: number) => string;
+    position: (index: number, total: number) => string;
+  };
   kanban: {
     add: string;
     empty: string;

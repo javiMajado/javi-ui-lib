@@ -42,6 +42,7 @@ export * from './components/file-upload/jv-file-upload.js';
 
 // Layout y Superficies
 export * from './components/card/jv-card.js';
+export * from './components/carousel/jv-carousel.js';
 export * from './components/panel/jv-panel.js';
 export * from './components/stat/jv-stat.js';
 export * from './components/descriptions/jv-descriptions.js';

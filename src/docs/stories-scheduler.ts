@@ -36,7 +36,7 @@ export const SCHEDULER_STORIES: ComponentStory[] = [
     tag: 'jv-scheduler',
     title: 'Calendario de eventos',
     category: 'Feedback y Navegación',
-    description: 'Reuniones y eventos por mes, semana, día o agenda. Pulsa un hueco para crear uno; arrástralos para moverlos.',
+    description: 'Eventos por mes, semana, día o agenda. Pulsa un hueco para crear uno; arrástralos para moverlos.',
     controls: [
       { key: 'view', label: 'View', type: 'select', options: ['month', 'week', 'workweek', 'day', 'agenda'] },
       { key: 'size', label: 'Size', type: 'select', options: ['sm', 'md', 'lg'] },
@@ -79,7 +79,7 @@ export const SCHEDULER_STORIES: ComponentStory[] = [
         : `<jv-scheduler id="agenda" ${attrs}></jv-scheduler>\n\n<script type="module">\n  agenda.events = [\n    { id: '1', title: 'Revisión', start: '${at(1, '10:30')}', end: '${at(1, '12:00')}', location: 'Sala Norte' },\n    { id: '2', title: 'Feria', start: '${at(2)}', end: '${at(4)}', color: 'danger' },\n  ];\n  agenda.addEventListener('jv-event-add', (e) => guardar(e.detail.event));\n</script>`;
     },
     props: [
-      { name: 'events', type: 'JvSchedulerEvent[]', defaultVal: '[]', description: 'id, title, start, end, color, location, description, readonly y data. Sin hora, duran todo el día.' },
+      { name: 'events', type: 'JvSchedulerEvent[]', defaultVal: '[]', description: 'id, title, start, end, type, resource, repeat, color, location, description, readonly y data. Sin hora, duran todo el día.' },
       { name: 'view', type: 'month | week | workweek | day | agenda', defaultVal: 'week', description: 'Vista actual.' },
       { name: 'views', type: 'string[]', defaultVal: 'todas', description: 'Vistas que se pueden elegir (como atributo, separadas por comas).' },
       { name: 'date', type: 'string', defaultVal: 'hoy', description: 'Día de referencia (AAAA-MM-DD).' },

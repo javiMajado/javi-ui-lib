@@ -133,6 +133,55 @@ export const schedulerStyles = css`
     }
   }
 
+  /* Leyenda: cada tipo se enciende y se apaga. */
+  .legend {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+    border-bottom: var(--line);
+  }
+
+  .type {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.1875rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--event-soft);
+    border: 1px solid color-mix(in srgb, var(--event) 25%, transparent);
+    border-radius: var(--jv-radius-pill, 9999px);
+  }
+
+  .type jv-icon,
+  .type-icon {
+    color: var(--event);
+  }
+
+  .type.off {
+    color: var(--jv-ink-muted, #475569);
+    text-decoration: line-through;
+    background: none;
+    border-color: var(--jv-border-color, #e2e8f0);
+  }
+
+  .type.off .dot,
+  .type.off jv-icon {
+    opacity: 0.4;
+  }
+
+  .type-icon {
+    flex: none;
+    margin-right: 0.25rem;
+    vertical-align: -0.125em;
+  }
+
+  .bar .type-icon {
+    margin-right: 0;
+  }
+
   /* ---------- Eventos ---------- */
 
   .event {
@@ -169,6 +218,18 @@ export const schedulerStyles = css`
   .is-resize * {
     cursor: ns-resize !important;
   }
+  .is-resize :is(.month, .all-day, .timeline),
+  .is-resize :is(.month, .all-day, .timeline) * {
+    cursor: ew-resize !important;
+  }
+
+  /* Borde derecho de una barra: alarga el evento. */
+  .edge {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 7px;
+    cursor: ew-resize;
+  }
 
   .is-move,
   .is-resize,
@@ -185,6 +246,7 @@ export const schedulerStyles = css`
   }
 
   .bar {
+    position: relative;
     height: calc(var(--lane) - 3px);
     display: flex;
     align-items: center;
@@ -196,6 +258,14 @@ export const schedulerStyles = css`
     white-space: nowrap;
     overflow: hidden;
     z-index: 1;
+  }
+
+  .in {
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: inherit;
   }
 
   .bar .name {
@@ -388,10 +458,10 @@ export const schedulerStyles = css`
 
   .head,
   .hours-body {
-    min-width: 100%;
-    width: max-content;
+    /* El ancho no depende del contenido: la cabecera y las horas tienen que coincidir. */
+    width: max(100%, calc(var(--gutter) + var(--days) * 5.5rem));
     display: grid;
-    grid-template-columns: var(--gutter) repeat(var(--days), minmax(5.5rem, 1fr));
+    grid-template-columns: var(--gutter) repeat(var(--days), minmax(0, 1fr));
   }
 
   .head {
@@ -606,6 +676,7 @@ export const schedulerStyles = css`
   }
 
   @media (pointer: coarse) {
+    .edge,
     .handle {
       display: none;
     }
@@ -631,6 +702,326 @@ export const schedulerStyles = css`
     height: 8px;
     background: inherit;
     border-radius: 50%;
+  }
+
+  /* ---------- Cronograma ---------- */
+
+  .timeline {
+    --side: 13rem;
+    --lane: 28px;
+  }
+
+  :host([size='sm']) .timeline {
+    --side: 9rem;
+    --lane: 23px;
+  }
+
+  :host([size='lg']) .timeline {
+    --side: 15rem;
+    --lane: 34px;
+  }
+
+  @container (max-width: 640px) {
+    .timeline,
+    :host([size]) .timeline {
+      --side: 7.5rem;
+    }
+    .timeline .face {
+      display: none;
+    }
+  }
+
+  .tl-head,
+  .tl-row {
+    width: max(100%, calc(var(--side) + var(--days) * var(--cell)));
+    display: grid;
+    grid-template-columns: var(--side) repeat(var(--days), minmax(0, 1fr));
+  }
+
+  .tl-head {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--jv-surface, #ffffff);
+    border-bottom: var(--line);
+  }
+
+  .tl-row {
+    border-bottom: var(--line);
+  }
+
+  .tl-side {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: var(--text);
+    background: var(--jv-surface, #ffffff);
+    border-right: var(--line);
+  }
+
+  .tl-head .tl-side {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--jv-ink-muted, #475569);
+  }
+
+  button.tl-side:hover {
+    background: var(--jv-surface-alt, #f1f5f9);
+  }
+
+  .target .tl-side {
+    box-shadow: inset 3px 0 0 var(--jv-primary, #4338ca);
+  }
+
+  .face {
+    flex: none;
+  }
+
+  span.face {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    color: var(--event);
+    background: var(--event-soft);
+    border-radius: var(--jv-radius-sm, 6px);
+  }
+
+  .who {
+    min-width: 0;
+    display: grid;
+    line-height: 1.3;
+  }
+
+  .who .name,
+  .who .place {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .who .place {
+    font-size: 0.75rem;
+  }
+
+  .tl-group {
+    width: max(100%, calc(var(--side) + var(--days) * var(--cell)));
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--jv-ink-muted, #475569);
+    background: var(--jv-surface-alt, #f1f5f9);
+    border-bottom: var(--line);
+  }
+
+  .tl-group span {
+    position: sticky;
+    left: 0;
+    display: inline-block;
+    padding: 0.375rem 0.75rem;
+  }
+
+  .tl-cell {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.375rem 0;
+    font-size: 0.75rem;
+    color: var(--jv-ink-muted, #475569);
+    border-left: var(--line);
+  }
+
+  .tl-side + .tl-cell {
+    border-left: none;
+  }
+
+  button.tl-cell:hover {
+    background: var(--jv-surface-alt, #f1f5f9);
+  }
+
+  .by-hours .tl-cell {
+    align-items: flex-start;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .tl-cell .day-number {
+    font-size: var(--text);
+  }
+
+  .lanes {
+    position: relative;
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+    grid-auto-rows: var(--lane);
+    align-content: center;
+    min-height: calc(var(--lane) + 12px);
+    padding: 6px 0;
+  }
+
+  .lanes .cell {
+    position: absolute;
+    inset: 0;
+    border-left: var(--line);
+  }
+
+  .lanes .cell:first-child {
+    border-left: none;
+  }
+
+  .tl-cell.weekend,
+  .lanes .cell.weekend {
+    background: var(--jv-surface-alt, #f1f5f9);
+  }
+
+  .lanes .cell.is-today {
+    background: color-mix(in srgb, var(--jv-primary-soft, #eef2ff) 60%, transparent);
+  }
+
+  .timeline .bar {
+    margin: 0 3px 3px;
+    /* clip y no hidden: así el texto puede seguir a la vista al desplazarse. */
+    overflow: clip;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--event) 22%, transparent);
+  }
+
+  .timeline .bar.dragging {
+    box-shadow: var(--jv-shadow-lg, 0 14px 28px -4px rgba(15, 23, 42, 0.12));
+  }
+
+  .timeline .in {
+    position: sticky;
+    left: calc(var(--side) + 0.5rem);
+  }
+
+  /* En el día, si no caben los dos, antes el nombre que la hora. */
+  .by-hours .in .time {
+    flex: 0 100 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+  }
+
+  /* En la semana, el nombre y debajo la hora. */
+  .by-week {
+    --lane: 40px;
+  }
+  :host([size='sm']) .by-week {
+    --lane: 35px;
+  }
+  :host([size='lg']) .by-week {
+    --lane: 46px;
+  }
+
+  .by-week .in {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 1px;
+  }
+  .by-week .in .name {
+    grid-row: 1;
+    grid-column: 2;
+    line-height: 1.25;
+  }
+  .by-week .bar {
+    padding-right: 0.125rem;
+  }
+  .by-week .in .type-icon {
+    grid-row: 1;
+    grid-column: 1;
+    margin-right: 0.25rem;
+  }
+  .by-week .in .time {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .timeline .bar.before {
+    margin-left: 0;
+  }
+
+  .timeline .bar.after {
+    margin-right: 0;
+  }
+
+  .timeline .time {
+    flex: none;
+  }
+
+  .tiny {
+    justify-content: center;
+    padding: 0 !important;
+  }
+
+  .track {
+    position: relative;
+    grid-column: 2 / -1;
+    min-height: calc(var(--lane) * var(--lanes) + 12px);
+    background-image: linear-gradient(90deg, var(--jv-border-color, #e2e8f0) 1px, transparent 1px);
+    background-size: calc(100% / var(--days)) 100%;
+    background-position-x: -1px;
+    overflow: clip;
+  }
+
+  .piece {
+    position: absolute;
+    top: calc(6px + var(--lane) * var(--lane-at));
+    z-index: 1;
+  }
+
+  .piece .bar {
+    width: calc(100% - 2px);
+    margin: 0 1px;
+  }
+
+  .track .now {
+    inset: 0 auto 0 auto;
+    width: 2px;
+    height: auto;
+    margin: 0 0 0 -1px;
+  }
+
+  .track .now::before {
+    display: none;
+  }
+
+  /* ---------- Ficha de un recurso ---------- */
+
+  .sheet {
+    display: grid;
+    gap: 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  .sheet p {
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  .sheet h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .sheet .place::first-letter {
+    text-transform: uppercase;
   }
 
   /* ---------- Agenda ---------- */

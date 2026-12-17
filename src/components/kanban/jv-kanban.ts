@@ -197,6 +197,16 @@ export class JvKanban extends LitElement {
         transition: border-color var(--jv-transition-fast, 140ms ease);
       }
 
+      .image {
+        display: block;
+        width: calc(100% + 1.5rem);
+        aspect-ratio: 16 / 9;
+        margin: -0.75rem -0.75rem 0.625rem;
+        object-fit: cover;
+        background: var(--jv-surface-alt, #f1f5f9);
+        border-radius: var(--jv-radius-md, 8px) var(--jv-radius-md, 8px) 0 0;
+      }
+
       .card.movable {
         user-select: none;
         -webkit-user-select: none;
@@ -531,6 +541,7 @@ export class JvKanban extends LitElement {
 
   private renderDefault(card: JvKanbanCard) {
     return html`
+      ${card.image ? html`<img class="image" src=${card.image} alt="" loading="lazy" draggable="false" />` : nothing}
       <div class="name">${card.title}</div>
       ${card.description ? html`<div class="description">${card.description}</div>` : nothing}
       ${card.tags?.length

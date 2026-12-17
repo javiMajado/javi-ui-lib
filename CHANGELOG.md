@@ -2,6 +2,22 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+- **`jv-scheduler` sirve para cualquier calendario**, no solo reuniones:
+  - Vistas `timeline-day`, `timeline-week` y `timeline-month`, con una fila por servicio, persona o sala (`resources`). Al pulsar una fila se ve su configuración.
+  - `types`: clases de evento con color e icono, y una leyenda que las filtra.
+  - `repeat`: eventos que se repiten cada día, semana, mes o año.
+  - `fields`: campos propios en el formulario.
+  - Los eventos de todo el día se alargan arrastrando su borde.
+- **`jv-carousel`**: imágenes, tarjetas u otro contenido en fila, para dedo, ratón y teclado.
+- **`jv-card`**: `image`, `image-alt`, `image-ratio` e `image-position`. El slot `media` sigue igual.
+- **`jv-kanban`**: `image` en las tarjetas.
+
+### Corregido
+- `jv-scheduler`: en la semana, un evento de todo el día con un nombre largo descuadraba la cabecera respecto a las horas.
+
 ## [0.9.0] — 2026-12-17
 
 ### Añadido

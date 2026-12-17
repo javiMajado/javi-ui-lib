@@ -15,6 +15,8 @@ export interface JvKanbanCard {
   column: string;
   title: string;
   description?: string;
+  /** Dirección de una imagen, que se ve en la parte de arriba. */
+  image?: string;
   tags?: string[];
   /** Nombre de la persona asignada: se muestra como avatar. */
   assignee?: string;

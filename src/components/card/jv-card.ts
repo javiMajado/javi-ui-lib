@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../../styles/shared.js';
 import { emitEvent } from '../../utils/events.js';
@@ -18,6 +18,8 @@ const OWN_CLICK =
  * - `href`: toda la tarjeta es un enlace. `interactive`: toda la tarjeta es un botón. En ambos casos
  *   emite `jv-card-click` (cancelable: útil para navegar con el router de tu framework).
  * - `selectable`: se marca y desmarca; emite `jv-card-select` con `{ selected }`.
+ * - `image`: imagen a todo el ancho o a un lado (`image-position`). Para varias, pon un `jv-carousel` en
+ *   el slot `media`.
  * - Los botones y enlaces de dentro siguen funcionando por su cuenta.
  */
 
@@ -27,6 +29,14 @@ export class JvCard extends LitElement {
   @property({ type: String }) subtitle = '';
   /** Icono junto al título. */
   @property({ type: String }) icon = '';
+  /** Dirección de la imagen. */
+  @property({ type: String }) image = '';
+  /** Qué se ve en la imagen. Vacío si solo adorna. */
+  @property({ type: String, attribute: 'image-alt' }) imageAlt = '';
+  /** Proporción de la imagen de arriba: `16/9`, `4/3`, `1`… Se recorta lo que sobre. */
+  @property({ type: String, attribute: 'image-ratio' }) imageRatio = '16/9';
+  /** Arriba, o a un lado ocupando todo el alto. También vale para el slot `media`. */
+  @property({ type: String, reflect: true, attribute: 'image-position' }) imagePosition: 'top' | 'start' | 'end' = 'top';
   @property({ type: String, reflect: true }) variant: JvCardVariant = 'surface';
   /** Toda la tarjeta se puede pulsar, también con el teclado. */
   @property({ type: Boolean, reflect: true }) interactive = false;
@@ -45,6 +55,7 @@ export class JvCard extends LitElement {
   @state() private hasHeaderActionsSlot = false;
   @state() private hasFooterSlot = false;
   @state() private hasMediaSlot = false;
+  @state() private imageFailed = false;
 
   static styles = [
     baseStyles,
@@ -139,6 +150,71 @@ export class JvCard extends LitElement {
       .media {
         flex-shrink: 0;
         line-height: 0;
+      }
+
+      .image {
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        color: var(--jv-ink-subtle, #64748b);
+        background: var(--jv-surface-alt, #f1f5f9);
+      }
+
+      .image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform var(--jv-transition-base, 220ms ease);
+      }
+
+      .clickable:not(.disabled):hover .image img {
+        transform: scale(1.03);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .clickable:not(.disabled):hover .image img {
+          transform: none;
+        }
+      }
+
+      /* Imagen a un lado: las filas son cabecera, cuerpo y pie. */
+      .side {
+        display: grid;
+        grid-template-columns: minmax(5rem, 36%) minmax(0, 1fr);
+        grid-template-rows: auto 1fr auto;
+      }
+      .side.end {
+        grid-template-columns: minmax(0, 1fr) minmax(5rem, 36%);
+      }
+      .side > * {
+        grid-column: 2;
+      }
+      .side.end > * {
+        grid-column: 1;
+      }
+      .side > .media {
+        position: relative;
+        grid-column: 1;
+        grid-row: 1 / 4;
+      }
+      .side.end > .media {
+        grid-column: 2;
+      }
+      .side > .card-header {
+        grid-row: 1;
+      }
+      .side > .card-body {
+        grid-row: 2;
+      }
+      .side > .footer-wrap {
+        grid-row: 3;
+      }
+      /* La imagen se adapta al alto del texto, no al revés. */
+      .side .image,
+      .side ::slotted([slot='media']) {
+        position: absolute;
+        inset: 0;
+        height: 100%;
       }
 
       ::slotted([slot='media']) {
@@ -256,6 +332,10 @@ export class JvCard extends LitElement {
     `,
   ];
 
+  protected willUpdate(changed: PropertyValues<this>): void {
+    if (changed.has('image')) this.imageFailed = false;
+  }
+
   private get clickable(): boolean {
     return this.interactive || this.selectable || Boolean(this.href);
   }
@@ -325,12 +405,14 @@ export class JvCard extends LitElement {
     );
     // Sin título no hay enlace ni botón en la cabecera: la propia tarjeta recibe el foco.
     const selfAction = this.clickable && !this.title;
+    const hasMedia = Boolean(this.image) || this.hasMediaSlot;
     const classes = [
       'card',
       `variant-${this.variant}`,
       this.clickable ? 'clickable' : '',
       this.selectable && this.selected ? 'selected' : '',
       this.disabled ? 'disabled' : '',
+      hasMedia && this.imagePosition !== 'top' ? `side ${this.imagePosition}` : '',
     ].join(' ');
 
     return html`
@@ -346,7 +428,14 @@ export class JvCard extends LitElement {
         @keydown=${selfAction ? this.handleKeyDown : nothing}
       >
         ${selfAction && this.href ? html`<a class="action" hidden href=${this.href} target=${this.target || nothing} @click=${this.activate}></a>` : nothing}
-        <div class="media" ?hidden=${!this.hasMediaSlot}>
+        <div class="media" ?hidden=${!hasMedia}>
+          ${this.image
+            ? html`<div class="image" style=${this.imagePosition === 'top' ? `aspect-ratio:${this.imageRatio}` : ''}>
+                ${this.imageFailed
+                  ? html`<jv-icon name="image" size="lg" label=${this.imageAlt || nothing}></jv-icon>`
+                  : html`<img src=${this.image} alt=${this.imageAlt} loading="lazy" @error=${() => (this.imageFailed = true)} />`}
+              </div>`
+            : nothing}
           <slot name="media" @slotchange=${(e: Event) => (this.hasMediaSlot = hasContent(e))}></slot>
         </div>
         <header class="card-header" ?hidden=${!showHeader}>

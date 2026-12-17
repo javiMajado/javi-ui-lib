@@ -76,7 +76,8 @@ Tema e idioma, si hacen falta: `setTheme('dark' | 'light' | 'system')` y `config
 | Tareas u oportunidades por estado, que se arrastran | `jv-kanban` |
 | Elementos anidados: carpetas, categorías, permisos | `jv-tree` (`checkable` para marcar) |
 | Gráfico | `jv-chart`; en miniatura, `jv-sparkline` |
-| Agrupar contenido suelto | `jv-card` |
+| Agrupar contenido suelto | `jv-card` (`image` si lleva una foto) |
+| Varias fotos o tarjetas en fila | `jv-carousel`; dentro de una tarjeta, en su slot `media` |
 | Sección de página con acciones o plegable | `jv-panel` |
 | Varias secciones que se abren y cierran | `jv-accordion` |
 | Vistas alternativas de lo mismo | `jv-tabs` |
@@ -94,6 +95,7 @@ Tema e idioma, si hacen falta: `setTheme('dark' | 'light' | 'system')` y `config
 | Cantidad aproximada o intervalo (filtros) | `jv-slider` (`range`); si importa la cifra exacta, `jv-number-input` |
 | Valoración | `jv-rating` (`readonly` para mostrarla) |
 | Reuniones, citas o eventos en un calendario | `jv-scheduler` (`editable` para crearlos y moverlos) |
+| Horarios, turnos, vacaciones o reservas por servicio, persona o sala | `jv-scheduler` con `resources` y `view="timeline-week"` o `timeline-month`; lo que se repite, con `repeat` |
 | Archivos | `jv-file-upload` |
 | Aviso en la página / aviso pasajero | `jv-alert` / `jvToast()` |
 | Nada que mostrar / cargando | `jv-empty` / `jv-skeleton`, `jv-spinner`, `jv-progress` |

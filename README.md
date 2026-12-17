@@ -76,7 +76,7 @@ Los componentes emiten eventos con prefijo `jv-` (`jv-click`, `jv-change`, `jv-i
 | --- | --- |
 | **Fundamentos** | `jv-button` · `jv-icon` · `jv-badge` · `jv-avatar` / `jv-avatar-group` · `jv-spinner` · `jv-divider` · `jv-sparkline` · `jv-skeleton` |
 | **Formularios** | `jv-input` · `jv-textarea` · `jv-select` · `jv-autocomplete` · `jv-number-input` · `jv-date-picker` · `jv-time-picker` · `jv-calendar` · `jv-slider` · `jv-rating` · `jv-checkbox` · `jv-checkbox-group` · `jv-switch` · `jv-radio-group` / `jv-radio` · `jv-file-upload` |
-| **Layout** | `jv-card` · `jv-panel` · `jv-stat` · `jv-descriptions` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` · `jv-splitter` |
+| **Layout** | `jv-card` · `jv-panel` · `jv-stat` · `jv-descriptions` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` · `jv-splitter` · `jv-carousel` |
 | **Navegación** | `jv-app-shell` · `jv-sidebar` / `jv-nav-item` / `jv-nav-group` · `jv-topbar` · `jv-breadcrumb` · `jv-command` |
 | **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-scheduler` · `jv-kanban` · `jv-tree` · `jv-timeline` · `jv-alert` · `jv-empty` · `jv-progress` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-popover` · `jv-dropdown` |
 | **Gráficos** | `jv-chart` (barras, líneas, áreas, donut, radar, mixtos) |
@@ -161,7 +161,7 @@ ciudad.options = ['Madrid', 'Málaga', 'Sevilla'];
 
 ### Calendario de eventos
 
-`jv-scheduler` muestra reuniones y eventos por mes, semana, semana laborable, día o agenda. Con `editable`, el usuario pulsa un hueco para crear un evento, lo abre para cambiarlo o eliminarlo y lo arrastra para moverlo o alargarlo:
+`jv-scheduler` muestra eventos de cualquier clase (reuniones, vacaciones, turnos, horarios de servicios) por mes, semana, semana laborable, día o agenda. Con `editable`, el usuario pulsa un hueco para crear un evento, lo abre para cambiarlo o eliminarlo y lo arrastra para moverlo o alargarlo:
 
 ```html
 <jv-scheduler id="agenda" view="week" editable></jv-scheduler>
@@ -182,7 +182,40 @@ agenda.addEventListener('jv-event-delete', (e) => api.eliminar(e.detail.event.id
 - **Cargar por fechas:** `jv-range-change` trae los días visibles (`start` y `end`), también al empezar.
 - **Formulario propio:** cancela `jv-slot-click` y `jv-event-click` con `preventDefault()` y abre el tuyo.
 - **Horas:** van sin zona horaria, como las ve el usuario. Si tu API las envía con zona (`…Z`), se muestran en la hora local, y al cambiarlas vuelven sin ella.
-- No genera repeticiones: para una reunión semanal, añade un evento por cada día.
+
+**Horarios, vacaciones y servicios.** Con `resources` se añaden tres vistas de cronograma (`timeline-day`, `timeline-week` y `timeline-month`), con una fila por servicio, persona o sala:
+
+```html
+<jv-scheduler id="servicios" view="timeline-week" resource-label="Servicio" new-label="Añadir horario" editable></jv-scheduler>
+```
+
+```ts
+servicios.types = [
+  { id: 'horario', label: 'Horario', color: 'primary' },
+  { id: 'mantenimiento', label: 'Mantenimiento', color: 'warning' },
+];
+servicios.resources = [
+  { id: 'soporte', title: 'Soporte', subtitle: 'Chat y teléfono', details: [{ label: 'Responsable', value: 'Ana Ruiz' }] },
+];
+servicios.events = [
+  {
+    id: '1',
+    title: '', // se muestra el nombre del tipo
+    type: 'horario',
+    resource: 'soporte',
+    start: '2026-12-14T09:00',
+    end: '2026-12-14T18:00',
+    repeat: { every: 'week', days: [1, 2, 3, 4, 5] }, // de lunes a viernes
+    data: { plazas: 6 },
+  },
+];
+servicios.fields = ['repeat', { key: 'plazas', label: 'Personas necesarias', type: 'number' }];
+```
+
+- **Tipos:** dan color e icono, se eligen en el formulario y salen en una leyenda que también los filtra.
+- **Filas:** al pulsar su nombre se abre una ficha con sus `details` y sus eventos. Para abrir tu propia pantalla, cancela `jv-resource-click`. Un evento sin `resource`, como un festivo, va en la fila «General».
+- **Repeticiones:** cada `day`, `week`, `month` o `year`, con `interval`, `until` y `except` opcionales. Los cambios se aplican a toda la serie; el formulario permite quitar un solo día.
+- **Campos propios:** `fields` decide qué campos hay y en qué orden. Los tuyos se guardan en `event.data`.
 
 ### Tablero, árbol y buscador de comandos
 
@@ -243,6 +276,24 @@ Los límites evitan errores del usuario, no sustituyen a la comprobación en tu 
 
 <jv-card title="Iberia Tech" href="/clientes/42">Toda la tarjeta es un enlace.</jv-card>
 <jv-card title="Plan Pro" selectable>Se marca al pulsarla (evento jv-card-select).</jv-card>
+
+<!-- Con imagen, arriba o a un lado -->
+<jv-card title="Sierra Norte" image="norte.jpg" image-alt="Montañas al atardecer">Ruta circular.</jv-card>
+<jv-card title="Valle Alto" image="valle.jpg" image-position="start">Ruta lineal.</jv-card>
+
+<!-- Varias imágenes en una tarjeta -->
+<jv-card title="Local de Gran Vía">
+  <jv-carousel slot="media" ratio="16/9" label="Fotos del local">
+    <img src="1.jpg" alt="Entrada" />
+    <img src="2.jpg" alt="Terraza" />
+  </jv-carousel>
+</jv-card>
+
+<!-- Varias tarjetas en un carrusel: tres a la vez o las que quepan -->
+<jv-carousel per-view="3" label="Rutas">
+  <jv-card title="Sierra Norte" image="norte.jpg"></jv-card>
+  …
+</jv-carousel>
 ```
 
 ### Tabla de datos

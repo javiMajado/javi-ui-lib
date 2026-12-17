@@ -6,7 +6,7 @@ Es una referencia para consultar, no para leer entera: busca `## jv-…` o el no
 
 Cada prop aparece como `nombre: tipo = valor por defecto`. El atributo HTML se llama igual salvo que se indique otro. «Solo propiedad» significa que no se puede escribir en el HTML: se asigna desde código o con el enlace del framework. Todos los eventos son `CustomEvent`, burbujean y atraviesan el Shadow DOM.
 
-**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-command`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-scheduler`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-tooltip`, `jv-topbar`, `jv-tree`
+**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-carousel`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-command`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-scheduler`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-tooltip`, `jv-topbar`, `jv-tree`
 
 ## Campos de formulario
 
@@ -235,6 +235,8 @@ Tarjeta con imagen, cabecera, cuerpo y pie.
 - `href`: toda la tarjeta es un enlace. `interactive`: toda la tarjeta es un botón. En ambos casos
   emite `jv-card-click` (cancelable: útil para navegar con el router de tu framework).
 - `selectable`: se marca y desmarca; emite `jv-card-select` con `{ selected }`.
+- `image`: imagen a todo el ancho o a un lado (`image-position`). Para varias, pon un `jv-carousel` en
+  el slot `media`.
 - Los botones y enlaces de dentro siguen funcionando por su cuenta.
 
 **Props**
@@ -242,6 +244,10 @@ Tarjeta con imagen, cabecera, cuerpo y pie.
 - `title: string`
 - `subtitle: string`
 - `icon: string` — Icono junto al título.
+- `image: string` — Dirección de la imagen.
+- `imageAlt: string` (atributo `image-alt`) — Qué se ve en la imagen. Vacío si solo adorna.
+- `imageRatio: string = '16/9'` (atributo `image-ratio`) — Proporción de la imagen de arriba: `16/9`, `4/3`, `1`… Se recorta lo que sobre.
+- `imagePosition: 'top' | 'start' | 'end' = 'top'` (atributo `image-position`) — Arriba, o a un lado ocupando todo el alto. También vale para el slot `media`.
 - `variant: 'surface' | 'outline' | 'plain' | 'alt' | 'accent' | 'primary' = 'surface'`
 - `interactive: boolean = false` — Toda la tarjeta se puede pulsar, también con el teclado.
 - `href: string` — Convierte la tarjeta en un enlace.
@@ -258,6 +264,32 @@ Tarjeta con imagen, cabecera, cuerpo y pie.
 - `jv-card-select` — detail: `{ selected: boolean; }`.
 
 **Slots:** contenido por defecto, `footer`, `header`, `header-actions`, `media`
+
+## jv-carousel
+
+**Props**
+
+- `index: number = 0` — Primera diapositiva visible, empezando en 0.
+- `perView: number = 1` (atributo `per-view`) — Diapositivas a la vez, como máximo.
+- `minWidth: number = 220` (atributo `min-width`) — Ancho mínimo de cada una, en píxeles, cuando se ven varias.
+- `gap: number = 16` — Separación en píxeles.
+- `ratio: string` — Proporción de cada diapositiva (`16/9`, `1`…). Vacío: la altura del contenido.
+- `loop: boolean = false` — De la última pasa a la primera.
+- `autoplay: number = 0` — Segundos entre una y otra (0 = no avanza solo).
+- `controls: 'auto' | 'overlay' | 'outside' | 'none' = 'auto'` — Flechas y puntos: `overlay` encima, `outside` debajo. `auto`: encima si todo son imágenes y, si no, debajo.
+- `label: string` — Qué contiene, para lectores de pantalla.
+
+**Eventos**
+
+- `jv-change` — detail: `{ index: number; }`.
+
+**Slots:** contenido por defecto
+
+**Métodos**
+
+- `goTo(index: number): void` — Va a una diapositiva, empezando en 0.
+- `next(): void`
+- `previous(): void`
 
 ## jv-chart
 
@@ -865,7 +897,16 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 
 ## jv-scheduler
 
-Calendario de eventos y reuniones, con vistas de mes, semana, semana laborable, día y agenda.
+Calendario de eventos: reuniones, vacaciones, turnos, horarios de servicios, mantenimientos…
+
+Vistas de mes, semana, semana laborable, día y agenda. Con `resources` se añaden las
+`timeline-day`, `timeline-week` y `timeline-month`, con una fila por servicio, persona o sala: se
+ve de un vistazo quién está y cuándo. Al pulsar su nombre se abre su ficha, con sus `details`.
+
+Para adaptarlo a lo que necesites:
+- `types`: clases de evento, con su color e icono. Salen en una leyenda que también los filtra.
+- `repeat` en un evento: se repite cada día, semana, mes o año (un horario de lunes a viernes).
+- `fields`: qué campos tiene el formulario, con los tuyos. Sus valores van en `event.data`.
 
 Con `editable`, al pulsar un hueco (o arrastrar sobre varios) se abre un formulario para crear un
 evento; los que hay se abren para cambiarlos o eliminarlos, y con el ratón se mueven y se alargan.
@@ -874,9 +915,11 @@ si se cancelan, el cambio no se aplica.
 
 - `jv-slot-click`: se pulsa un hueco (con `editable`). Cancélalo para usar tu propio formulario.
 - `jv-event-click`: se pulsa un evento. Cancélalo para que no se abra su ventana.
+- `jv-resource-click`: se pulsa el nombre de una fila. Cancélalo para que no se abra su ficha.
 - `jv-range-change`: cambian los días visibles, también al empezar. Sirve para pedir los eventos.
 
-No repite eventos: para una reunión semanal, añade uno por cada día.
+Los eventos que se repiten se cambian enteros desde el formulario, que permite quitar un solo día;
+no se arrastran.
 
 Para elegir una fecha en un formulario, usa `jv-date-picker` o `jv-calendar`.
 
@@ -886,11 +929,17 @@ añade botones a la cabecera.
 **Props**
 
 - `events: JvSchedulerEvent[] = []` (solo propiedad)
-- `view: 'month' | 'week' | 'workweek' | 'day' | 'agenda' = 'week'`
+- `view: 'month' | 'week' | 'workweek' | 'day' | 'agenda' | 'timeline-day' | 'timeline-week' | 'timeline-month' = 'week'`
 - `date: string` — Día de referencia (`AAAA-MM-DD`): se ve su mes, su semana… Vacío: hoy.
 - `size: 'sm' | 'md' | 'lg' = 'md'`
 - `editable: boolean = false` — Permite crear, cambiar, mover y eliminar eventos.
-- `views: JvSchedulerView[] = VIEWS` — Vistas que se pueden elegir; por defecto, todas. Como atributo, separadas por comas. Con una sola, no hay selector.
+- `types: JvSchedulerType[] = []` (solo propiedad) — Clases de evento: `id`, `label`, `color` e `icon`.
+- `hiddenTypes: string[] = []` (atributo `hidden-types`) — `id` de los tipos ocultos. Cambia al pulsar la leyenda. Como atributo, separados por comas.
+- `resources: JvSchedulerResource[] = []` (solo propiedad) — Filas de las vistas `timeline-*`: servicios, personas, salas…
+- `resourceLabel: string` (atributo `resource-label`) — Cómo se llama un recurso: «Servicio», «Persona»…
+- `newLabel: string` (atributo `new-label`) — Texto del botón de crear: «Añadir ausencia». Por defecto, «Nuevo evento».
+- `fields?: (JvSchedulerBuiltInField | JvSchedulerField)[]` (solo propiedad) — Campos del formulario tras el título y las fechas, en orden: `repeat`, `location`, `description`, `color` o los tuyos (`{ key, label, type, options }`). Por defecto, los cuatro; con `types`, sin el color.
+- `views: JvSchedulerView[] = VIEWS` — Vistas que se pueden elegir; por defecto, todas (las `timeline-*`, solo si hay `resources`). Como atributo, separadas por comas. Con una sola, no hay selector.
 - `startHour: number = 0` (atributo `start-hour`) — Primera y última hora visibles (0–24). Se amplían si hay eventos fuera.
 - `endHour: number = 24` (atributo `end-hour`)
 
@@ -898,7 +947,9 @@ añade botones a la cabecera.
 
 - `jv-range-change` — detail: `JvSchedulerRangeDetail`.
 - `jv-slot-click` — detail: `JvSchedulerSlotDetail`. Cancelable con `preventDefault()`.
-- `jv-event-click` — detail: `{ event: JvSchedulerEvent; }`. Cancelable con `preventDefault()`.
+- `jv-event-click` — detail: `{ event: JvSchedulerEvent; date: string; } | { event: JvSchedulerEvent; date?: undefined; }`. Cancelable con `preventDefault()`.
+- `jv-resource-click` — detail: `{ resource: JvSchedulerResource; }`. Cancelable con `preventDefault()`.
+- `jv-types-change` — detail: `{ hidden: string[]; }`.
 - `jv-event-add` — detail: `JvSchedulerEventDetail`. Cancelable con `preventDefault()`.
 - `jv-event-change` — detail: `JvSchedulerChangeDetail`. Cancelable con `preventDefault()`.
 - `jv-event-delete` — detail: `JvSchedulerEventDetail`. Cancelable con `preventDefault()`.
@@ -1466,7 +1517,7 @@ Se importan de `'jv-ui-kit'`.
 
 ## Iconos ya registrados
 
-`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `file`, `inbox`, `info`, `map-pin`, `menu`, `minus`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
+`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `file`, `image`, `inbox`, `info`, `map-pin`, `menu`, `minus`, `pause`, `play`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
 
 ## Variables CSS
 
@@ -1749,6 +1800,8 @@ interface JvKanbanCard {
   column: string;
   title: string;
   description?: string;
+  /** Dirección de una imagen, que se ve en la parte de arriba. */
+  image?: string;
   tags?: string[];
   /** Nombre de la persona asignada: se muestra como avatar. */
   assignee?: string;
@@ -1845,6 +1898,12 @@ interface JvRowExpandDetail<T extends JvTableRow = JvTableRow> {
 }
 ```
 
+### JvSchedulerBuiltInField
+
+```ts
+type JvSchedulerBuiltInField = 'repeat' | 'location' | 'description' | 'color';
+```
+
 ### JvSchedulerChangeDetail
 
 ```ts
@@ -1866,7 +1925,14 @@ type JvSchedulerColor = 'primary' | 'secondary' | 'success' | 'warning' | 'dange
 interface JvSchedulerEvent {
   /** Único y obligatorio. A los que crea el usuario se lo pone el calendario. */
   id: string;
+  /** Puede ir vacío si tiene `type`: se muestra el nombre del tipo. */
   title: string;
+  /** `id` de uno de `types`. */
+  type?: string;
+  /** `id` de uno de `resources`. Sin él, el evento es de todos. */
+  resource?: string;
+  /** Con qué frecuencia se repite. `start` y `end` son los de la primera vez. */
+  repeat?: JvSchedulerRepeat;
   /**
    * `2026-12-24T09:30` (hora local) o `2026-12-24` si dura todo el día. Si lleva zona horaria
    * (`…Z`, `…+02:00`), se muestra en la hora del usuario.
@@ -1875,6 +1941,7 @@ interface JvSchedulerEvent {
   /** Igual que `start`. En los de todo el día es el último día, incluido. Por defecto, 30 minutos o un día. */
   end?: string;
   allDay?: boolean;
+  /** Por defecto, el de su tipo o el de su recurso. */
   color?: JvSchedulerColor;
   location?: string;
   description?: string;
@@ -1895,6 +1962,20 @@ interface JvSchedulerEventDetail {
 }
 ```
 
+### JvSchedulerField
+
+```ts
+interface JvSchedulerField {
+  key: string;
+  label: string;
+  type?: 'text' | 'textarea' | 'number' | 'select' | 'switch' | 'date' | 'time';
+  /** Para `select`. */
+  options?: { value: string; label: string }[];
+  required?: boolean;
+  placeholder?: string;
+}
+```
+
 ### JvSchedulerRangeDetail
 
 ```ts
@@ -1906,6 +1987,44 @@ interface JvSchedulerRangeDetail {
 }
 ```
 
+### JvSchedulerRepeat
+
+```ts
+interface JvSchedulerRepeat {
+  every: 'day' | 'week' | 'month' | 'year';
+  /** Cada cuántos días, semanas… Por defecto, 1. */
+  interval?: number;
+  /** Con `week`, días de la semana: de 0 (domingo) a 6 (sábado). Por defecto, el del comienzo. */
+  days?: number[];
+  /** Último día, incluido (`AAAA-MM-DD`). */
+  until?: string;
+  /** Días en los que no se repite. */
+  except?: string[];
+}
+```
+
+### JvSchedulerResource
+
+```ts
+interface JvSchedulerResource {
+  id: string;
+  title: string;
+  subtitle?: string;
+  /** Los que comparten grupo se muestran juntos, bajo su nombre. */
+  group?: string;
+  /** Icono o imagen. Sin ninguno, las iniciales. */
+  icon?: string;
+  image?: string;
+  /** Color de sus eventos, si ni el evento ni su tipo tienen uno. */
+  color?: JvSchedulerColor;
+  description?: string;
+  /** Su configuración: se ve al pulsar su nombre. */
+  details?: { label: string; value: string }[];
+  /** Lo que necesite tu aplicación. */
+  data?: unknown;
+}
+```
+
 ### JvSchedulerSlotDetail
 
 ```ts
@@ -1913,13 +2032,34 @@ interface JvSchedulerSlotDetail {
   start: string;
   end: string;
   allDay: boolean;
+  /** En las vistas `timeline-*`, la fila pulsada. Sin él, la de los eventos generales. */
+  resource?: string;
+}
+```
+
+### JvSchedulerType
+
+```ts
+interface JvSchedulerType {
+  id: string;
+  label: string;
+  color?: JvSchedulerColor;
+  icon?: string;
 }
 ```
 
 ### JvSchedulerView
 
 ```ts
-type JvSchedulerView = 'month' | 'week' | 'workweek' | 'day' | 'agenda';
+type JvSchedulerView =
+  | 'month'
+  | 'week'
+  | 'workweek'
+  | 'day'
+  | 'agenda'
+  | 'timeline-day'
+  | 'timeline-week'
+  | 'timeline-month';
 ```
 
 ### JvSelectChangeDetail
@@ -2106,7 +2246,37 @@ interface JvStrings {
     next: string;
     /** Nombre del selector de vistas. */
     view: string;
-    views: { month: string; week: string; workweek: string; day: string; agenda: string };
+    views: {
+      month: string;
+      week: string;
+      workweek: string;
+      day: string;
+      agenda: string;
+      'timeline-day': string;
+      'timeline-week': string;
+      'timeline-month': string;
+    };
+    /** Nombre del filtro por tipos. */
+    types: string;
+    type: string;
+    /** Nombre de los recursos si no se indica otro (`resource-label`). */
+    resource: string;
+    /** Fila de los eventos sin recurso. */
+    general: string;
+    noResources: string;
+    /** Eventos de un recurso en las fechas visibles. */
+    schedule: string;
+    repeat: string;
+    repeatOptions: { none: string; day: string; week: string; month: string; year: string };
+    repeatDays: string;
+    repeatUntil: string;
+    /** Resumen: «Cada 2 semanas: lun, mié, hasta el 24 dic». `days` y `until` pueden ir vacíos. */
+    repeats: (every: 'day' | 'week' | 'month' | 'year', interval: number, days: string, until: string) => string;
+    /** Aviso al editar un evento que se repite. */
+    series: string;
+    skipDate: (date: string) => string;
+    yes: string;
+    no: string;
     /** Eventos que no caben en un día del mes. */
     more: (count: number) => string;
     count: (count: number) => string;
@@ -2139,6 +2309,15 @@ interface JvStrings {
   slider: { from: string; to: string };
   rating: { label: string; none: string; value: (value: string, max: number) => string };
   avatarGroup: { more: (count: number) => string };
+  carousel: {
+    label: string;
+    previous: string;
+    next: string;
+    play: string;
+    pause: string;
+    goTo: (index: number) => string;
+    position: (index: number, total: number) => string;
+  };
   kanban: {
     add: string;
     empty: string;

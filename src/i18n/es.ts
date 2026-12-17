@@ -96,7 +96,26 @@ export const es: JvStrings = {
     previous: 'Anterior',
     next: 'Siguiente',
     view: 'Vista',
-    views: { month: 'Mes', week: 'Semana', workweek: 'Laborables', day: 'Día', agenda: 'Agenda' },
+    views: { month: 'Mes', week: 'Semana', workweek: 'Laborables', day: 'Día', agenda: 'Agenda', 'timeline-day': 'Cronograma día', 'timeline-week': 'Cronograma semana', 'timeline-month': 'Cronograma mes' },
+    types: 'Tipos visibles',
+    type: 'Tipo',
+    resource: 'Recurso',
+    general: 'General',
+    noResources: 'No hay nada que mostrar.',
+    schedule: 'En estas fechas',
+    repeat: 'Repetir',
+    repeatOptions: { none: 'No se repite', day: 'Cada día', week: 'Cada semana', month: 'Cada mes', year: 'Cada año' },
+    repeatDays: 'Días',
+    repeatUntil: 'Hasta',
+    repeats: (every, n, days, until) => {
+      const one = { day: 'día', week: 'semana', month: 'mes', year: 'año' };
+      const many = { day: 'días', week: 'semanas', month: 'meses', year: 'años' };
+      return `Cada ${n > 1 ? `${n} ${many[every]}` : one[every]}${days && `: ${days}`}${until && `, hasta el ${until}`}`;
+    },
+    series: 'Se repite: los cambios se aplican a todas las fechas.',
+    skipDate: (date) => `Quitar solo el ${date}`,
+    yes: 'Sí',
+    no: 'No',
     more: (n) => `+${n} más`,
     count: (n) => (n === 0 ? 'sin eventos' : n === 1 ? '1 evento' : `${n} eventos`),
     empty: 'No hay eventos en estas fechas.',
@@ -128,6 +147,15 @@ export const es: JvStrings = {
   slider: { from: 'Mínimo', to: 'Máximo' },
   rating: { label: 'Valoración', none: 'Sin valorar', value: (v, max) => `${v} de ${max}` },
   avatarGroup: { more: (n) => (n === 1 ? '1 persona más' : `${n} personas más`) },
+  carousel: {
+    label: 'Carrusel',
+    previous: 'Anterior',
+    next: 'Siguiente',
+    play: 'Reanudar el avance automático',
+    pause: 'Parar el avance automático',
+    goTo: (i) => `Ir al ${i}`,
+    position: (i, total) => `${i} de ${total}`,
+  },
   kanban: {
     add: 'Añadir',
     empty: 'Sin tarjetas',

@@ -1,4 +1,36 @@
 import { css } from 'lit';
+import type { JvStrings } from '../../i18n/types.js';
+import { addDays, formatIso, isIsoDate, weekday } from '../../utils/dates.js';
+import { DAY, dayAt, type JvSchedulerEvent, type SchedulerItem } from './scheduler-logic.js';
+
+type Strings = JvStrings['scheduler'];
+
+/** Cuándo es, en una línea: «jueves, 17 de diciembre, 9:00 – 18:00». */
+export function whenText(item: Pick<SchedulerItem, 'start' | 'end' | 'allDay'>, locale: string, t: Strings): string {
+  const { start, allDay } = item;
+  const end = allDay ? item.end - DAY : item.end;
+  const date = (m: number) => formatIso(dayAt(m), locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const sameDay = dayAt(start) === dayAt(end);
+  if (allDay) return `${sameDay ? date(start) : `${date(start)} – ${date(end)}`} · ${t.allDay}`;
+  return sameDay
+    ? `${date(start)}, ${formatTime(start, locale)} – ${formatTime(end, locale)}`
+    : `${date(start)}, ${formatTime(start, locale)} – ${date(end)}, ${formatTime(end, locale)}`;
+}
+
+/** Nombre corto de un día de la semana (0 = domingo). */
+export const weekdayName = (day: number, locale: string, length: 'short' | 'long' = 'short'): string =>
+  formatIso(addDays('2026-12-13', day), locale, { weekday: length });
+
+/** «Cada semana: lun, mar», o vacío si no se repite. */
+export function repeatText(event: JvSchedulerEvent, locale: string, t: Strings): string {
+  const { repeat } = event;
+  if (!repeat) return '';
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const chosen = repeat.days?.length ? repeat.days : isIsoDate(event.start.slice(0, 10)) ? [weekday(event.start.slice(0, 10))] : [];
+  const days = repeat.every === 'week' ? order.filter((d) => chosen.includes(d)).map((d) => weekdayName(d, locale)).join(', ') : '';
+  const until = isIsoDate(repeat.until) ? formatIso(repeat.until!, locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  return t.repeats(repeat.every, repeat.interval ?? 1, days, until);
+}
 
 /** Hora en el formato del idioma a partir de minutos: «9:30» o «9:30 AM». */
 export function formatTime(minutes: number, locale: string): string {

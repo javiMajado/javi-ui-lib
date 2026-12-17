@@ -1,3 +1,4 @@
+import { CARD_IMAGE } from './stories-schedules.js';
 import { html } from 'lit';
 import { jvToast } from '../components/alert/jv-alert.js';
 import { jvConfirm } from '../components/modal/confirm.js';
@@ -16,6 +17,8 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
       { key: 'subtitle', label: 'Subtitle', type: 'text' },
       { key: 'variant', label: 'Variant', type: 'select', options: ['surface', 'outline', 'plain', 'alt', 'accent', 'primary'] },
       { key: 'icon', label: 'Icon', type: 'text' },
+      { key: 'image', label: 'Image', type: 'boolean' },
+      { key: 'imagePosition', label: 'Image position', type: 'select', options: ['top', 'start', 'end'] },
       { key: 'padding', label: 'Padding', type: 'select', options: ['none', 'sm', 'md', 'lg'] },
       { key: 'interactive', label: 'Interactive', type: 'boolean' },
       { key: 'selectable', label: 'Selectable', type: 'boolean' },
@@ -27,6 +30,8 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
       variant: 'surface',
       padding: 'md',
       icon: 'chart-column',
+      image: true,
+      imagePosition: 'top',
       interactive: true,
       selectable: false,
       loading: false,
@@ -39,6 +44,9 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
           variant=${args.variant as string}
           padding=${args.padding as string}
           icon=${args.icon as string}
+          image=${CARD_IMAGE(args.image)}
+          image-alt="Montañas al atardecer"
+          image-position=${args.imagePosition as string}
           ?interactive=${Boolean(args.interactive)}
           ?selectable=${Boolean(args.selectable)}
           ?loading=${Boolean(args.loading)}
@@ -55,9 +63,12 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
       </div>
     `,
     getCode: (args) =>
-      `<jv-card title="${args.title}" subtitle="${args.subtitle}" variant="${args.variant}" padding="${args.padding}"${args.icon ? ` icon="${args.icon}"` : ''}${args.interactive ? ' interactive' : ''}${args.selectable ? ' selectable' : ''}${args.loading ? ' loading' : ''}>\n  Contenido de la tarjeta.\n  <div slot="footer"><jv-button size="sm">Acción</jv-button></div>\n</jv-card>`,
+      `<jv-card title="${args.title}" subtitle="${args.subtitle}" variant="${args.variant}" padding="${args.padding}"${args.icon ? ` icon="${args.icon}"` : ''}${args.image ? ` image="foto.jpg" image-alt="Montañas"${args.imagePosition === 'top' ? '' : ` image-position="${args.imagePosition}"`}` : ''}${args.interactive ? ' interactive' : ''}${args.selectable ? ' selectable' : ''}${args.loading ? ' loading' : ''}>\n  Contenido de la tarjeta.\n  <div slot="footer"><jv-button size="sm">Acción</jv-button></div>\n</jv-card>`,
     props: [
       { name: 'variant', type: 'surface | outline | plain | alt | accent | primary', defaultVal: 'surface', description: 'Estilo. outline no lleva sombra; plain, ni sombra ni borde.' },
+      { name: 'image / image-alt', type: 'string', defaultVal: "''", description: 'Dirección de la imagen y qué se ve en ella.' },
+      { name: 'image-position', type: 'top | start | end', defaultVal: 'top', description: 'Arriba o a un lado.' },
+      { name: 'image-ratio', type: 'string', defaultVal: '16/9', description: 'Proporción de la imagen de arriba.' },
       { name: 'padding', type: 'none | sm | md | lg', defaultVal: 'md', description: 'Relleno interior del cuerpo.' },
       { name: 'interactive', type: 'boolean', defaultVal: 'false', description: 'Toda la tarjeta es un botón, también con teclado.' },
       { name: 'href / target', type: 'string', defaultVal: "''", description: 'Toda la tarjeta es un enlace.' },
@@ -72,7 +83,7 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     ],
     slots: [
       { name: '(default)', description: 'Cuerpo principal.' },
-      { name: 'media', description: 'Imagen a todo el ancho, arriba.' },
+      { name: 'media', description: 'Para otra cosa que no sea una imagen: un jv-carousel, un vídeo…' },
       { name: 'header / header-actions', description: 'Cabecera personalizada y acciones a la derecha.' },
       { name: 'footer', description: 'Pie con separación superior.' },
     ],

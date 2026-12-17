@@ -1,13 +1,82 @@
-import { addDays, addMonths, isIsoDate, monthGrid, weekday, type IsoDate } from '../../utils/dates.js';
+import { addDays, addMonths, dayOf, isIsoDate, monthGrid, monthOf, weekday, yearOf, type IsoDate } from '../../utils/dates.js';
 
-export type JvSchedulerView = 'month' | 'week' | 'workweek' | 'day' | 'agenda';
+/** Las `timeline-*` tienen una fila por cada elemento de `resources`. */
+export type JvSchedulerView =
+  | 'month'
+  | 'week'
+  | 'workweek'
+  | 'day'
+  | 'agenda'
+  | 'timeline-day'
+  | 'timeline-week'
+  | 'timeline-month';
 
 export type JvSchedulerColor = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+
+/** Clase de evento: vacaciones, guardia, mantenimiento… Se ve en la leyenda y se elige en el formulario. */
+export interface JvSchedulerType {
+  id: string;
+  label: string;
+  color?: JvSchedulerColor;
+  icon?: string;
+}
+
+/** Lo que tiene su propia fila en las vistas `timeline-*`: un servicio, una persona, una sala… */
+export interface JvSchedulerResource {
+  id: string;
+  title: string;
+  subtitle?: string;
+  /** Los que comparten grupo se muestran juntos, bajo su nombre. */
+  group?: string;
+  /** Icono o imagen. Sin ninguno, las iniciales. */
+  icon?: string;
+  image?: string;
+  /** Color de sus eventos, si ni el evento ni su tipo tienen uno. */
+  color?: JvSchedulerColor;
+  description?: string;
+  /** Su configuración: se ve al pulsar su nombre. */
+  details?: { label: string; value: string }[];
+  /** Lo que necesite tu aplicación. */
+  data?: unknown;
+}
+
+export interface JvSchedulerRepeat {
+  every: 'day' | 'week' | 'month' | 'year';
+  /** Cada cuántos días, semanas… Por defecto, 1. */
+  interval?: number;
+  /** Con `week`, días de la semana: de 0 (domingo) a 6 (sábado). Por defecto, el del comienzo. */
+  days?: number[];
+  /** Último día, incluido (`AAAA-MM-DD`). */
+  until?: string;
+  /** Días en los que no se repite. */
+  except?: string[];
+}
+
+/** Campo propio del formulario. Su valor se guarda en `event.data[key]`. */
+export interface JvSchedulerField {
+  key: string;
+  label: string;
+  type?: 'text' | 'textarea' | 'number' | 'select' | 'switch' | 'date' | 'time';
+  /** Para `select`. */
+  options?: { value: string; label: string }[];
+  required?: boolean;
+  placeholder?: string;
+}
+
+/** Campos del formulario que ya trae el calendario. */
+export type JvSchedulerBuiltInField = 'repeat' | 'location' | 'description' | 'color';
 
 export interface JvSchedulerEvent {
   /** Único y obligatorio. A los que crea el usuario se lo pone el calendario. */
   id: string;
+  /** Puede ir vacío si tiene `type`: se muestra el nombre del tipo. */
   title: string;
+  /** `id` de uno de `types`. */
+  type?: string;
+  /** `id` de uno de `resources`. Sin él, el evento es de todos. */
+  resource?: string;
+  /** Con qué frecuencia se repite. `start` y `end` son los de la primera vez. */
+  repeat?: JvSchedulerRepeat;
   /**
    * `2026-12-24T09:30` (hora local) o `2026-12-24` si dura todo el día. Si lleva zona horaria
    * (`…Z`, `…+02:00`), se muestra en la hora del usuario.
@@ -16,6 +85,7 @@ export interface JvSchedulerEvent {
   /** Igual que `start`. En los de todo el día es el último día, incluido. Por defecto, 30 minutos o un día. */
   end?: string;
   allDay?: boolean;
+  /** Por defecto, el de su tipo o el de su recurso. */
   color?: JvSchedulerColor;
   location?: string;
   description?: string;
@@ -59,10 +129,37 @@ export interface SchedulerItem {
   start: number;
   end: number;
   allDay: boolean;
+  /** `id` del recurso, o vacío. */
+  resource: string;
+  /** Identifica el bloque al pintar: un evento que se repite tiene varios. */
+  key: unknown;
+  /** Día de esta repetición, si el evento se repite. */
+  date?: IsoDate;
 }
 
-/** Interpreta los eventos y los ordena. Los que no tienen una fecha válida se descartan. */
-export function toItems(events: readonly JvSchedulerEvent[]): SchedulerItem[] {
+const monthsBetween = (a: IsoDate, b: IsoDate) => (yearOf(b) - yearOf(a)) * 12 + monthOf(b) - monthOf(a);
+const daysBetween = (a: IsoDate, b: IsoDate) => (Date.parse(b) - Date.parse(a)) / 86_400_000;
+const mondayOf = (d: IsoDate) => addDays(d, -((weekday(d) + 6) % 7));
+
+/** True si el evento que empezó en `first` se repite el día `d`. */
+export function repeatsOn(repeat: JvSchedulerRepeat, first: IsoDate, d: IsoDate): boolean {
+  if (d < first || (repeat.until && d > repeat.until) || repeat.except?.includes(d)) return false;
+  const interval = Math.max(1, Math.floor(repeat.interval ?? 1) || 1);
+  if (repeat.every === 'day') return daysBetween(first, d) % interval === 0;
+  if (repeat.every === 'week') {
+    const days = repeat.days?.length ? repeat.days : [weekday(first)];
+    return days.includes(weekday(d)) && (daysBetween(mondayOf(first), mondayOf(d)) / 7) % interval === 0;
+  }
+  // El día 31, en los meses que no lo tienen, pasa al último.
+  const months = monthsBetween(first, d);
+  return months % (interval * (repeat.every === 'year' ? 12 : 1)) === 0 && dayOf(addMonths(first, months)) === dayOf(d);
+}
+
+/**
+ * Interpreta los eventos y los ordena. Los que no tienen una fecha válida se descartan. Con `days`,
+ * los que se repiten aparecen una vez por cada repetición que se ve en esos días.
+ */
+export function toItems(events: readonly JvSchedulerEvent[], days?: readonly IsoDate[]): SchedulerItem[] {
   const items: SchedulerItem[] = [];
   for (const event of events) {
     const allDay = event.allDay ?? !/\d[T ]\d/.test(event.start ?? '');
@@ -71,7 +168,19 @@ export function toItems(events: readonly JvSchedulerEvent[]): SchedulerItem[] {
     const end = toMinutes(allDay ? event.end?.slice(0, 10) : event.end);
     const minimum = start + (allDay ? DAY : 30);
     const given = end === null ? minimum : end + (allDay ? DAY : 0);
-    items.push({ event, start, end: given > start ? given : minimum, allDay });
+    const item = { event, start, end: given > start ? given : minimum, allDay, resource: event.resource ?? '', key: event };
+    if (!event.repeat || !days?.length) {
+      items.push(item);
+      continue;
+    }
+    const first = dayAt(start);
+    // Empieza antes de los días visibles si lo que dura llega hasta ellos.
+    const from = addDays(days[0], -Math.ceil((item.end - start) / DAY));
+    for (let d = from > first ? from : first; d <= days[days.length - 1]; d = addDays(d, 1)) {
+      if (!repeatsOn(event.repeat, first, d)) continue;
+      const shift = daysBetween(first, d) * DAY;
+      items.push({ ...item, start: start + shift, end: item.end + shift, key: `${event.id} ${d}`, date: d });
+    }
   }
   return items.sort((a, b) => a.start - b.start || b.end - a.end);
 }
@@ -102,7 +211,11 @@ const AGENDA_DAYS = 30;
 /** Días que se ven en cada vista. */
 export function visibleDays(view: JvSchedulerView, date: IsoDate, firstDay: number): IsoDate[] {
   const run = (from: IsoDate, count: number) => Array.from({ length: count }, (_, i) => addDays(from, i));
-  if (view === 'day') return [date];
+  if (view === 'day' || view === 'timeline-day') return [date];
+  if (view === 'timeline-month') {
+    const first = `${date.slice(0, 8)}01`;
+    return run(first, daysBetween(first, addMonths(first, 1)));
+  }
   if (view === 'agenda') return run(date, AGENDA_DAYS);
   if (view === 'month') {
     const grid = monthGrid(date, firstDay);
@@ -112,12 +225,13 @@ export function visibleDays(view: JvSchedulerView, date: IsoDate, firstDay: numb
     return grid.slice(0, weeks.length * 7);
   }
   const start = addDays(date, -((weekday(date) - firstDay + 7) % 7));
-  return view === 'week' ? run(start, 7) : run(addDays(start, (1 - firstDay + 7) % 7), 5);
+  return view !== 'workweek' ? run(start, 7) : run(addDays(start, (1 - firstDay + 7) % 7), 5);
 }
 
 export function moveDate(view: JvSchedulerView, date: IsoDate, direction: 1 | -1): IsoDate {
-  if (view === 'month') return addMonths(date, direction);
-  return addDays(date, direction * { day: 1, week: 7, workweek: 7, agenda: AGENDA_DAYS }[view]);
+  if (view === 'month' || view === 'timeline-month') return addMonths(date, direction);
+  if (view === 'agenda') return addDays(date, direction * AGENDA_DAYS);
+  return addDays(date, direction * (view === 'day' || view === 'timeline-day' ? 1 : 7));
 }
 
 /** Barra horizontal de un evento en una fila de días. */
