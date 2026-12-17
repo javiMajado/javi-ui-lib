@@ -2,7 +2,7 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [0.10.0] — 2026-12-17
 
 ### Añadido
 - **`jv-scheduler` sirve para cualquier calendario**, no solo reuniones:
@@ -157,6 +157,7 @@ Primera versión publicada como **`jv-ui-kit`** (antes `@javimajado1/jv-ui`). Pa
 
 - Primera versión: 20 componentes (botones, formularios, tarjetas, modal, drawer, pestañas, acordeón, alertas y toasts, tooltip, dropdown, tabla), design tokens con modo claro y oscuro y helpers para Angular.
 
+[0.10.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.10.0
 [0.9.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.9.0
 [0.8.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.8.0
 [0.7.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.7.0
