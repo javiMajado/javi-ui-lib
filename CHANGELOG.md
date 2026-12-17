@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+- **[Web con todos los componentes](https://javimajado.github.io/javi-ui-lib/)**, con ejemplos que se pueden modificar.
+
 ## [0.7.0] — 2026-12-16
 
 ### Añadido

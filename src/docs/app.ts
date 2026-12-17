@@ -1,3 +1,4 @@
+import { version } from '../../package.json';
 import { LitElement, css, html, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { baseStyles } from '../styles/shared.js';
@@ -311,7 +312,7 @@ export class JvDocsApp extends LitElement {
       <aside class="sidebar">
         <div class="logo">
           <h1 class="logo-title">jv-ui-kit</h1>
-          <jv-badge variant="primary" size="sm">v0.1.0</jv-badge>
+          <jv-badge variant="primary" size="sm">v${version}</jv-badge>
         </div>
 
         <jv-input

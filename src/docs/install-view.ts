@@ -1,3 +1,4 @@
+import { version } from '../../package.json';
 import { LitElement, css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { baseStyles } from '../styles/shared.js';
@@ -100,9 +101,9 @@ export class JvDocsInstall extends LitElement {
   }
 
   render() {
-    const packCmd = `npm run pack:lib\n# En tu proyecto web:\nnpm install ../ui-javi-lib/jv-ui-kit-0.3.0.tgz`;
+    const npmCmd = `npm install jv-ui-kit\n\n# Opcional: tu agente de IA sabrá usar la librería\nnpx jv-ui-kit init`;
+    const packCmd = `npm run pack:lib\n# En tu proyecto web:\nnpm install ../ui-javi-lib/jv-ui-kit-${version}.tgz`;
     const linkCmd = `# En ui-javi-lib:\nnpm run build && npm link\n\n# En tu web:\nnpm link jv-ui-kit`;
-    const gitCmd = `npm install git+https://github.com/javiMajado/javi-ui-lib.git#v0.1.0`;
 
     const angularStyles = `@import 'jv-ui-kit/tokens.css';\n@import 'jv-ui-kit/fonts.css'; /* Inter y JetBrains Mono autoalojadas (opcional) */`;
     const angularMain = `import 'jv-ui-kit';`;
@@ -179,11 +180,15 @@ toggleTheme();
       </div>
 
       <jv-card title="1. Instalar el paquete en tu proyecto" subtitle="Elige el método según tu flujo de trabajo">
-        <jv-tabs value="tgz">
+        <jv-tabs value="npm">
+          <jv-tab slot="tab" name="npm">npm</jv-tab>
           <jv-tab slot="tab" name="tgz">Paquete local (.tgz)</jv-tab>
           <jv-tab slot="tab" name="link">Desarrollo en vivo (npm link)</jv-tab>
-          <jv-tab slot="tab" name="git">Repositorio Git</jv-tab>
 
+          <jv-tab-panel name="npm">
+            <p class="step-desc">La forma habitual. También con <code>pnpm add</code> o <code>yarn add</code>:</p>
+            ${this.renderCodeBlock('Terminal', npmCmd)}
+          </jv-tab-panel>
           <jv-tab-panel name="tgz">
             <p class="step-desc">Genera un archivo instalable en local sin necesidad de publicar en npm:</p>
             ${this.renderCodeBlock('Terminal', packCmd)}
@@ -191,10 +196,6 @@ toggleTheme();
           <jv-tab-panel name="link">
             <p class="step-desc">Ideal si quieres editar componentes en <code>ui-javi-lib</code> y ver cambios en tu web al instante:</p>
             ${this.renderCodeBlock('Terminal', linkCmd)}
-          </jv-tab-panel>
-          <jv-tab-panel name="git">
-            <p class="step-desc">Instala una versión etiquetada directamente desde GitHub/GitLab:</p>
-            ${this.renderCodeBlock('Terminal', gitCmd)}
           </jv-tab-panel>
         </jv-tabs>
       </jv-card>

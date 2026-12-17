@@ -14,6 +14,8 @@ Funcionan igual en Angular, React, Vue o HTML sin framework.
 [![TypeScript](https://img.shields.io/badge/tipos-TypeScript-2563eb)](https://www.npmjs.com/package/jv-ui-kit)
 [![Lit](https://img.shields.io/badge/Web%20Components-Lit%203-4338ca)](https://lit.dev)
 
+**[🔎 Ver todos los componentes en vivo](https://javimajado.github.io/javi-ui-lib/)**
+
 [Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Componentes](#componentes) · [Frameworks](#uso-con-frameworks) · [Gráficos](#gráficos) · [Temas](#temas-y-personalización) · [Agentes de IA](#uso-con-agentes-de-ia) · [Idioma](#idioma) · [Guía completa](https://github.com/javiMajado/javi-ui-lib/blob/main/docs/GUIA_INSTALACION.md)
 
 </div>
@@ -372,7 +374,7 @@ import 'jv-ui-kit';
 <jv-button variant="primary">Hola mundo</jv-button>
 ```
 
-jsDelivr resuelve las dependencias (`lit`, `lucide`) automáticamente. En producción, fija la versión exacta (`jv-ui-kit@0.3.0`).
+jsDelivr resuelve las dependencias (`lit`, `lucide`) automáticamente. En producción, fija la versión exacta (`jv-ui-kit@0.7.0`).
 
 </details>
 
