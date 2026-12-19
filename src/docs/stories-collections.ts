@@ -1,6 +1,8 @@
 import { html } from 'lit';
 import type { JvCommand, JvCommandItem } from '../components/command/jv-command.js';
 import type { JvKanbanCard, JvKanbanColumn } from '../components/kanban/jv-kanban.js';
+import type { JvOrgNode } from '../components/org-chart/jv-org-chart.js';
+import type { JvRelationColumn, JvRelationLink, JvRelationNode } from '../components/relation-map/jv-relation-map.js';
 import type { JvPopover } from '../components/popover/jv-popover.js';
 import type { JvTreeItem } from '../components/tree/jv-tree.js';
 import { addDays, todayIso } from '../utils/dates.js';
@@ -13,6 +15,139 @@ const box = (content: unknown, width = '360px') => html`<div style="width:100%;m
 const FIELD_PROPS = [
   { name: 'label / hint / error', type: 'string', defaultVal: "''", description: 'Etiqueta, ayuda y error del campo.' },
   { name: 'name / required / disabled', type: 'string / boolean', defaultVal: '—', description: 'Integración con el formulario.' },
+];
+
+const PEOPLE: JvOrgNode[] = [
+  {
+    id: 'ceo', name: 'Lucía Ortega', title: 'Dirección general', color: 'primary',
+    children: [
+      {
+        id: 'cto', name: 'Marcos Peña', title: 'Tecnología',
+        children: [
+          { id: 'front', name: 'Ana Ruiz', title: 'Front-end' },
+          { id: 'back', name: 'Leo Vidal', title: 'Back-end' },
+          { id: 'qa', name: 'Sara Méndez', title: 'Calidad' },
+        ],
+      },
+      {
+        id: 'cfo', name: 'Elena Soto', title: 'Finanzas',
+        children: [
+          { id: 'cont', name: 'Pablo Ríos', title: 'Contabilidad' },
+          { id: 'comp', name: 'Irene Gil', title: 'Compras' },
+        ],
+      },
+      {
+        id: 'coo', name: 'Jorge Lara', title: 'Operaciones',
+        children: [
+          { id: 'log', name: 'Nora Vega', title: 'Logística' },
+          { id: 'at', name: 'Raúl Cano', title: 'Atención al cliente' },
+        ],
+      },
+    ],
+  },
+];
+
+const UNITS: JvOrgNode[] = [
+  {
+    id: 'sede', name: 'Sede central', title: 'Madrid', icon: 'building-2', badge: 240, color: 'primary',
+    description: 'Dirección, servicios comunes y el área técnica.',
+    children: [
+      {
+        id: 'prod', name: 'Producto', icon: 'layers', badge: 64, color: 'info',
+        description: 'Diseño, desarrollo y calidad de la plataforma.',
+        children: [
+          { id: 'diseno', name: 'Diseño', badge: 9 },
+          { id: 'plataforma', name: 'Plataforma', badge: 31 },
+          { id: 'datos', name: 'Datos', badge: 12 },
+        ],
+      },
+      {
+        id: 'com', name: 'Comercial', icon: 'briefcase', badge: 48, color: 'success',
+        description: 'Ventas, preventa y cuentas clave.',
+        children: [
+          { id: 'norte', name: 'Zona norte', badge: 18 },
+          { id: 'sur', name: 'Zona sur', badge: 22 },
+        ],
+      },
+      {
+        id: 'sop', name: 'Soporte', icon: 'life-buoy', badge: 35, color: 'warning',
+        description: 'Atención a clientes en tres turnos.',
+      },
+    ],
+  },
+];
+
+const SERVICES: JvOrgNode[] = [
+  {
+    id: 'gw', name: 'API Gateway', data: { status: 'ok', latency: 42 },
+    children: [
+      { id: 'auth', name: 'Autenticación', data: { status: 'ok', latency: 18 } },
+      {
+        id: 'orders', name: 'Pedidos', data: { status: 'warn', latency: 310 },
+        children: [
+          { id: 'pay', name: 'Pagos', data: { status: 'ok', latency: 95 } },
+          { id: 'stock', name: 'Inventario', data: { status: 'down', latency: 0 } },
+        ],
+      },
+      { id: 'search', name: 'Búsqueda', data: { status: 'ok', latency: 64 } },
+    ],
+  },
+];
+
+const SERVICE_STATUS: Record<string, [string, string]> = {
+  ok: ['success', 'En marcha'],
+  warn: ['warning', 'Lento'],
+  down: ['danger', 'Caído'],
+};
+
+const renderService = (node: JvOrgNode) => {
+  const { status, latency } = node.data as { status: string; latency: number };
+  const [variant, text] = SERVICE_STATUS[status];
+  return html`<div style="display:grid;gap:.375rem;padding:.625rem .75rem;">
+    <strong style="font-size:.875rem;">${node.name}</strong>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;">
+      <jv-badge variant=${variant}>${text}</jv-badge>
+      <span style="font-size:.75rem;color:var(--jv-ink-muted);">${latency ? `${latency} ms` : '—'}</span>
+    </div>
+  </div>`;
+};
+
+const ORG_DATA: Record<string, JvOrgNode[]> = { Personas: PEOPLE, Departamentos: UNITS, 'Contenido propio': SERVICES };
+
+const REL_COLUMNS: JvRelationColumn[] = [
+  { id: 'sedes', title: 'Sedes' },
+  { id: 'plataformas', title: 'Plataformas' },
+  { id: 'servicios', title: 'Servicios' },
+];
+
+const REL_NODES: JvRelationNode[] = [
+  { id: 'mad', column: 'sedes', name: 'Madrid', title: 'Sede central', icon: 'building-2', badge: 240 },
+  { id: 'bcn', column: 'sedes', name: 'Barcelona', title: 'Oficina', icon: 'building-2', badge: 85 },
+  { id: 'svq', column: 'sedes', name: 'Sevilla', title: 'Oficina', icon: 'building-2', badge: 40 },
+  { id: 'aws', column: 'plataformas', name: 'AWS', title: 'eu-west-1', icon: 'cloud', color: 'warning' },
+  { id: 'azure', column: 'plataformas', name: 'Azure', title: 'West Europe', icon: 'cloud', color: 'info' },
+  { id: 'cpd', column: 'plataformas', name: 'CPD propio', title: 'Madrid', icon: 'server', color: 'neutral' },
+  { id: 'crm', column: 'servicios', name: 'CRM', title: 'Ventas y clientes' },
+  { id: 'erp', column: 'servicios', name: 'ERP', title: 'Finanzas y compras' },
+  { id: 'web', column: 'servicios', name: 'Web pública', title: 'Marketing' },
+  { id: 'bi', column: 'servicios', name: 'Analítica', title: 'Informes y datos' },
+  { id: 'mail', column: 'servicios', name: 'Correo', title: 'Toda la empresa' },
+];
+
+const REL_LINKS: JvRelationLink[] = [
+  { from: 'mad', to: 'aws' },
+  { from: 'mad', to: 'cpd' },
+  { from: 'mad', to: 'azure' },
+  { from: 'bcn', to: 'aws' },
+  { from: 'bcn', to: 'azure' },
+  { from: 'svq', to: 'azure' },
+  { from: 'aws', to: 'crm' },
+  { from: 'aws', to: 'web' },
+  { from: 'aws', to: 'bi' },
+  { from: 'azure', to: 'mail' },
+  { from: 'azure', to: 'bi', dashed: true, label: 'réplica' },
+  { from: 'cpd', to: 'erp' },
+  { from: 'cpd', to: 'crm', dashed: true, label: 'respaldo' },
 ];
 
 /** Fijos: un array nuevo en cada render devolvería los tiradores a su sitio. */
@@ -349,6 +484,115 @@ const REST: ComponentStory[] = [
       { name: 'jv-select', detail: '{ id, item }', description: 'Al elegir.' },
       { name: 'jv-change', detail: '{ checked }', description: 'Al marcar o desmarcar.' },
       { name: 'jv-toggle', detail: '{ id, open, item }', description: 'Al desplegar o plegar.' },
+    ],
+    slots: [],
+  },
+  {
+    id: 'org-chart',
+    tag: 'jv-org-chart',
+    title: 'Organigrama',
+    category: 'Feedback y Navegación',
+    description: 'Cualquier jerarquía con líneas, de arriba abajo o de izquierda a derecha: personas, sedes, plataformas, servicios… o tarjetas con tu propio contenido.',
+    controls: [
+      { key: 'data', label: 'Ejemplo', type: 'select', options: Object.keys(ORG_DATA) },
+      { key: 'orientation', label: 'Orientation', type: 'select', options: ['vertical', 'horizontal'] },
+      { key: 'collapsible', label: 'Collapsible', type: 'boolean' },
+      { key: 'stackLeaves', label: 'Stack leaves', type: 'boolean' },
+      { key: 'compact', label: 'Compact', type: 'boolean' },
+      { key: 'controls', label: 'Controls', type: 'boolean' },
+    ],
+    defaultArgs: { data: 'Personas', orientation: 'vertical', collapsible: true, stackLeaves: false, compact: false, controls: true },
+    renderPreview: (args, updateArg, log) =>
+      html`<div style="width:100%;">
+        <jv-org-chart
+          style="--jv-org-chart-height:460px;"
+          .nodes=${ORG_DATA[args.data as string] ?? PEOPLE}
+          .renderNode=${args.data === 'Contenido propio' ? renderService : undefined}
+          ?avatars=${args.data === 'Personas'}
+          orientation=${args.orientation as string}
+          ?collapsible=${Boolean(args.collapsible)}
+          ?stack-leaves=${Boolean(args.stackLeaves)}
+          ?compact=${Boolean(args.compact)}
+          ?controls=${Boolean(args.controls)}
+          selected=${(args.selected as string) ?? ''}
+          @jv-select=${(e: CustomEvent) => {
+            updateArg('selected', e.detail.id);
+            log('jv-select', { id: e.detail.id });
+          }}
+          @jv-toggle=${(e: CustomEvent) => log('jv-toggle', { id: e.detail.id, open: e.detail.open })}
+        ></jv-org-chart>
+      </div>`,
+    getCode: (args, lang) => {
+      const flags = `${args.orientation === 'horizontal' ? ' orientation="horizontal"' : ''}${flag('collapsible', args.collapsible)}${flag('stack-leaves', args.stackLeaves)}${flag('compact', args.compact)}${flag('controls', args.controls)}`;
+      return lang === 'angular'
+        ? `<jv-org-chart${flags} [nodes]="equipo" [selected]="elegido"\n  (jv-select)="elegido = $any($event).detail.id"></jv-org-chart>`
+        : `<jv-org-chart id="equipo"${flags}></jv-org-chart>\n\n<script type="module">\n  equipo.nodes = [\n    { id: 'sede', name: 'Sede central', title: 'Madrid', icon: 'building-2', badge: 240,\n      description: 'Dirección y servicios comunes.', children: [\n        { id: 'producto', name: 'Producto', badge: 64 },\n        { id: 'comercial', name: 'Comercial', badge: 48 },\n      ] },\n  ];\n  // Contenido propio en cada tarjeta:\n  // equipo.renderNode = (node) => miElemento(node);\n</script>`;
+    },
+    props: [
+      { name: 'nodes', type: 'JvOrgNode[]', defaultVal: '[]', description: 'id, name, title, description, avatar, icon, badge, color, children y data.' },
+      { name: 'renderNode', type: '(node) => contenido', defaultVal: '—', description: 'Contenido propio de cada tarjeta: un nodo del DOM o una plantilla.' },
+      { name: 'avatars', type: 'boolean', defaultVal: 'false', description: 'Iniciales en los nodos sin foto ni icono.' },
+      { name: 'selected', type: 'string', defaultVal: "''", description: 'Tarjeta elegida.' },
+      { name: 'collapsible / collapsed / depth', type: 'boolean / string[] / number', defaultVal: 'false / [] / 0', description: 'Plegar ramas, las plegadas y niveles visibles al cargar.' },
+      { name: 'orientation', type: "'vertical' | 'horizontal'", defaultVal: "'vertical'", description: 'De arriba abajo o de izquierda a derecha.' },
+      { name: 'stack-leaves', type: 'boolean', defaultVal: 'false', description: 'En vertical: el último nivel en columna, para ocupar menos ancho.' },
+      { name: 'compact / controls / zoom', type: 'boolean / boolean / number', defaultVal: 'false / false / 1', description: 'Tarjetas pequeñas, botones de zoom y escala (0.5–1.25).' },
+    ],
+    events: [
+      { name: 'jv-select', detail: '{ id, node }', description: 'Al elegir una tarjeta.' },
+      { name: 'jv-toggle', detail: '{ id, open, node }', description: 'Al plegar o desplegar una rama.' },
+      { name: 'jv-zoom', detail: '{ zoom }', description: 'Al cambiar la escala.' },
+    ],
+    slots: [],
+  },
+  {
+    id: 'relation-map',
+    tag: 'jv-relation-map',
+    title: 'Mapa de relaciones',
+    category: 'Feedback y Navegación',
+    description: 'Elementos en columnas con relaciones n-n (sedes, plataformas, servicios…): resalta los caminos de cada uno y ordena las columnas para que se crucen menos líneas.',
+    controls: [
+      { key: 'ordering', label: 'Ordering', type: 'select', options: ['auto', 'none'] },
+      { key: 'isolate', label: 'Isolate', type: 'boolean' },
+      { key: 'compact', label: 'Compact', type: 'boolean' },
+    ],
+    defaultArgs: { ordering: 'auto', isolate: false, compact: false },
+    renderPreview: (args, updateArg, log) =>
+      html`<div style="width:100%;">
+        <jv-relation-map
+          label="Infraestructura"
+          .columns=${REL_COLUMNS}
+          .nodes=${REL_NODES}
+          .links=${REL_LINKS}
+          ordering=${args.ordering as string}
+          ?isolate=${Boolean(args.isolate)}
+          ?compact=${Boolean(args.compact)}
+          selected=${(args.selected as string) ?? ''}
+          @jv-select=${(e: CustomEvent) => {
+            updateArg('selected', e.detail.id);
+            log('jv-select', { id: e.detail.id, upstream: e.detail.upstream, downstream: e.detail.downstream });
+          }}
+          @jv-link-click=${(e: CustomEvent) => log('jv-link-click', { from: e.detail.link.from, to: e.detail.link.to })}
+        ></jv-relation-map>
+      </div>`,
+    getCode: (args, lang) => {
+      const flags = `${args.ordering === 'none' ? ' ordering="none"' : ''}${flag('isolate', args.isolate)}${flag('compact', args.compact)}`;
+      return lang === 'angular'
+        ? `<jv-relation-map${flags} [columns]="columnas" [nodes]="elementos" [links]="relaciones"\n  [selected]="elegido" (jv-select)="elegido = $any($event).detail.id"></jv-relation-map>`
+        : `<jv-relation-map id="mapa"${flags}></jv-relation-map>\n\n<script type="module">\n  mapa.columns = [\n    { id: 'sedes', title: 'Sedes' },\n    { id: 'plataformas', title: 'Plataformas' },\n    { id: 'servicios', title: 'Servicios' },\n  ];\n  mapa.nodes = [\n    { id: 'mad', column: 'sedes', name: 'Madrid', icon: 'building-2' },\n    { id: 'aws', column: 'plataformas', name: 'AWS' },\n    { id: 'azure', column: 'plataformas', name: 'Azure' },\n    { id: 'crm', column: 'servicios', name: 'CRM' },\n  ];\n  mapa.links = [\n    { from: 'mad', to: 'aws' },\n    { from: 'mad', to: 'azure' },\n    { from: 'aws', to: 'crm' },\n    { from: 'azure', to: 'crm', dashed: true, label: 'respaldo' },\n  ];\n  mapa.addEventListener('jv-select', (e) => console.log(e.detail.downstream));\n</script>`;
+    },
+    props: [
+      { name: 'columns', type: 'JvRelationColumn[]', defaultVal: '[]', description: 'id y title, de izquierda a derecha.' },
+      { name: 'nodes', type: 'JvRelationNode[]', defaultVal: '[]', description: 'id, column y los campos de tarjeta de jv-org-chart (name, title, description, icon, badge, color…).' },
+      { name: 'links', type: 'JvRelationLink[]', defaultVal: '[]', description: 'from, to, label, color, dashed y data. Pueden saltarse columnas.' },
+      { name: 'selected', type: 'string', defaultVal: "''", description: 'Elemento elegido: resalta sus caminos.' },
+      { name: 'ordering', type: "'auto' | 'none'", defaultVal: "'auto'", description: 'Reordenar para cruzar menos líneas o respetar el orden de nodes.' },
+      { name: 'isolate', type: 'boolean', defaultVal: 'false', description: 'Con un elemento elegido, oculta lo que no tiene que ver.' },
+      { name: 'renderNode / avatars / compact', type: 'función / boolean / boolean', defaultVal: '— / false / false', description: 'Como en jv-org-chart.' },
+    ],
+    events: [
+      { name: 'jv-select', detail: '{ id, node, upstream, downstream }', description: 'Al elegir o quitar la elección (id vacío). upstream y downstream: ids relacionados.' },
+      { name: 'jv-link-click', detail: '{ link, index }', description: 'Al pulsar una línea.' },
     ],
     slots: [],
   },

@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [1.3.0] — 2026-12-19
+
+### Añadido
+- **`jv-org-chart`**: organigrama genérico con líneas entre niveles, de arriba abajo o de izquierda a derecha (`orientation="horizontal"`), para cualquier jerarquía: personas, departamentos, sedes, plataformas, servicios… Cada nodo es una tarjeta con nombre, subtítulo, descripción, badge, franja de color y, opcionalmente, foto, iniciales (`avatars`) o icono. `renderNode` permite poner contenido propio en cada tarjeta. Plegado por ramas (`collapsible`, `depth`), último nivel en columna (`stack-leaves`), zoom con ajuste al ancho, selección y navegación con teclado.
+- **`jv-relation-map`**: mapa de relaciones n-n entre columnas (por ejemplo sedes → plataformas → servicios), para cuando un elemento depende de varios y no solo de uno. Las columnas se definen con su título, cada elemento dice en cuál va y las relaciones pueden saltarse columnas, llevar texto, color o ir discontinuas. Ordena cada columna para que se crucen menos líneas (`ordering`), resalta los caminos de un elemento al pasar por encima o elegirlo, `isolate` oculta lo que no tiene que ver y avisa con `jv-select` (con lo relacionado por delante y por detrás) y `jv-link-click`. Usa las mismas tarjetas que `jv-org-chart`.
+
 ## [1.2.0] — 2026-12-19
 
 ### Añadido
@@ -196,6 +202,7 @@ Primera versión publicada como **`jv-ui-kit`** (antes `@javimajado1/jv-ui`). Pa
 
 - Primera versión: 20 componentes (botones, formularios, tarjetas, modal, drawer, pestañas, acordeón, alertas y toasts, tooltip, dropdown, tabla), design tokens con modo claro y oscuro y helpers para Angular.
 
+[1.3.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.3.0
 [1.2.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.2.0
 [1.1.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.1.0
 [1.0.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.0.0

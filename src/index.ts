@@ -84,4 +84,6 @@ export * from './components/paginator/jv-paginator.js';
 export * from './components/scheduler/jv-scheduler.js';
 export * from './components/kanban/jv-kanban.js';
 export * from './components/tree/jv-tree.js';
+export * from './components/org-chart/jv-org-chart.js';
+export * from './components/relation-map/jv-relation-map.js';
 export * from './components/command/jv-command.js';

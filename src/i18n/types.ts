@@ -215,6 +215,24 @@ export interface JvStrings {
     cancelled: string;
   };
   tree: { label: string; empty: string };
+  relationMap: {
+    label: string;
+    empty: string;
+    emptyColumn: string;
+    links: (incoming: number, outgoing: number) => string;
+  };
+  orgChart: {
+    label: string;
+    empty: string;
+    expand: (name: string) => string;
+    collapse: (name: string) => string;
+    reports: (count: number) => string;
+    zoom: string;
+    zoomIn: string;
+    zoomOut: string;
+    reset: string;
+    fit: string;
+  };
   command: { label: string; placeholder: string };
   splitter: { label: string };
   paginator: {

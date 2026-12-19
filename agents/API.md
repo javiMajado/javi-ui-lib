@@ -6,7 +6,7 @@ Es una referencia para consultar, no para leer entera: busca `## jv-…` o el no
 
 Cada prop aparece como `nombre: tipo = valor por defecto`. El atributo HTML se llama igual salvo que se indique otro. «Solo propiedad» significa que no se puede escribir en el HTML: se asigna desde código o con el enlace del framework. Todos los eventos son `CustomEvent`, burbujean y atraviesan el Shadow DOM.
 
-**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-carousel`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-color-picker`, `jv-command`, `jv-context-menu`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-listbox`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-otp-input`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-scheduler`, `jv-segmented`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-split-button`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-toolbar`, `jv-tooltip`, `jv-topbar`, `jv-tree`, `jv-tree-select`
+**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-carousel`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-color-picker`, `jv-command`, `jv-context-menu`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-listbox`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-org-chart`, `jv-otp-input`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-relation-map`, `jv-scheduler`, `jv-segmented`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-split-button`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-toolbar`, `jv-tooltip`, `jv-topbar`, `jv-tree`, `jv-tree-select`
 
 ## Campos de formulario
 
@@ -823,6 +823,56 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 
 **Slots:** `prefix`, `suffix`
 
+## jv-org-chart
+
+Organigrama genérico: cualquier jerarquía (personas, departamentos, sedes, plataformas,
+servicios, activos…), con líneas que unen cada tarjeta con las que dependen de ella. De arriba
+abajo por defecto; con `orientation="horizontal"`, de izquierda a derecha, que aprovecha mejor
+el espacio en jerarquías profundas o con muchos hermanos.
+
+- Cada nodo es una tarjeta con nombre, subtítulo, descripción, badge y franja de color. La foto
+  (`avatar`) y el icono son opcionales; `avatars` pone iniciales a quien no tiene foto.
+- `renderNode` sustituye el contenido de la tarjeta por el tuyo (un nodo del DOM o una plantilla).
+  Las líneas, la selección, el plegado y el teclado siguen funcionando igual.
+- Pulsar una tarjeta la elige (`selected`) y avisa con `jv-select`.
+- Con `collapsible`, el botón bajo cada tarjeta pliega o despliega lo que depende de ella; `collapsed` guarda
+  los plegados y `depth` pliega lo que está por debajo de ese nivel al cargar.
+- `stack-leaves` pone en columna los grupos del último nivel, para que no crezca tanto a lo ancho.
+- Si no cabe, se desplaza dentro de su caja; los botones de zoom acercan, alejan o lo ajustan al ancho.
+
+Teclado: flecha abajo baja a los hijos (y los despliega), flecha arriba sube al padre,
+izquierda y derecha pasan entre hermanos, Enter elige y Espacio pliega o despliega. En
+horizontal se giran: derecha va a los hijos, izquierda al padre, arriba y abajo entre hermanos.
+
+**Props**
+
+- `nodes: JvOrgNode[] = []` (solo propiedad) — Raíces del organigrama; normalmente, una.
+- `selected: string` — `id` de la tarjeta elegida.
+- `collapsible: boolean = false` — Permite plegar y desplegar ramas.
+- `collapsed: string[] = []` — `id` de los plegados. Como atributo, separados por comas.
+- `depth: number = 0` — Con `collapsible`: niveles visibles al cargar (0 = todos). Lo de debajo empieza plegado.
+- `orientation: 'vertical' | 'horizontal' = 'vertical'` — Sentido del árbol: de arriba abajo o de izquierda a derecha.
+- `stackLeaves: boolean = false` (atributo `stack-leaves`) — En vertical: los hijos del último nivel, en columna en vez de en fila.
+- `avatars: boolean = false` — Círculo con las iniciales en los nodos sin foto ni icono (organigramas de personas).
+- `compact: boolean = false` — Tarjetas más pequeñas: sin foto ni descripción.
+- `renderNode?: (node: JvOrgNode) => unknown` (solo propiedad) — Contenido propio para cada tarjeta. Devuelve un nodo del DOM, una plantilla de Lit o texto. Si devuelve `undefined`, se usa la tarjeta normal.
+- `zoom: number = 1` — Escala, de 0.5 a 1.25.
+- `controls: boolean = false` — Botones de zoom en la esquina.
+- `label: string` — Nombre para lectores de pantalla.
+
+**Eventos**
+
+- `jv-toggle` — detail: `{ id: string; open: boolean; node: JvOrgNode; }`.
+- `jv-select` — detail: `{ id: string; node: JvOrgNode; }`.
+- `jv-zoom` — detail: `{ zoom: number; }`.
+
+**Métodos**
+
+- `expandAll(): void` — Despliega todo.
+- `collapseAll(): void` — Pliega todo por debajo de las raíces.
+- `reveal(id: string): void` — Despliega lo necesario para ver un nodo, lo enfoca y lo trae a la vista.
+- `fit(): void` — Ajusta la escala para que quepa a lo ancho (sin pasar del 100 %).
+
 ## jv-otp-input
 
 Código de un solo uso (verificación en dos pasos, confirmación por SMS o correo): una casilla por
@@ -1003,6 +1053,47 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 **Eventos**
 
 - `jv-change` — detail: `{ value: number | null; }`.
+
+## jv-relation-map
+
+Mapa de relaciones: elementos repartidos en columnas (por ejemplo Sedes → Plataformas →
+Servicios) con líneas entre ellos. A diferencia de `jv-org-chart`, un elemento puede
+relacionarse con varios de la columna siguiente y recibir de varios de la anterior (n-n), y una
+línea puede saltarse columnas.
+
+- `columns` fija el orden y el título de las columnas; cada elemento de `nodes` dice en cuál va,
+  y `links` une elementos por su `id` (`from` → `to`).
+- Con `ordering="auto"` (por defecto) cada columna se reordena para que se crucen menos líneas;
+  con `"none"` se respeta el orden de `nodes`.
+- Pasar por encima de un elemento, o elegirlo, resalta todos sus caminos hacia delante y hacia
+  atrás y atenúa el resto. Con `isolate`, elegir un elemento oculta lo que no tiene que ver.
+- Las tarjetas son las de `jv-org-chart`: nombre, subtítulo, descripción, badge, color, icono o
+  foto, y `renderNode` para poner contenido propio.
+
+Teclado: arriba y abajo dentro de la columna, izquierda y derecha a la columna de al lado (a un
+elemento relacionado si lo hay), Enter elige y Escape quita la elección.
+
+**Props**
+
+- `columns: JvRelationColumn[] = []` (solo propiedad) — Columnas, de izquierda a derecha.
+- `nodes: JvRelationNode[] = []` (solo propiedad) — Elementos; cada uno con el `id` de su columna.
+- `links: JvRelationLink[] = []` (solo propiedad) — Relaciones entre elementos.
+- `selected: string` — `id` del elemento elegido.
+- `ordering: 'auto' | 'none' = 'auto'` — `auto`: reordena cada columna para cruzar menos líneas. `none`: el orden de `nodes`.
+- `isolate: boolean = false` — Con un elemento elegido, muestra solo lo relacionado con él.
+- `avatars: boolean = false` — Círculo con las iniciales en los elementos sin foto ni icono.
+- `compact: boolean = false` — Tarjetas más pequeñas: sin foto ni descripción.
+- `renderNode?: (node: JvRelationNode) => unknown` (solo propiedad) — Contenido propio para cada tarjeta. Devuelve un nodo del DOM, una plantilla de Lit o texto. Si devuelve `undefined`, se usa la tarjeta normal.
+- `label: string` — Nombre para lectores de pantalla.
+
+**Eventos**
+
+- `jv-select` — detail: `{ id: string; node: JvRelationNode | null; upstream: string[]; downstream: string[]; }`.
+- `jv-link-click` — detail: `{ link: JvRelationLink; index: number; }`.
+
+**Métodos**
+
+- `relayout(): void` — Vuelve a medir y trazar las líneas, por si el contenido de las tarjetas cambió por fuera.
 
 ## jv-scheduler
 
@@ -1723,7 +1814,7 @@ Se importan de `'jv-ui-kit'`.
 
 ## Iconos ya registrados
 
-`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `eye`, `eye-off`, `file`, `image`, `inbox`, `info`, `map-pin`, `menu`, `minus`, `pause`, `pipette`, `play`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
+`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `eye`, `eye-off`, `file`, `image`, `inbox`, `info`, `map-pin`, `maximize-2`, `menu`, `minus`, `pause`, `pipette`, `play`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
 
 ## Variables CSS
 
@@ -2101,12 +2192,91 @@ interface JvNavigateDetail {
 }
 ```
 
+### JvNodeCard
+
+```ts
+interface JvNodeCard {
+  /** Texto principal de la tarjeta. */
+  name: string;
+  /** Subtítulo, bajo el nombre. */
+  title?: string;
+  /** Texto más largo, al pie de la tarjeta (no se muestra con `compact`). */
+  description?: string;
+  /** Foto. Con `avatars`, los que no tienen foto muestran sus iniciales. */
+  avatar?: string;
+  /** Icono en lugar de foto, para departamentos, sedes o servicios. */
+  icon?: string;
+  /** Texto pequeño a la derecha, como una cantidad o un estado. */
+  badge?: string | number;
+  /** Franja de color en la parte superior de la tarjeta. */
+  color?: JvNodeColor;
+  /** Lo que necesite tu aplicación. */
+  data?: unknown;
+}
+```
+
+### JvNodeColor
+
+```ts
+type JvNodeColor = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'neutral';
+```
+
+### JvOrgNode
+
+```ts
+interface JvOrgNode extends JvNodeCard {
+  /** Único en todo el organigrama. */
+  id: string;
+  children?: JvOrgNode[];
+}
+```
+
 ### JvPageChangeDetail
 
 ```ts
 interface JvPageChangeDetail {
   page: number;
   pageSize: number;
+}
+```
+
+### JvRelationColumn
+
+```ts
+interface JvRelationColumn {
+  id: string;
+  /** Encabezado de la columna, como «Sedes» o «Servicios». */
+  title: string;
+}
+```
+
+### JvRelationLink
+
+```ts
+interface JvRelationLink {
+  /** `id` del elemento de origen. */
+  from: string;
+  /** `id` del elemento de destino. */
+  to: string;
+  /** Texto corto sobre la línea. */
+  label?: string;
+  /** Color de la línea. */
+  color?: JvNodeColor;
+  /** Línea discontinua, por ejemplo para una relación de respaldo o prevista. */
+  dashed?: boolean;
+  /** Lo que necesite tu aplicación. */
+  data?: unknown;
+}
+```
+
+### JvRelationNode
+
+```ts
+interface JvRelationNode extends JvNodeCard {
+  /** Único en todo el mapa. */
+  id: string;
+  /** `id` de su columna. */
+  column: string;
 }
 ```
 
@@ -2612,6 +2782,24 @@ interface JvStrings {
     cancelled: string;
   };
   tree: { label: string; empty: string };
+  relationMap: {
+    label: string;
+    empty: string;
+    emptyColumn: string;
+    links: (incoming: number, outgoing: number) => string;
+  };
+  orgChart: {
+    label: string;
+    empty: string;
+    expand: (name: string) => string;
+    collapse: (name: string) => string;
+    reports: (count: number) => string;
+    zoom: string;
+    zoomIn: string;
+    zoomOut: string;
+    reset: string;
+    fit: string;
+  };
   command: { label: string; placeholder: string };
   splitter: { label: string };
   paginator: {

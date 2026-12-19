@@ -78,6 +78,8 @@ Para los colores de la marca, cambia `--jv-primary` (y `--jv-secondary` si hace 
 | Historial de actividad | `jv-timeline` con `jv-timeline-item` |
 | Tareas u oportunidades por estado, que se arrastran | `jv-kanban` |
 | Elementos anidados: carpetas, categorías, permisos | `jv-tree` (`checkable` para marcar) |
+| Organigrama o cualquier jerarquía con líneas (personas, departamentos, sedes, plataformas, servicios) | `jv-org-chart` (`orientation="horizontal"` de izquierda a derecha, `avatars` para personas, `renderNode` para tarjetas propias, `collapsible`) |
+| Relaciones n-n entre columnas (sedes → plataformas → servicios, dependencias): un elemento con varios orígenes o destinos | `jv-relation-map` (`columns`, `nodes` con `column`, `links` `{ from, to }`; `isolate` para ver solo lo relacionado) |
 | Gráfico | `jv-chart`; en miniatura, `jv-sparkline` |
 | Agrupar contenido suelto | `jv-card` (`image` si lleva una foto) |
 | Varias fotos o tarjetas en fila | `jv-carousel`; dentro de una tarjeta, en su slot `media` |
