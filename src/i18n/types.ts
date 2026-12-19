@@ -84,6 +84,18 @@ export interface JvStrings {
     incomplete: (length: number) => string;
   };
   splitButton: { more: string };
+  color: {
+    /** Botón de la muestra, que abre el panel. */
+    open: string;
+    clear: string;
+    area: string;
+    /** Valor de la zona de color para lectores de pantalla, en porcentajes. */
+    areaValue: (saturation: number, brightness: number) => string;
+    hue: string;
+    eyedropper: string;
+    swatches: string;
+    invalid: string;
+  };
   alert: { close: string };
   drawer: { label: string; close: string };
   modal: { close: string; dialog: string };

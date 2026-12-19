@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [1.2.0] — 2026-12-19
+
+### Añadido
+- **`jv-tree-select`**: selector cuyas opciones forman un árbol (departamentos, categorías, ubicaciones). Un elemento o varios con casillas (`multiple`), buscador, `leaf-only` para elegir solo hojas y `show-path` para mostrar el camino. Usa los mismos elementos que `jv-tree`, carga perezosa incluida.
+- **`jv-color-picker`**: selector de color con zona de saturación y brillo, barra de tono, colores predefinidos (`swatches`) y cuentagotas donde el navegador lo admite. El valor es siempre `#rrggbb`.
+
 ## [1.1.0] — 2026-12-19
 
 ### Añadido
@@ -190,6 +196,7 @@ Primera versión publicada como **`jv-ui-kit`** (antes `@javimajado1/jv-ui`). Pa
 
 - Primera versión: 20 componentes (botones, formularios, tarjetas, modal, drawer, pestañas, acordeón, alertas y toasts, tooltip, dropdown, tabla), design tokens con modo claro y oscuro y helpers para Angular.
 
+[1.2.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.2.0
 [1.1.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.1.0
 [1.0.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.0.0
 [0.10.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v0.10.0

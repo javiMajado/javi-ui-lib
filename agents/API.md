@@ -6,11 +6,11 @@ Es una referencia para consultar, no para leer entera: busca `## jv-…` o el no
 
 Cada prop aparece como `nombre: tipo = valor por defecto`. El atributo HTML se llama igual salvo que se indique otro. «Solo propiedad» significa que no se puede escribir en el HTML: se asigna desde código o con el enlace del framework. Todos los eventos son `CustomEvent`, burbujean y atraviesan el Shadow DOM.
 
-**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-carousel`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-command`, `jv-context-menu`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-listbox`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-otp-input`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-scheduler`, `jv-segmented`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-split-button`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-toolbar`, `jv-tooltip`, `jv-topbar`, `jv-tree`
+**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-carousel`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-color-picker`, `jv-command`, `jv-context-menu`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-listbox`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-otp-input`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-scheduler`, `jv-segmented`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-split-button`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-toolbar`, `jv-tooltip`, `jv-topbar`, `jv-tree`, `jv-tree-select`
 
 ## Campos de formulario
 
-Props y métodos comunes a `jv-autocomplete`, `jv-checkbox`, `jv-checkbox-group`, `jv-date-picker`, `jv-file-upload`, `jv-input`, `jv-listbox`, `jv-number-input`, `jv-otp-input`, `jv-radio-group`, `jv-rating`, `jv-segmented`, `jv-select`, `jv-slider`, `jv-switch`, `jv-textarea`, `jv-time-picker`:
+Props y métodos comunes a `jv-autocomplete`, `jv-checkbox`, `jv-checkbox-group`, `jv-color-picker`, `jv-date-picker`, `jv-file-upload`, `jv-input`, `jv-listbox`, `jv-number-input`, `jv-otp-input`, `jv-radio-group`, `jv-rating`, `jv-segmented`, `jv-select`, `jv-slider`, `jv-switch`, `jv-textarea`, `jv-time-picker`, `jv-tree-select`:
 
 - `label: string`
 - `name: string` — Se refleja porque el navegador envía el valor con el atributo `name`.
@@ -369,6 +369,30 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 **Métodos**
 
 - `focus(options?: FocusOptions): void`
+
+## jv-color-picker
+
+Selector de color: el código se escribe en el campo o se elige en el panel, con la zona de
+saturación y brillo, la barra de tono, colores predefinidos (`swatches`) y, en los navegadores
+que lo tienen, el cuentagotas para tomar un color de la pantalla.
+
+`value` es siempre `#rrggbb` en minúsculas, o cadena vacía si no hay color. Al escribir se admite
+también `#abc` o sin almohadilla. Mientras se arrastra emite `jv-input`; al soltar, `jv-change`.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `value: string`
+- `swatches: string[] = []` — Colores predefinidos, en hexadecimal. Como atributo, separados por comas.
+- `placeholder: string = '#000000'`
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `clearable: boolean = false` — Botón para quitar el color.
+
+**Eventos**
+
+- `jv-input` — detail: `{ value: string; }`.
+- `jv-change` — detail: `{ value: string; }`.
 
 ## jv-command
 
@@ -1648,6 +1672,39 @@ Teclado: flechas para moverse, desplegar y plegar; Enter para elegir; Espacio pa
 - `expandAll(): void` — Despliega todo lo que ya está cargado.
 - `collapseAll(): void`
 
+## jv-tree-select
+
+Selector cuyas opciones forman un árbol: departamentos, categorías, ubicaciones…
+Usa los mismos elementos que `jv-tree` (`JvTreeItem`), carga perezosa incluida.
+
+- Sin `multiple` se elige un elemento (`value`). Con `leaf-only`, solo los del último nivel:
+  pulsar una carpeta la despliega.
+- Con `multiple` cada elemento tiene casilla y `values` guarda los del último nivel marcados:
+  marcar una carpeta marca todo lo que hay dentro.
+- `searchable` añade un buscador que deja a la vista lo que coincide y sus carpetas.
+- Teclado: flecha abajo, Enter o espacio para abrir; dentro, el teclado del árbol; Escape para cerrar.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `items: JvTreeItem[] = []` (solo propiedad)
+- `value: string`
+- `values: string[] = []` — Con `multiple`, los `id` marcados del último nivel. Como atributo, separados por comas.
+- `multiple: boolean = false`
+- `searchable: boolean = false`
+- `leafOnly: boolean = false` (atributo `leaf-only`) — Sin `multiple`: solo se pueden elegir elementos sin hijos.
+- `showPath: boolean = false` (atributo `show-path`) — Muestra el camino completo del elegido («Ventas / Madrid») en vez de solo su nombre.
+- `clearable: boolean = false` — Botón para vaciar la selección.
+- `placeholder: string` — Por defecto, el del idioma configurado.
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `maxChips: number = 3` (atributo `max-chips`) — Con `multiple`, etiquetas visibles antes de resumir el resto en «+N» (0 = todas).
+- `loadChildren?: (item: JvTreeItem) => Promise<JvTreeItem[]>` (solo propiedad) — Pide los hijos de un elemento `lazy`, como en `jv-tree`.
+
+**Eventos**
+
+- `jv-change` — detail: `JvTreeSelectChangeDetail`.
+
 ## Funciones
 
 Se importan de `'jv-ui-kit'`.
@@ -1666,7 +1723,7 @@ Se importan de `'jv-ui-kit'`.
 
 ## Iconos ya registrados
 
-`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `eye`, `eye-off`, `file`, `image`, `inbox`, `info`, `map-pin`, `menu`, `minus`, `pause`, `play`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
+`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `eye`, `eye-off`, `file`, `image`, `inbox`, `info`, `map-pin`, `menu`, `minus`, `pause`, `pipette`, `play`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
 
 ## Variables CSS
 
@@ -2424,6 +2481,18 @@ interface JvStrings {
     incomplete: (length: number) => string;
   };
   splitButton: { more: string };
+  color: {
+    /** Botón de la muestra, que abre el panel. */
+    open: string;
+    clear: string;
+    area: string;
+    /** Valor de la zona de color para lectores de pantalla, en porcentajes. */
+    areaValue: (saturation: number, brightness: number) => string;
+    hue: string;
+    eyedropper: string;
+    swatches: string;
+    invalid: string;
+  };
   alert: { close: string };
   drawer: { label: string; close: string };
   modal: { close: string; dialog: string };
@@ -2719,6 +2788,19 @@ interface JvTreeItem {
   lazy?: boolean;
   /** Lo que necesite tu aplicación. */
   data?: unknown;
+}
+```
+
+### JvTreeSelectChangeDetail
+
+```ts
+interface JvTreeSelectChangeDetail {
+  /** Elegido (con `multiple`, cadena vacía). */
+  value: string;
+  /** Elegidos: con `multiple`, los del último nivel marcados. */
+  values: string[];
+  /** Elemento elegido, sin `multiple`. */
+  item?: JvTreeItem;
 }
 ```
 

@@ -43,6 +43,8 @@ export * from './components/file-upload/jv-file-upload.js';
 export * from './components/segmented/jv-segmented.js';
 export * from './components/listbox/jv-listbox.js';
 export * from './components/otp-input/jv-otp-input.js';
+export * from './components/tree-select/jv-tree-select.js';
+export * from './components/color-picker/jv-color-picker.js';
 
 // Layout y Superficies
 export * from './components/card/jv-card.js';

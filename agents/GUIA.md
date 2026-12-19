@@ -89,6 +89,8 @@ Para los colores de la marca, cambia `--jv-primary` (y `--jv-secondary` si hace 
 | Formulario corto o decisión | `jv-modal`; para confirmar, `jvConfirm()` |
 | Formulario largo o detalle sin salir de la página | `jv-drawer` |
 | Elegir de una lista | `jv-select` (`searchable` si es larga, `multiple` si son varias) |
+| Elegir de una jerarquía (departamento, categoría, ubicación) | `jv-tree-select` (`leaf-only` si solo valen las hojas, `multiple` para varias) |
+| Color (de marca, de una etiqueta, de un tipo de evento) | `jv-color-picker` (`swatches` con los colores sugeridos) |
 | Texto libre con sugerencias | `jv-autocomplete` |
 | Pocas opciones, todas a la vista | `jv-radio-group` o `jv-checkbox-group` |
 | Cambiar de vista o filtrar con 2 a 5 opciones (lista o tarjetas, día o semana) | `jv-segmented` (`multiple` si se combinan) |
@@ -404,7 +406,7 @@ import { bindJvControlValueAccessor, writeJvControlValue, type JvFormControlElem
 
 @Directive({
   selector:
-    'jv-input[formControlName], jv-textarea[formControlName], jv-select[formControlName], jv-radio-group[formControlName], jv-number-input[formControlName], jv-date-picker[formControlName], jv-autocomplete[formControlName], jv-checkbox-group[formControlName], jv-file-upload[formControlName], jv-time-picker[formControlName], jv-slider[formControlName], jv-rating[formControlName], jv-segmented[formControlName], jv-listbox[formControlName], jv-otp-input[formControlName], jv-checkbox[formControlName], jv-switch[formControlName], jv-input[ngModel], jv-textarea[ngModel], jv-select[ngModel], jv-radio-group[ngModel], jv-number-input[ngModel], jv-date-picker[ngModel], jv-autocomplete[ngModel], jv-checkbox-group[ngModel], jv-file-upload[ngModel], jv-time-picker[ngModel], jv-slider[ngModel], jv-rating[ngModel], jv-segmented[ngModel], jv-listbox[ngModel], jv-otp-input[ngModel], jv-checkbox[ngModel], jv-switch[ngModel]',
+    'jv-input[formControlName], jv-textarea[formControlName], jv-select[formControlName], jv-radio-group[formControlName], jv-number-input[formControlName], jv-date-picker[formControlName], jv-autocomplete[formControlName], jv-checkbox-group[formControlName], jv-file-upload[formControlName], jv-time-picker[formControlName], jv-slider[formControlName], jv-rating[formControlName], jv-segmented[formControlName], jv-listbox[formControlName], jv-otp-input[formControlName], jv-tree-select[formControlName], jv-color-picker[formControlName], jv-checkbox[formControlName], jv-switch[formControlName], jv-input[ngModel], jv-textarea[ngModel], jv-select[ngModel], jv-radio-group[ngModel], jv-number-input[ngModel], jv-date-picker[ngModel], jv-autocomplete[ngModel], jv-checkbox-group[ngModel], jv-file-upload[ngModel], jv-time-picker[ngModel], jv-slider[ngModel], jv-rating[ngModel], jv-segmented[ngModel], jv-listbox[ngModel], jv-otp-input[ngModel], jv-tree-select[ngModel], jv-color-picker[ngModel], jv-checkbox[ngModel], jv-switch[ngModel]',
   standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => JvValueAccessorDirective), multi: true }],
 })

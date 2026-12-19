@@ -8,6 +8,7 @@ import { COLLECTION_STORIES } from './stories-collections.js';
 import { SCHEDULER_STORIES } from './stories-scheduler.js';
 import { CAROUSEL_STORIES } from './stories-carousel.js';
 import { MENU_STORIES } from './stories-menus.js';
+import { PICKER_STORIES } from './stories-pickers.js';
 import type { ComponentStory } from './types.js';
 
 export * from './types.js';
@@ -17,6 +18,7 @@ export const ALL_STORIES: ComponentStory[] = [
   ...FORM_STORIES,
   ...LAYOUT_AND_FEEDBACK_STORIES,
   ...MENU_STORIES,
+  ...PICKER_STORIES,
   ...CAROUSEL_STORIES,
   ...SURFACE_STORIES,
   ...SCHEDULER_STORIES,
