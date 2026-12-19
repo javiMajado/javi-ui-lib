@@ -69,6 +69,21 @@ export interface JvStrings {
   };
   stat: { up: (amount: string) => string; down: (amount: string) => string; same: string };
   badge: { remove: string };
+  password: {
+    show: string;
+    hide: string;
+    /** «Seguridad», delante del nivel. */
+    strength: string;
+    /** Niveles 1 a 4, de débil a fuerte. */
+    levels: [string, string, string, string];
+  };
+  otp: {
+    /** Nombre del grupo de casillas cuando no hay etiqueta. */
+    label: string;
+    char: (index: number, total: number) => string;
+    incomplete: (length: number) => string;
+  };
+  splitButton: { more: string };
   alert: { close: string };
   drawer: { label: string; close: string };
   modal: { close: string; dialog: string };

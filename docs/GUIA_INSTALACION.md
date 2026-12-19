@@ -141,7 +141,7 @@ import { bindJvControlValueAccessor, writeJvControlValue, type JvFormControlElem
 
 @Directive({
   selector:
-    'jv-input[formControlName], jv-input[ngModel], jv-textarea[formControlName], jv-textarea[ngModel], jv-select[formControlName], jv-select[ngModel], jv-radio-group[formControlName], jv-radio-group[ngModel], jv-number-input[formControlName], jv-number-input[ngModel], jv-date-picker[formControlName], jv-date-picker[ngModel], jv-autocomplete[formControlName], jv-autocomplete[ngModel], jv-checkbox-group[formControlName], jv-checkbox-group[ngModel], jv-file-upload[formControlName], jv-file-upload[ngModel], jv-checkbox[formControlName], jv-checkbox[ngModel], jv-switch[formControlName], jv-switch[ngModel]',
+    'jv-input[formControlName], jv-input[ngModel], jv-textarea[formControlName], jv-textarea[ngModel], jv-select[formControlName], jv-select[ngModel], jv-radio-group[formControlName], jv-radio-group[ngModel], jv-number-input[formControlName], jv-number-input[ngModel], jv-date-picker[formControlName], jv-date-picker[ngModel], jv-autocomplete[formControlName], jv-autocomplete[ngModel], jv-checkbox-group[formControlName], jv-checkbox-group[ngModel], jv-file-upload[formControlName], jv-file-upload[ngModel], jv-time-picker[formControlName], jv-time-picker[ngModel], jv-slider[formControlName], jv-slider[ngModel], jv-rating[formControlName], jv-rating[ngModel], jv-segmented[formControlName], jv-segmented[ngModel], jv-listbox[formControlName], jv-listbox[ngModel], jv-otp-input[formControlName], jv-otp-input[ngModel], jv-checkbox[formControlName], jv-checkbox[ngModel], jv-switch[formControlName], jv-switch[ngModel]',
   standalone: true,
   providers: [
     {

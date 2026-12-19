@@ -574,22 +574,32 @@ onStep(e: CustomEvent) {
     tag: 'jv-dropdown',
     title: 'Dropdown',
     category: 'Feedback y Navegación',
-    description: 'Menú contextual desplegable con divisores, ítems destructivos y trigger personalizable.',
+    description: 'Menú de acciones con iconos, atajos, submenús, divisores e ítems destructivos. El disparador se puede cambiar.',
     controls: [
       { key: 'label', label: 'Default Trigger Label', type: 'text' },
       { key: 'placement', label: 'Placement', type: 'select', options: ['bottom-start', 'bottom-end'] },
     ],
     defaultArgs: { label: 'Opciones', placement: 'bottom-start' },
     renderPreview: (args, _u, log) => html`
-      <div style="min-height:175px;">
+      <div style="min-height:230px;">
         <jv-dropdown
           label=${args.label as string}
           placement=${args.placement as string}
           .items=${[
-            { label: 'Editar', value: 'edit' },
-            { label: 'Duplicar', value: 'duplicate' },
+            { label: 'Editar', value: 'edit', icon: 'pencil', shortcut: 'Ctrl+E' },
+            { label: 'Duplicar', value: 'duplicate', icon: 'copy', shortcut: 'Ctrl+D' },
+            {
+              label: 'Mover a',
+              value: 'move',
+              icon: 'folder-input',
+              children: [
+                { label: 'Clientes', value: 'move:clientes' },
+                { label: 'Proveedores', value: 'move:proveedores' },
+                { label: 'Archivo', value: 'move:archivo', children: [{ label: '2025', value: 'move:2025' }, { label: '2026', value: 'move:2026' }] },
+              ],
+            },
             { label: '', value: 'div', divider: true },
-            { label: 'Eliminar', value: 'delete', danger: true },
+            { label: 'Eliminar', value: 'delete', icon: 'trash-2', danger: true },
           ]}
           @jv-select=${(e: CustomEvent<{ value: string }>) => log('jv-select', e.detail)}
         ></jv-dropdown>
@@ -598,8 +608,9 @@ onStep(e: CustomEvent) {
     getCode: (args, lang) =>
       `<jv-dropdown label="${args.label}" placement="${args.placement}" ${lang === 'angular' ? '[items]="menuItems" (jv-select)="onAction($event)"' : ''}></jv-dropdown>`,
     props: [
-      { name: 'items', type: 'JvDropdownItem[]', defaultVal: '[]', description: 'Lista de acciones { label, value, danger?, disabled?, divider? }.' },
+      { name: 'items', type: 'JvDropdownItem[]', defaultVal: '[]', description: 'Acciones { label, value, icon?, shortcut?, children?, danger?, disabled?, divider? }. children abre un submenú.' },
       { name: 'placement', type: 'bottom-start | bottom-end', defaultVal: 'bottom-start', description: 'Alineación del menú.' },
+      { name: 'disabled', type: 'boolean', defaultVal: 'false', description: 'No se abre.' },
     ],
     events: [{ name: 'jv-select', detail: '{ value: string, item: JvDropdownItem }', description: 'Al pulsar una opción.' }],
     slots: [{ name: 'trigger', description: 'Botón personalizado que abre el menú.' }],

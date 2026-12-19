@@ -6,11 +6,11 @@ Es una referencia para consultar, no para leer entera: busca `## jv-…` o el no
 
 Cada prop aparece como `nombre: tipo = valor por defecto`. El atributo HTML se llama igual salvo que se indique otro. «Solo propiedad» significa que no se puede escribir en el HTML: se asigna desde código o con el enlace del framework. Todos los eventos son `CustomEvent`, burbujean y atraviesan el Shadow DOM.
 
-**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-carousel`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-command`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-scheduler`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-tooltip`, `jv-topbar`, `jv-tree`
+**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-carousel`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-command`, `jv-context-menu`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-listbox`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-otp-input`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-scheduler`, `jv-segmented`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-split-button`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-toolbar`, `jv-tooltip`, `jv-topbar`, `jv-tree`
 
 ## Campos de formulario
 
-Props y métodos comunes a `jv-autocomplete`, `jv-checkbox`, `jv-checkbox-group`, `jv-date-picker`, `jv-file-upload`, `jv-input`, `jv-number-input`, `jv-radio-group`, `jv-rating`, `jv-select`, `jv-slider`, `jv-switch`, `jv-textarea`, `jv-time-picker`:
+Props y métodos comunes a `jv-autocomplete`, `jv-checkbox`, `jv-checkbox-group`, `jv-date-picker`, `jv-file-upload`, `jv-input`, `jv-listbox`, `jv-number-input`, `jv-otp-input`, `jv-radio-group`, `jv-rating`, `jv-segmented`, `jv-select`, `jv-slider`, `jv-switch`, `jv-textarea`, `jv-time-picker`:
 
 - `label: string`
 - `name: string` — Se refleja porque el navegador envía el valor con el atributo `name`.
@@ -399,6 +399,33 @@ Para elegir un valor en un formulario, usa `jv-select` o `jv-autocomplete`.
 - `show(): void`
 - `hide(): void`
 
+## jv-context-menu
+
+Menú contextual: envuelve cualquier contenido y abre `items` al pulsar con el botón derecho,
+en el punto del clic. Mismo formato de opciones que `jv-dropdown`, submenús incluidos.
+
+- `jv-open` avisa justo antes de abrir: cambia `items` ahí para adaptarlas a lo pulsado.
+- Sobre una `jv-table`, la tabla emite antes `jv-row-contextmenu` con la fila.
+- Teclado: la tecla de menú o Mayús+F10 lo abren sobre el elemento enfocado.
+
+**Props**
+
+- `items: JvDropdownItem[] = []` — Como atributo, en JSON.
+- `label: string` — Nombre del menú para lectores de pantalla. Por defecto, el del idioma configurado.
+- `disabled: boolean = false` — Deja el menú del navegador.
+
+**Eventos**
+
+- `jv-open` — detail: `JvContextMenuOpenDetail`.
+- `jv-select` — detail: `JvContextMenuSelectDetail`.
+
+**Slots:** contenido por defecto
+
+**Métodos**
+
+- `show(x: number, y: number, target: Element | null = null): void` — Abre el menú en un punto de la pantalla, como si se hubiera pulsado ahí.
+- `close(returnFocus = false): void` — Cierra el menú.
+
 ## jv-date-picker
 
 Campo de fecha: se escribe a mano en el formato del idioma o se elige en el calendario.
@@ -497,7 +524,9 @@ de la página. Se cierra con la X, Escape o clic en el fondo (`close-on-backdrop
 
 Menú de acciones, con el patrón «menu button» de WAI-ARIA.
 
-- Teclado: flecha abajo o Enter para abrir; flechas, Inicio, Fin y letras para moverse; Escape para cerrar.
+- Las opciones pueden llevar icono, atajo y submenús (`children`), a cualquier profundidad.
+- Teclado: flecha abajo o Enter para abrir; flechas, Inicio, Fin y letras para moverse; flecha
+  derecha para entrar en un submenú y flecha izquierda para salir; Escape para cerrar.
 - El menú se pinta en la capa superior del navegador: no lo recortan contenedores con overflow.
 
 **Props**
@@ -505,12 +534,13 @@ Menú de acciones, con el patrón «menu button» de WAI-ARIA.
 - `items: JvDropdownItem[] = []` — Como atributo, en JSON.
 - `label: string` — Texto del botón por defecto. Por defecto, el del idioma configurado.
 - `placement: 'bottom-start' | 'bottom-end' = 'bottom-start'`
+- `disabled: boolean = false` — No se abre. Deshabilita también el botón por defecto.
 
 **Eventos**
 
 - `jv-select` — detail: `{ value: string; item: JvDropdownItem; }`.
 
-**Slots:** contenido por defecto, `trigger`
+**Slots:** `trigger`
 
 ## jv-empty
 
@@ -580,6 +610,9 @@ Sin `label` es decorativo (`aria-hidden`); con `label` se anuncia como imagen.
 
 ## jv-input
 
+Campo de texto. Con `type="password"`, `revealable` añade el botón para ver lo escrito y
+`strength` una barra que indica lo segura que es la contraseña mientras se escribe.
+
 Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 
 **Props**
@@ -590,6 +623,8 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 - `size: 'sm' | 'md' | 'lg' = 'md'`
 - `readonly: boolean = false`
 - `clearable: boolean = false`
+- `revealable: boolean = false` — Con `type="password"`: botón para mostrar y ocultar lo escrito.
+- `strength: boolean = false` — Con `type="password"`: barra de seguridad bajo el campo (ver `passwordStrength`).
 - `minlength?: number` — Reglas nativas de validación.
 - `maxlength?: number`
 - `pattern?: string` — Expresión regular que debe cumplir todo el valor.
@@ -631,6 +666,32 @@ Llena la altura que le des (`style="height: 100%"`) y entonces cada columna tien
 - `jv-card-move` — detail: `JvKanbanMoveDetail`. Cancelable con `preventDefault()`.
 - `jv-card-click` — detail: `{ card: JvKanbanCard; }`.
 - `jv-card-add` — detail: `{ column: string; }`.
+
+## jv-listbox
+
+Lista de opciones siempre a la vista, sin desplegable: asignar permisos, roles o elementos
+viendo todas las opciones a la vez. Mismo formato de opciones que `jv-select`.
+
+- `multiple`: casillas y `values`; si no, una opción en `value`.
+- `searchable`: buscador encima de la lista.
+- Teclado: flechas, Inicio, Fin y letras para moverse; espacio o Enter para elegir.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `options: JvSelectOption[] = []` — Como atributo, en JSON.
+- `value: string`
+- `values: string[] = []` — Valores elegidos con `multiple`. Como atributo, separados por comas.
+- `multiple: boolean = false`
+- `searchable: boolean = false`
+- `maxHeight: string = '280px'` (atributo `max-height`) — Altura máxima de la lista (CSS). Con más opciones, hace scroll.
+- `emptyText: string` (atributo `empty-text`) — Texto cuando no hay opciones. Por defecto, el del idioma configurado.
+
+**Eventos**
+
+- `jv-change` — detail: `JvSelectChangeDetail`.
+- `jv-search` — detail: `{ query: string; }`.
 
 ## jv-modal
 
@@ -737,6 +798,30 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 - `jv-change` — detail: `{ value: number | null; }`.
 
 **Slots:** `prefix`, `suffix`
+
+## jv-otp-input
+
+Código de un solo uso (verificación en dos pasos, confirmación por SMS o correo): una casilla por
+carácter. Pasa sola a la siguiente, Retroceso vuelve a la anterior y pegar el código entero lo
+reparte. En móvil, el teclado numérico y el autorrelleno del SMS funcionan solos.
+
+`jv-complete` avisa cuando están todas las casillas, para comprobar el código sin botón.
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `value: string`
+- `length: number = 6` — Número de casillas.
+- `mode: 'numeric' | 'text' = 'numeric'` — `numeric`: solo cifras. `text`: letras y cifras.
+- `mask: boolean = false` — Oculta lo escrito con puntos, como una contraseña.
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+
+**Eventos**
+
+- `jv-input` — detail: `{ value: string; }`.
+- `jv-complete` — detail: `{ value: string; }`.
+- `jv-change` — detail: `{ value: string; }`.
 
 ## jv-paginator
 
@@ -961,6 +1046,30 @@ añade botones a la cabecera.
 - `goTo(date: string, view: JvSchedulerView = this.currentView): void` — Va a una fecha (`AAAA-MM-DD`) y, si se indica, a otra vista.
 - `create(start?: string, end?: string): void` — Abre el formulario de un evento nuevo. Sin fecha, propone la próxima media hora.
 
+## jv-segmented
+
+Botones segmentados: unas pocas opciones pegadas, siempre a la vista. Para cambiar de vista
+(lista o tarjetas, día o semana) o filtrar con un toque. Con más de cinco opciones, mejor `jv-select`.
+
+- Sin `multiple` funciona como un grupo de radios: siempre queda una elegida y las flechas la cambian.
+- Con `multiple`, cada botón se activa y desactiva por separado (`values`).
+
+Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
+
+**Props**
+
+- `options: JvSegmentedOption[] = []` — Como atributo, en JSON.
+- `value: string`
+- `values: string[] = []` — Valores elegidos con `multiple`. Como atributo, separados por comas.
+- `multiple: boolean = false`
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `fullWidth: boolean = false` (atributo `full-width`) — Ocupa todo el ancho y reparte el espacio entre las opciones.
+- `iconOnly: boolean = false` (atributo `icon-only`) — Muestra solo los iconos; el texto queda para lectores de pantalla y al pasar el ratón.
+
+**Eventos**
+
+- `jv-change` — detail: `JvSegmentedChangeDetail`.
+
 ## jv-select
 
 Selector de una o varias opciones, con el patrón «combobox» de WAI-ARIA.
@@ -1103,6 +1212,30 @@ y usa `color` (o el color del texto) para el trazo.
 - `size: 'sm' | 'md' | 'lg' = 'md'`
 - `variant: 'primary' | 'secondary' | 'ink' | 'accent' = 'primary'`
 - `label: string` — Texto accesible. Por defecto, el del idioma configurado.
+
+## jv-split-button
+
+Botón con una acción principal y una flecha que abre el resto: «Guardar» y, en la flecha,
+«Guardar y cerrar» o «Guardar como…».
+
+El texto va dentro, como en `jv-button`. Pulsar el botón emite `jv-click`; elegir una opción de
+la flecha emite `jv-select`, con el mismo formato que `jv-dropdown` (submenús incluidos).
+
+**Props**
+
+- `items: JvDropdownItem[] = []` — Como atributo, en JSON.
+- `variant: 'primary' | 'secondary' | 'accent' | 'neutral' | 'outline' | 'ghost' | 'danger' = 'primary'`
+- `size: 'sm' | 'md' | 'lg' = 'md'`
+- `icon: string` — Icono antes del texto.
+- `disabled: boolean = false`
+- `loading: boolean = false` — Muestra un indicador en el botón principal y lo bloquea. La flecha sigue disponible.
+- `menuLabel: string` (atributo `menu-label`) — Nombre de la flecha para lectores de pantalla. Por defecto, «Más opciones».
+
+**Eventos**
+
+- `jv-select` — detail: `any`.
+
+**Slots:** contenido por defecto
 
 ## jv-splitter
 
@@ -1302,6 +1435,7 @@ En modo `lazy` no procesa nada en cliente: emite `jv-query` y pinta lo que le pa
 - `jv-selection-change` — detail: `JvSelectionChangeDetail`.
 - `jv-row-action` — detail: `JvRowActionDetail`.
 - `jv-row-click` — detail: `{ row: JvTableRow; index: number; }`.
+- `jv-row-contextmenu` — detail: `{ row: JvTableRow; index: number; originalEvent: MouseEvent; }`.
 
 **Slots:** `bulk-actions`, `empty`, `toolbar`, `toolbar-end`
 
@@ -1419,6 +1553,21 @@ cosa, como un `jv-avatar` de tamaño `sm`.
 
 **Slots:** contenido por defecto, `marker`
 
+## jv-toolbar
+
+Barra de herramientas: acciones y filtros encima de una tabla, un formulario o un editor.
+
+Tres zonas: el contenido normal va a la izquierda, `center` al centro y `end` a la derecha.
+En pantallas estrechas las zonas pasan a la línea siguiente en vez de apretarse.
+
+**Props**
+
+- `variant: 'surface' | 'plain' = 'surface'` — `surface`: con fondo y borde. `plain`: sin ellos, para ir dentro de una tarjeta o panel.
+- `sticky: boolean = false` — Se queda pegada arriba al hacer scroll.
+- `label: string` — Nombre del grupo para lectores de pantalla, como «Acciones de pedidos».
+
+**Slots:** contenido por defecto, `center`, `end`
+
 ## jv-tooltip
 
 `<jv-tooltip text="Guardar cambios"><jv-button>…</jv-button></jv-tooltip>`
@@ -1517,7 +1666,7 @@ Se importan de `'jv-ui-kit'`.
 
 ## Iconos ya registrados
 
-`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `file`, `image`, `inbox`, `info`, `map-pin`, `menu`, `minus`, `pause`, `play`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
+`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `eye`, `eye-off`, `file`, `image`, `inbox`, `info`, `map-pin`, `menu`, `minus`, `pause`, `play`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
 
 ## Variables CSS
 
@@ -1697,6 +1846,24 @@ interface JvConfirmOptions {
 }
 ```
 
+### JvContextMenuOpenDetail
+
+```ts
+interface JvContextMenuOpenDetail {
+  /** Elemento exacto sobre el que se pulsó, aunque esté dentro de otro componente. */
+  target: Element | null;
+}
+```
+
+### JvContextMenuSelectDetail
+
+```ts
+interface JvContextMenuSelectDetail extends JvContextMenuOpenDetail {
+  value: string;
+  item: JvDropdownItem;
+}
+```
+
 ### JvCsvOptions
 
 ```ts
@@ -1735,10 +1902,17 @@ interface JvDatePreset {
 ```ts
 interface JvDropdownItem {
   label: string;
+  /** Lo que llega en `jv-select`. En las que tienen `children` no se usa. */
   value: string;
   danger?: boolean;
   disabled?: boolean;
   divider?: boolean;
+  /** Icono antes del texto. */
+  icon?: string;
+  /** Atajo de teclado que se muestra a la derecha, como «Ctrl+S». Solo se muestra: no lo escucha. */
+  shortcut?: string;
+  /** Submenú. Se abre al pasar el ratón, con flecha derecha o con Enter. */
+  children?: JvDropdownItem[];
 }
 ```
 
@@ -2063,6 +2237,28 @@ type JvSchedulerView =
   | 'timeline-month';
 ```
 
+### JvSegmentedChangeDetail
+
+```ts
+interface JvSegmentedChangeDetail {
+  /** Valor elegido (con `multiple`, cadena vacía). */
+  value: string;
+  /** Valores elegidos (sin `multiple`, uno o ninguno). */
+  values: string[];
+}
+```
+
+### JvSegmentedOption
+
+```ts
+interface JvSegmentedOption {
+  label: string;
+  value: string;
+  icon?: string;
+  disabled?: boolean;
+}
+```
+
 ### JvSelectChangeDetail
 
 ```ts
@@ -2213,6 +2409,21 @@ interface JvStrings {
   };
   stat: { up: (amount: string) => string; down: (amount: string) => string; same: string };
   badge: { remove: string };
+  password: {
+    show: string;
+    hide: string;
+    /** «Seguridad», delante del nivel. */
+    strength: string;
+    /** Niveles 1 a 4, de débil a fuerte. */
+    levels: [string, string, string, string];
+  };
+  otp: {
+    /** Nombre del grupo de casillas cuando no hay etiqueta. */
+    label: string;
+    char: (index: number, total: number) => string;
+    incomplete: (length: number) => string;
+  };
+  splitButton: { more: string };
   alert: { close: string };
   drawer: { label: string; close: string };
   modal: { close: string; dialog: string };

@@ -63,6 +63,18 @@ export const en: JvStrings = {
   },
   stat: { up: (n) => `Up ${n}`, down: (n) => `Down ${n}`, same: 'No change' },
   badge: { remove: 'Remove tag' },
+  password: {
+    show: 'Show password',
+    hide: 'Hide password',
+    strength: 'Strength',
+    levels: ['weak', 'fair', 'good', 'strong'],
+  },
+  otp: {
+    label: 'Verification code',
+    char: (i, n) => `Character ${i} of ${n}`,
+    incomplete: (n) => `Enter all ${n} characters of the code.`,
+  },
+  splitButton: { more: 'More options' },
   alert: { close: 'Dismiss' },
   drawer: { label: 'Side panel', close: 'Close panel' },
   modal: { close: 'Close', dialog: 'Dialog' },

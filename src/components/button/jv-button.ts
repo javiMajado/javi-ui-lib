@@ -235,6 +235,7 @@ export class JvButton extends LitElement {
     return html`
       <button
         type="button"
+        part="button"
         class=${classes}
         ?disabled=${this.disabled || this.formDisabled || this.loading}
         aria-label=${this.ariaLabel ?? nothing}

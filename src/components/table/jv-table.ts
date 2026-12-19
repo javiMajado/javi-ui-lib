@@ -1184,6 +1184,7 @@ export class JvTable extends LitElement {
         tabindex=${this.clickableRows ? '0' : nothing}
         aria-selected=${this.selectable === 'none' ? nothing : selected ? 'true' : 'false'}
         @click=${() => emitEvent(this, 'jv-row-click', { row, index })}
+        @contextmenu=${(e: MouseEvent) => emitEvent(this, 'jv-row-contextmenu', { row, index, originalEvent: e })}
         @keydown=${(e: KeyboardEvent) => {
           if (this.clickableRows && e.key === 'Enter' && e.target === e.currentTarget) emitEvent(this, 'jv-row-click', { row, index });
         }}

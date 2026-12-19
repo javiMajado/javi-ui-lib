@@ -50,7 +50,31 @@ export function computeMenuPosition(
   };
 }
 
+/**
+ * Posición de un submenú: a la derecha del elemento que lo abre, o a la izquierda si no cabe,
+ * con su primera opción a la altura de ese elemento. Función pura.
+ */
+export function computeSubmenuPosition(
+  anchor: AnchorRect,
+  menu: { width: number; height: number },
+  viewport: { width: number; height: number }
+): { top: number; left: number; maxHeight: number; side: 'top' | 'bottom' } {
+  const overlap = 2;
+  const right = anchor.left + anchor.width - overlap;
+  const fitsRight = right + menu.width <= viewport.width - MARGIN;
+  const left = fitsRight ? right : Math.max(MARGIN, anchor.left - menu.width + overlap);
+  const maxHeight = viewport.height - 2 * MARGIN;
+  const height = Math.min(menu.height, maxHeight);
+  // El menú tiene relleno: se sube un poco para alinear su primera opción con el elemento.
+  const top = Math.max(MARGIN, Math.min(anchor.top - 5, viewport.height - MARGIN - height));
+  return { side: 'bottom', top, left, maxHeight };
+}
+
 export interface FloatingOptions extends MenuPositionOptions {
+  /** `side`: al lado del disparador, como un submenú. Por defecto, debajo o encima. */
+  placement?: 'below' | 'side';
+  /** Abre en un punto de la pantalla (un clic derecho) en vez de junto al disparador. */
+  point?: { x: number; y: number };
   /** El menú toma el ancho del disparador. */
   matchWidth?: boolean;
   /** Zona con scroll dentro del menú, si no es el propio menú. */
@@ -125,7 +149,8 @@ export class FloatingController implements ReactiveController {
   private update = () => {
     const { anchor, menu, options } = this;
     if (!anchor || !menu) return;
-    const rect = anchor.getBoundingClientRect();
+    const { point } = options;
+    const rect = point ? { top: point.y, left: point.x, width: 0, height: 0 } : anchor.getBoundingClientRect();
     const viewport = { width: window.innerWidth, height: window.innerHeight };
     if (rect.top > viewport.height || rect.top + rect.height < 0) {
       options.onDetach?.();
@@ -137,7 +162,11 @@ export class FloatingController implements ReactiveController {
       menu.scrollHeight +
       (menu.offsetHeight - menu.clientHeight) +
       (scroller ? scroller.scrollHeight - scroller.clientHeight : 0);
-    const pos = computeMenuPosition(rect, { width: menu.offsetWidth, height: natural }, viewport, options);
+    const size = { width: menu.offsetWidth, height: natural };
+    const pos =
+      options.placement === 'side'
+        ? computeSubmenuPosition(rect, size, viewport)
+        : computeMenuPosition(rect, size, viewport, options);
     menu.style.top = `${pos.top}px`;
     menu.style.left = `${pos.left}px`;
     menu.style.maxHeight = `${pos.maxHeight}px`;

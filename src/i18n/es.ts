@@ -63,6 +63,18 @@ export const es: JvStrings = {
   },
   stat: { up: (n) => `Sube ${n}`, down: (n) => `Baja ${n}`, same: 'Sin cambios' },
   badge: { remove: 'Quitar etiqueta' },
+  password: {
+    show: 'Mostrar contraseña',
+    hide: 'Ocultar contraseña',
+    strength: 'Seguridad',
+    levels: ['débil', 'aceptable', 'buena', 'fuerte'],
+  },
+  otp: {
+    label: 'Código de verificación',
+    char: (i, n) => `Carácter ${i} de ${n}`,
+    incomplete: (n) => `Escribe los ${n} caracteres del código.`,
+  },
+  splitButton: { more: 'Más opciones' },
   alert: { close: 'Cerrar aviso' },
   drawer: { label: 'Panel lateral', close: 'Cerrar panel' },
   modal: { close: 'Cerrar', dialog: 'Diálogo' },

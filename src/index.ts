@@ -15,6 +15,7 @@ export { CORE_ICONS } from './icons/core-icons.js';
 // Fundamentos
 export * from './components/icon/jv-icon.js';
 export * from './components/button/jv-button.js';
+export * from './components/split-button/jv-split-button.js';
 export * from './components/badge/jv-badge.js';
 export * from './components/avatar/jv-avatar.js';
 export * from './components/avatar/jv-avatar-group.js';
@@ -39,6 +40,9 @@ export * from './components/time-picker/jv-time-picker.js';
 export * from './components/slider/jv-slider.js';
 export * from './components/rating/jv-rating.js';
 export * from './components/file-upload/jv-file-upload.js';
+export * from './components/segmented/jv-segmented.js';
+export * from './components/listbox/jv-listbox.js';
+export * from './components/otp-input/jv-otp-input.js';
 
 // Layout y Superficies
 export * from './components/card/jv-card.js';
@@ -55,6 +59,7 @@ export * from './components/stepper/jv-step.js';
 export * from './components/stepper/jv-stepper.js';
 
 export * from './components/splitter/jv-splitter.js';
+export * from './components/toolbar/jv-toolbar.js';
 
 // Feedback y Navegación
 export * from './components/nav/jv-nav-item.js';
@@ -69,6 +74,7 @@ export * from './components/timeline/jv-timeline.js';
 export * from './components/tooltip/jv-tooltip.js';
 export * from './components/popover/jv-popover.js';
 export * from './components/dropdown/jv-dropdown.js';
+export * from './components/dropdown/jv-context-menu.js';
 export * from './components/table/jv-table.js';
 export * from './components/table/table-pipeline.js';
 export { toCsv, type JvCsvOptions } from './components/table/table-export.js';

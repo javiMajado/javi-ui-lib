@@ -377,7 +377,8 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     tag: 'jv-input',
     title: 'Input',
     category: 'Formularios',
-    description: 'Campo de texto accesible con etiqueta, ayuda, validación de error, botón limpiar y ElementInternals.',
+    description:
+      'Campo de texto accesible con etiqueta, ayuda, validación de error, botón limpiar y ElementInternals. Para contraseñas, botón para ver lo escrito e indicador de seguridad.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
       { key: 'placeholder', label: 'Placeholder', type: 'text' },
@@ -387,10 +388,14 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
       { key: 'size', label: 'Size', type: 'select', options: ['sm', 'md', 'lg'] },
       { key: 'type', label: 'Type', type: 'select', options: ['text', 'email', 'password', 'number', 'search'] },
       { key: 'clearable', label: 'Clearable', type: 'boolean' },
+      { key: 'revealable', label: 'Revealable (password)', type: 'boolean' },
+      { key: 'strength', label: 'Strength (password)', type: 'boolean' },
       { key: 'required', label: 'Required', type: 'boolean' },
       { key: 'disabled', label: 'Disabled', type: 'boolean' },
     ],
     defaultArgs: {
+      revealable: true,
+      strength: true,
       label: 'Correo corporativo',
       placeholder: 'nombre@empresa.com',
       value: '',
@@ -413,6 +418,8 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
           size=${args.size as string}
           type=${args.type as string}
           ?clearable=${Boolean(args.clearable)}
+          ?revealable=${Boolean(args.revealable)}
+          ?strength=${Boolean(args.strength)}
           ?required=${Boolean(args.required)}
           ?disabled=${Boolean(args.disabled)}
           @jv-input=${(e: CustomEvent<{ value: string }>) => {
@@ -425,8 +432,14 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     `,
     getCode: (args, lang) => {
       const bind = lang === 'angular' ? `[value]="valor" (jv-input)="valor = $any($event).detail.value"` : `value="${args.value}"`;
-      return `<jv-input label="${args.label}" type="${args.type}" placeholder="${args.placeholder}" ${bind}${args.error ? ` error="${args.error}"` : ''}${args.clearable ? ' clearable' : ''}${args.required ? ' required' : ''}></jv-input>`;
+      const password = args.type === 'password' ? `${args.revealable ? ' revealable' : ''}${args.strength ? ' strength' : ''}` : '';
+      return `<jv-input label="${args.label}" type="${args.type}" placeholder="${args.placeholder}" ${bind}${args.error ? ` error="${args.error}"` : ''}${args.clearable ? ' clearable' : ''}${password}${args.required ? ' required' : ''}></jv-input>`;
     },
+    renderVariants: () => html`
+      <div style="width:100%;max-width:400px;">
+        <jv-input label="Nueva contraseña" type="password" revealable strength minlength="8" hint="Mínimo 8 caracteres."></jv-input>
+      </div>
+    `,
     props: [
       { name: 'label', type: 'string', defaultVal: "''", description: 'Etiqueta superior.' },
       { name: 'value', type: 'string', defaultVal: "''", description: 'Valor actual del campo.' },
@@ -434,6 +447,8 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
       { name: 'size', type: 'sm | md | lg', defaultVal: 'md', description: 'Altura del campo.' },
       { name: 'hint / error', type: 'string', defaultVal: "''", description: 'Texto de ayuda o mensaje de error.' },
       { name: 'clearable', type: 'boolean', defaultVal: 'false', description: 'Muestra botón para vaciar el texto.' },
+      { name: 'revealable', type: 'boolean', defaultVal: 'false', description: 'Con type password: botón para mostrar y ocultar lo escrito.' },
+      { name: 'strength', type: 'boolean', defaultVal: 'false', description: 'Con type password: barra de seguridad orientativa (débil, aceptable, buena, fuerte). No bloquea el envío.' },
       { name: 'required', type: 'boolean', defaultVal: 'false', description: 'Obligatorio: bloquea el envío del formulario y muestra el error.' },
       { name: 'minlength / maxlength / pattern', type: 'number / string', defaultVal: '—', description: 'Reglas nativas de longitud y formato.' },
       { name: 'min / max / step', type: 'string', defaultVal: '—', description: 'Límites para type number.' },

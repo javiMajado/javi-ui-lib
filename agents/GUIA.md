@@ -72,6 +72,7 @@ Para los colores de la marca, cambia `--jv-primary` (y `--jv-secondary` si hace 
 | Estructura de la aplicación con menú | `jv-app-shell` con `jv-sidebar` y `jv-topbar` |
 | Saber dónde está el usuario | `jv-breadcrumb` |
 | Listado con búsqueda, orden, páginas o acciones | `jv-table` |
+| Buscador, filtros y botones encima de un listado | `jv-toolbar` (acciones en el slot `end`) |
 | Cifra destacada (KPI) | `jv-stat` |
 | Ficha con los datos de algo (pantalla de detalle) | `jv-descriptions` con `jv-description` |
 | Historial de actividad | `jv-timeline` con `jv-timeline-item` |
@@ -90,6 +91,10 @@ Para los colores de la marca, cambia `--jv-primary` (y `--jv-secondary` si hace 
 | Elegir de una lista | `jv-select` (`searchable` si es larga, `multiple` si son varias) |
 | Texto libre con sugerencias | `jv-autocomplete` |
 | Pocas opciones, todas a la vista | `jv-radio-group` o `jv-checkbox-group` |
+| Cambiar de vista o filtrar con 2 a 5 opciones (lista o tarjetas, día o semana) | `jv-segmented` (`multiple` si se combinan) |
+| Elegir varias de una lista larga viéndolas todas (permisos, roles) | `jv-listbox` (`multiple`, `searchable`); con poco sitio, `jv-select multiple` |
+| Contraseña | `jv-input type="password" revealable`; al crearla, también `strength` |
+| Código de verificación (SMS, correo, doble factor) | `jv-otp-input`; comprueba el código en `jv-complete` |
 | Activar algo al momento | `jv-switch`; si se guarda con el formulario, `jv-checkbox` |
 | Número, importe o porcentaje | `jv-number-input` |
 | Fecha o periodo | `jv-date-picker` (`range`) |
@@ -102,7 +107,9 @@ Para los colores de la marca, cambia `--jv-primary` (y `--jv-secondary` si hace 
 | Aviso en la página / aviso pasajero | `jv-alert` / `jvToast()` |
 | Nada que mostrar / cargando | `jv-empty` / `jv-skeleton`, `jv-spinner`, `jv-progress` |
 | Estado o etiqueta | `jv-badge` |
-| Menú de acciones | `jv-dropdown` |
+| Menú de acciones | `jv-dropdown` (submenús con `children`) |
+| Acción principal con alternativas (Guardar / Guardar y cerrar) | `jv-split-button` |
+| Acciones con el botón derecho (filas, tarjetas) | `jv-context-menu` envolviendo el contenido; sobre `jv-table`, la fila llega antes en `jv-row-contextmenu` |
 | Filtros, ficha rápida u otro contenido junto a un botón | `jv-popover`; un texto corto, `jv-tooltip` |
 | Ir a cualquier pantalla con Ctrl+K | `jv-command`, uno en la raíz |
 | Varias personas en poco sitio | `jv-avatar-group` |
@@ -397,7 +404,7 @@ import { bindJvControlValueAccessor, writeJvControlValue, type JvFormControlElem
 
 @Directive({
   selector:
-    'jv-input[formControlName], jv-textarea[formControlName], jv-select[formControlName], jv-radio-group[formControlName], jv-number-input[formControlName], jv-date-picker[formControlName], jv-autocomplete[formControlName], jv-checkbox-group[formControlName], jv-file-upload[formControlName], jv-time-picker[formControlName], jv-slider[formControlName], jv-rating[formControlName], jv-checkbox[formControlName], jv-switch[formControlName], jv-input[ngModel], jv-textarea[ngModel], jv-select[ngModel], jv-radio-group[ngModel], jv-number-input[ngModel], jv-date-picker[ngModel], jv-autocomplete[ngModel], jv-checkbox-group[ngModel], jv-file-upload[ngModel], jv-time-picker[ngModel], jv-slider[ngModel], jv-rating[ngModel], jv-checkbox[ngModel], jv-switch[ngModel]',
+    'jv-input[formControlName], jv-textarea[formControlName], jv-select[formControlName], jv-radio-group[formControlName], jv-number-input[formControlName], jv-date-picker[formControlName], jv-autocomplete[formControlName], jv-checkbox-group[formControlName], jv-file-upload[formControlName], jv-time-picker[formControlName], jv-slider[formControlName], jv-rating[formControlName], jv-segmented[formControlName], jv-listbox[formControlName], jv-otp-input[formControlName], jv-checkbox[formControlName], jv-switch[formControlName], jv-input[ngModel], jv-textarea[ngModel], jv-select[ngModel], jv-radio-group[ngModel], jv-number-input[ngModel], jv-date-picker[ngModel], jv-autocomplete[ngModel], jv-checkbox-group[ngModel], jv-file-upload[ngModel], jv-time-picker[ngModel], jv-slider[ngModel], jv-rating[ngModel], jv-segmented[ngModel], jv-listbox[ngModel], jv-otp-input[ngModel], jv-checkbox[ngModel], jv-switch[ngModel]',
   standalone: true,
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => JvValueAccessorDirective), multi: true }],
 })

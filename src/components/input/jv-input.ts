@@ -1,5 +1,5 @@
 import { css, html, nothing } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { baseStyles } from '../../styles/shared.js';
@@ -9,6 +9,25 @@ import { emitEvent } from '../../utils/events.js';
 import { JvFormControl, fieldStyles, nativeValidity } from '../../utils/form-control.js';
 import { implicitSubmit } from '../../utils/form-submit.js';
 
+/**
+ * Seguridad orientativa de una contraseña, de 0 (vacía) a 4 (fuerte). Cuenta la longitud y la
+ * variedad (minúsculas, mayúsculas, cifras y símbolos). Es una ayuda visual, no una regla:
+ * las reglas de verdad van en `minlength`, `pattern` o en el servidor.
+ */
+export function passwordStrength(password: string): 0 | 1 | 2 | 3 | 4 {
+  if (!password) return 0;
+  if (password.length < 8) return 1;
+  const variety = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z\d]/].filter((re) => re.test(password)).length;
+  const long = password.length >= 12;
+  if (variety <= 2) return long ? 3 : 2;
+  if (variety === 3) return long ? 4 : 3;
+  return password.length >= 10 ? 4 : 3;
+}
+
+/**
+ * Campo de texto. Con `type="password"`, `revealable` añade el botón para ver lo escrito y
+ * `strength` una barra que indica lo segura que es la contraseña mientras se escribe.
+ */
 @customElement('jv-input')
 export class JvInput extends JvFormControl {
   @property({ type: String }) type: 'text' | 'email' | 'password' | 'number' | 'search' | 'url' | 'tel' =
@@ -18,6 +37,10 @@ export class JvInput extends JvFormControl {
   @property({ type: String, reflect: true }) size: 'sm' | 'md' | 'lg' = 'md';
   @property({ type: Boolean, reflect: true }) readonly = false;
   @property({ type: Boolean }) clearable = false;
+  /** Con `type="password"`: botón para mostrar y ocultar lo escrito. */
+  @property({ type: Boolean }) revealable = false;
+  /** Con `type="password"`: barra de seguridad bajo el campo (ver `passwordStrength`). */
+  @property({ type: Boolean }) strength = false;
   /** Reglas nativas de validación. */
   @property({ type: Number }) minlength?: number;
   @property({ type: Number }) maxlength?: number;
@@ -29,6 +52,7 @@ export class JvInput extends JvFormControl {
   @property({ type: String }) autocomplete?: string;
 
   @query('input') private inputEl!: HTMLInputElement | null;
+  @state() private passwordShown = false;
 
   static styles = [
     baseStyles,
@@ -56,6 +80,41 @@ export class JvInput extends JvFormControl {
         padding: 0;
       }
 
+      .meter {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--jv-ink-muted, #475569);
+      }
+
+      .bars {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+      }
+
+      .bars span {
+        height: 4px;
+        border-radius: 2px;
+        background: var(--jv-border-color, #e2e8f0);
+        transition: background-color var(--jv-transition-fast, 140ms ease);
+      }
+
+      .level-1 .bars span.on {
+        background: var(--jv-danger, #dc2626);
+      }
+      .level-2 .bars span.on {
+        background: var(--jv-warning, #d97706);
+      }
+      .level-3 .bars span.on {
+        background: var(--jv-info, #0284c7);
+      }
+      .level-4 .bars span.on {
+        background: var(--jv-success, #16a34a);
+      }
     `,
   ];
 
@@ -103,12 +162,28 @@ export class JvInput extends JvFormControl {
     emitEvent(this, 'jv-change', { value: '' });
   }
 
+  private togglePassword() {
+    this.passwordShown = !this.passwordShown;
+    this.inputEl?.focus();
+  }
+
+  private renderStrength() {
+    const level = passwordStrength(this.value ?? '');
+    const t = this.i18n.t.password;
+    return html`<div class="meter level-${level}">
+      <div class="bars" aria-hidden="true">${[1, 2, 3, 4].map((n) => html`<span class=${n <= level ? 'on' : ''}></span>`)}</div>
+      <span aria-live="polite">${level ? `${t.strength}: ${t.levels[level - 1]}` : ''}</span>
+    </div>`;
+  }
+
   private handleKeyDown(e: KeyboardEvent) {
     if (e.key === 'Enter' && !e.isComposing && !this.readonly && this.form) implicitSubmit(this.form);
   }
 
   render() {
     const hasError = Boolean(this.shownError);
+    const password = this.type === 'password';
+    const type = password && this.passwordShown ? 'text' : this.type;
     return html`
       <div class="field">
         ${this.renderLabel('input')}
@@ -120,7 +195,7 @@ export class JvInput extends JvFormControl {
           <slot name="prefix"></slot>
           <input
             id="input"
-            .type=${this.type}
+            .type=${type}
             .value=${live(this.value)}
             placeholder=${this.placeholder}
             ?disabled=${this.isDisabled}
@@ -148,8 +223,18 @@ export class JvInput extends JvFormControl {
                 @click=${this.handleClear}
               ><jv-icon name="x" size="sm"></jv-icon></button>`
             : nothing}
+          ${password && this.revealable && !this.isDisabled
+            ? html`<button
+                type="button"
+                class="icon-btn"
+                aria-label=${this.passwordShown ? this.i18n.t.password.hide : this.i18n.t.password.show}
+                aria-pressed=${this.passwordShown ? 'true' : 'false'}
+                @click=${this.togglePassword}
+              ><jv-icon name=${this.passwordShown ? 'eye-off' : 'eye'} size="sm"></jv-icon></button>`
+            : nothing}
           <slot name="suffix"></slot>
         </div>
+        ${password && this.strength ? this.renderStrength() : nothing}
         ${this.renderMessage()}
       </div>
     `;

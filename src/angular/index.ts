@@ -17,6 +17,9 @@ export const JV_VALUE_FORM_TAGS = [
   'jv-time-picker',
   'jv-slider',
   'jv-rating',
+  'jv-segmented',
+  'jv-listbox',
+  'jv-otp-input',
 ] as const;
 
 export const JV_CHECKBOX_FORM_TAGS = ['jv-checkbox', 'jv-switch'] as const;
@@ -24,7 +27,7 @@ export const JV_CHECKBOX_FORM_TAGS = ['jv-checkbox', 'jv-switch'] as const;
 export type JvFormControlElement = HTMLElement & {
   /** Numérico en `<jv-number-input>`, `<jv-slider>` y `<jv-rating>` (o null, si está vacío); texto en los demás. */
   value?: string | number | null;
-  /** `<jv-select multiple>` y `<jv-checkbox-group>`; números en `<jv-slider range>`. */
+  /** `<jv-select multiple>`, `<jv-segmented multiple>`, `<jv-listbox multiple>` y `<jv-checkbox-group>`; números en `<jv-slider range>`. */
   values?: string[] | number[];
   /** `<jv-file-upload>`. */
   files?: File[];
