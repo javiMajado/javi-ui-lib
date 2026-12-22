@@ -9,6 +9,15 @@ export default defineConfig(({ mode }) => {
   if (isPlayground) {
     return {
       base: './',
+      build: {
+        rollupOptions: {
+          // La web y la página de las demos animadas, que va dentro de un iframe.
+          input: {
+            main: resolve(import.meta.dirname, 'index.html'),
+            autoplay: resolve(import.meta.dirname, 'autoplay.html'),
+          },
+        },
+      },
     };
   }
 

@@ -9,6 +9,8 @@ import './install-view.js';
 import './tokens-view.js';
 import './theme-view.js';
 import './templates-view.js';
+import './autoplay-view.js';
+import { AUTOPLAY } from './autoplay/meta.js';
 import { DEFAULT_THEME, setDocsTheme } from './docs-theme.js';
 import logo from './brand/favicon.svg';
 
@@ -407,6 +409,7 @@ export class JvDocsApp extends LitElement {
         <jv-badge variant="secondary">&lt;${story.tag}&gt;</jv-badge>
       </div>
 
+      ${AUTOPLAY[story.id] ? html`<jv-docs-autoplay demo=${story.id} label=${story.title}></jv-docs-autoplay>` : nothing}
 
       <!-- Canvas & Controls -->
       <jv-card title="Canvas Interactivo" subtitle="Prueba las propiedades y eventos en tiempo real">
