@@ -185,6 +185,22 @@ describe('<jv-tree-select>', () => {
     expect((await row(el, 'it.soporte')).getAttribute('aria-selected')).toBe('true');
   });
 
+  it('pulsar una carpeta la elige y la despliega sin cerrar el menú', async () => {
+    const el = await mountSelect();
+    const changes = details(el, 'jv-change');
+    $(el, '.control').click();
+    await settle(el);
+    (await row(el, 'ventas')).click();
+    await settle(el);
+    expect(el.value).toBe('ventas');
+    expect(changes).toHaveLength(1);
+    expect($(el, '.menu')).not.toBeNull();
+    (await row(el, 'ventas.madrid')).click();
+    await settle(el);
+    expect(el.value).toBe('ventas.madrid');
+    expect($(el, '.menu')).toBeNull();
+  });
+
   it('con leaf-only, pulsar una carpeta la despliega en vez de elegirla', async () => {
     const el = await mountSelect('leaf-only');
     $(el, '.control').click();

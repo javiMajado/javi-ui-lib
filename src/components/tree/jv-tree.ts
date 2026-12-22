@@ -16,9 +16,11 @@ const toList = (v: string | null) => (v ?? '').split(',').map((s) => s.trim()).f
 /**
  * Árbol de elementos anidados: carpetas, categorías, permisos…
  *
- * - Al pulsar un elemento se elige (`selected`) y avisa con `jv-select`.
+ * - Al pulsar un elemento se elige (`selected`) y avisa con `jv-select`. Si es una carpeta, además se
+ *   despliega o se pliega (`jv-toggle`).
  * - Con `checkable`, cada uno tiene una casilla. `checked` guarda solo los del último nivel: marcar una
- *   carpeta marca todo lo que hay dentro.
+ *   carpeta marca todo lo que hay dentro. Pulsar el nombre de un elemento sin hijos lo marca; el de una
+ *   carpeta, la despliega.
  * - `filter` deja a la vista lo que coincide y sus carpetas; conéctalo a un `jv-input`.
  * - Para cargar los hijos al desplegar, marca el elemento como `lazy` y define `loadChildren`.
  *
@@ -260,6 +262,11 @@ export class JvTree extends LitElement {
     this.cursor = row.item.id;
     if (part?.classList.contains('arrow') && row.expandable) this.toggle(row);
     else if (part?.classList.contains('box')) this.check(row);
+    else if (row.expandable) {
+      // Pulsar una carpeta también la despliega o la pliega. Con casillas no se marca: para eso está la casilla.
+      if (!this.checkable) this.select(row);
+      if (!row.item.disabled) this.toggle(row);
+    } else if (this.checkable) this.check(row);
     else this.select(row);
   }
 

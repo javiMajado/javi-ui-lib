@@ -35,10 +35,12 @@ export function treePath(items: readonly JvTreeItem[], id: string): JvTreeItem[]
  * Selector cuyas opciones forman un árbol: departamentos, categorías, ubicaciones…
  * Usa los mismos elementos que `jv-tree` (`JvTreeItem`), carga perezosa incluida.
  *
- * - Sin `multiple` se elige un elemento (`value`). Con `leaf-only`, solo los del último nivel:
- *   pulsar una carpeta la despliega.
+ * - Pulsar una carpeta la despliega o la pliega.
+ * - Sin `multiple` se elige un elemento (`value`): al pulsar una carpeta queda elegida y el menú sigue
+ *   abierto para bajar más; al pulsar algo sin hijos, se elige y se cierra. Con `leaf-only`, solo se
+ *   eligen los del último nivel: pulsar una carpeta solo la despliega.
  * - Con `multiple` cada elemento tiene casilla y `values` guarda los del último nivel marcados:
- *   marcar una carpeta marca todo lo que hay dentro.
+ *   marcar una carpeta marca todo lo que hay dentro; pulsar el nombre de un elemento sin hijos lo marca.
  * - `searchable` añade un buscador que deja a la vista lo que coincide y sus carpetas.
  * - Teclado: flecha abajo, Enter o espacio para abrir; dentro, el teclado del árbol; Escape para cerrar.
  */
@@ -436,13 +438,12 @@ export class JvTreeSelect extends JvFormControl {
     const { id, item } = e.detail;
     this.known.set(id, item);
     const parent = Boolean(item.children?.length || item.lazy);
-    if (this.leafOnly && parent) {
-      this.expanded = this.expanded.includes(id) ? this.expanded.filter((x) => x !== id) : [...this.expanded, id];
-      return;
-    }
+    // El árbol ya la ha desplegado; con leaf-only no se elige.
+    if (this.leafOnly && parent) return;
     const changed = id !== this.value;
     this.value = id;
-    this.close(true);
+    // En una carpeta el menú sigue abierto, para poder bajar más.
+    if (!parent) this.close(true);
     if (!changed) return;
     this.userChanged();
     emitEvent<JvTreeSelectChangeDetail>(this, 'jv-change', { value: id, values: [id], item });

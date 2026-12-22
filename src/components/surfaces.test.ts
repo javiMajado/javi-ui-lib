@@ -191,6 +191,34 @@ describe('<jv-card>', () => {
     const link = $<HTMLAnchorElement>(el, 'a.action')!;
     expect([link.getAttribute('href'), link.getAttribute('rel')]).toEqual(['/docs', 'noopener']);
   });
+
+  it('cabecera con imagen a la derecha, que vuelve al icono si no carga', async () => {
+    const el = await mount<JvCard>(
+      '<jv-card title="Acme" icon="building-2" header-image="logo.png" header-image-alt="Logo de Acme" icon-position="end"></jv-card>'
+    );
+    const header = $(el, '.card-header')!;
+    expect(header.classList.contains('lead-end')).toBe(true);
+    expect($<HTMLImageElement>(el, '.head-image')!.alt).toBe('Logo de Acme');
+    expect($(el, '.lead')).toBeNull();
+    $(el, '.head-image')!.dispatchEvent(new Event('error'));
+    await el.updateComplete;
+    expect($(el, '.head-image')).toBeNull();
+    expect($(el, 'jv-icon.lead')!.getAttribute('name')).toBe('building-2');
+  });
+
+  it('los botones de acciones van en su propia fila y no pulsan la tarjeta', async () => {
+    const el = await mount<JvCard>(
+      '<jv-card title="Plan" interactive actions-align="between">Texto<jv-button slot="actions">Cancelar</jv-button><jv-button slot="actions">Guardar</jv-button></jv-card>'
+    );
+    const own = listen(el, 'jv-card-click');
+    const wrap = $(el, '.actions-wrap')!;
+    expect(wrap.classList.contains('align-between')).toBe(true);
+    (wrap.querySelector('slot') as HTMLSlotElement).dispatchEvent(new Event('slotchange'));
+    await el.updateComplete;
+    expect(wrap.hidden).toBe(false);
+    el.querySelector('jv-button')!.click();
+    expect(own).toHaveLength(0);
+  });
 });
 
 describe('<jv-panel>', () => {

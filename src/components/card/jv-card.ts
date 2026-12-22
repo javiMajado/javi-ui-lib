@@ -20,6 +20,9 @@ const OWN_CLICK =
  * - `selectable`: se marca y desmarca; emite `jv-card-select` con `{ selected }`.
  * - `image`: imagen a todo el ancho o a un lado (`image-position`). Para varias, pon un `jv-carousel` en
  *   el slot `media`.
+ * - Cabecera: `icon` o `header-image` (un logo, una foto) junto al título, a la izquierda o a la derecha
+ *   (`icon-position`).
+ * - Botones de acción abajo: ponlos con `slot="actions"`; se colocan solos en fila (`actions-align`).
  * - Los botones y enlaces de dentro siguen funcionando por su cuenta.
  */
 
@@ -29,6 +32,14 @@ export class JvCard extends LitElement {
   @property({ type: String }) subtitle = '';
   /** Icono junto al título. */
   @property({ type: String }) icon = '';
+  /** Imagen pequeña junto al título (un logo, una foto), en lugar del icono. */
+  @property({ type: String, attribute: 'header-image' }) headerImage = '';
+  /** Qué se ve en la imagen de la cabecera. Vacío si solo adorna. */
+  @property({ type: String, attribute: 'header-image-alt' }) headerImageAlt = '';
+  /** Lado del título en el que va el icono o la imagen de la cabecera. */
+  @property({ type: String, reflect: true, attribute: 'icon-position' }) iconPosition: 'start' | 'end' = 'start';
+  /** Cómo se colocan los botones del slot `actions`: a la derecha, a la izquierda, repartidos o a todo el ancho. */
+  @property({ type: String, reflect: true, attribute: 'actions-align' }) actionsAlign: 'end' | 'start' | 'between' | 'stretch' = 'end';
   /** Dirección de la imagen. */
   @property({ type: String }) image = '';
   /** Qué se ve en la imagen. Vacío si solo adorna. */
@@ -54,6 +65,8 @@ export class JvCard extends LitElement {
   @state() private hasHeaderSlot = false;
   @state() private hasHeaderActionsSlot = false;
   @state() private hasFooterSlot = false;
+  @state() private hasActionsSlot = false;
+  @state() private headerImageFailed = false;
   @state() private hasMediaSlot = false;
   @state() private imageFailed = false;
 
@@ -181,7 +194,7 @@ export class JvCard extends LitElement {
       .side {
         display: grid;
         grid-template-columns: minmax(5rem, 36%) minmax(0, 1fr);
-        grid-template-rows: auto 1fr auto;
+        grid-template-rows: auto 1fr auto auto;
       }
       .side.end {
         grid-template-columns: minmax(0, 1fr) minmax(5rem, 36%);
@@ -195,7 +208,7 @@ export class JvCard extends LitElement {
       .side > .media {
         position: relative;
         grid-column: 1;
-        grid-row: 1 / 4;
+        grid-row: 1 / 5;
       }
       .side.end > .media {
         grid-column: 2;
@@ -208,6 +221,9 @@ export class JvCard extends LitElement {
       }
       .side > .footer-wrap {
         grid-row: 3;
+      }
+      .side > .actions-wrap {
+        grid-row: 4;
       }
       /* La imagen se adapta al alto del texto, no al revés. */
       .side .image,
@@ -244,6 +260,30 @@ export class JvCard extends LitElement {
 
       .variant-primary .lead {
         color: inherit;
+      }
+
+      .head-image {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--jv-radius-md, 8px);
+        object-fit: cover;
+        background: var(--jv-surface-alt, #f1f5f9);
+      }
+
+      /* Con imagen, el título se centra con ella; con icono, se alinea a la primera línea. */
+      .card-header.has-image {
+        align-items: center;
+      }
+
+      .card-header.lead-end .lead,
+      .card-header.lead-end .head-image {
+        order: 1;
+      }
+
+      .card-header.lead-end ::slotted([slot='header-actions']),
+      .card-header.lead-end .check {
+        order: 2;
       }
 
       .action {
@@ -323,6 +363,32 @@ export class JvCard extends LitElement {
         display: block;
       }
 
+      .actions-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.875rem 1.25rem;
+        border-top: var(--jv-border-width, 1px) solid var(--jv-border-color, #e2e8f0);
+      }
+
+      .actions-wrap.align-end {
+        justify-content: flex-end;
+      }
+      .actions-wrap.align-start {
+        justify-content: flex-start;
+      }
+      .actions-wrap.align-between {
+        justify-content: space-between;
+      }
+      .actions-wrap.align-stretch ::slotted(*) {
+        flex: 1 1 0;
+      }
+
+      .variant-primary .actions-wrap {
+        border-top-color: rgba(255, 255, 255, 0.24);
+      }
+
       .footer-wrap {
         padding: 0.875rem 1.25rem;
         border-top: var(--jv-border-width, 1px) solid var(--jv-border-color, #e2e8f0);
@@ -334,6 +400,7 @@ export class JvCard extends LitElement {
 
   protected willUpdate(changed: PropertyValues<this>): void {
     if (changed.has('image')) this.imageFailed = false;
+    if (changed.has('headerImage')) this.headerImageFailed = false;
   }
 
   private get clickable(): boolean {
@@ -401,11 +468,19 @@ export class JvCard extends LitElement {
 
   render() {
     const showHeader = Boolean(
-      this.title || this.subtitle || this.icon || this.selectable || this.hasHeaderSlot || this.hasHeaderActionsSlot
+      this.title ||
+        this.subtitle ||
+        this.icon ||
+        this.headerImage ||
+        this.selectable ||
+        this.hasHeaderSlot ||
+        this.hasHeaderActionsSlot
     );
     // Sin título no hay enlace ni botón en la cabecera: la propia tarjeta recibe el foco.
     const selfAction = this.clickable && !this.title;
     const hasMedia = Boolean(this.image) || this.hasMediaSlot;
+    // Si la imagen de la cabecera no carga, queda el icono (si lo hay).
+    const showImage = Boolean(this.headerImage) && !this.headerImageFailed;
     const classes = [
       'card',
       `variant-${this.variant}`,
@@ -438,8 +513,15 @@ export class JvCard extends LitElement {
             : nothing}
           <slot name="media" @slotchange=${(e: Event) => (this.hasMediaSlot = hasContent(e))}></slot>
         </div>
-        <header class="card-header" ?hidden=${!showHeader}>
-          ${this.icon ? html`<jv-icon class="lead" name=${this.icon} size="md"></jv-icon>` : nothing}
+        <header
+          class="card-header ${showImage ? 'has-image' : ''} ${this.iconPosition === 'end' ? 'lead-end' : ''}"
+          ?hidden=${!showHeader}
+        >
+          ${showImage
+            ? html`<img class="head-image" src=${this.headerImage} alt=${this.headerImageAlt} @error=${() => (this.headerImageFailed = true)} />`
+            : this.icon
+              ? html`<jv-icon class="lead" name=${this.icon} size="md"></jv-icon>`
+              : nothing}
           <div>
             ${this.title ? html`<h3 class="card-title">${this.renderTitle()}</h3>` : nothing}
             ${this.subtitle ? html`<p class="card-subtitle">${this.subtitle}</p>` : nothing}
@@ -468,6 +550,9 @@ export class JvCard extends LitElement {
             @slotchange=${(e: Event) => (this.hasFooterSlot = hasContent(e))}
           ></slot>
         </footer>
+        <div class="actions-wrap align-${this.actionsAlign}" ?hidden=${!this.hasActionsSlot}>
+          <slot name="actions" @slotchange=${(e: Event) => (this.hasActionsSlot = hasContent(e))}></slot>
+        </div>
       </article>
     `;
   }

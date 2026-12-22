@@ -335,6 +335,27 @@ describe('<jv-tree>', () => {
     expect($(el, '.row').getAttribute('aria-checked')).toBe('mixed');
   });
 
+  it('pulsar una carpeta la elige y la despliega; con casillas, pulsar un nombre sin hijos lo marca', async () => {
+    const el = await mount<JvTree>('<jv-tree></jv-tree>', { items: ITEMS });
+    const [selects, toggles] = [listen(el, 'jv-select'), listen(el, 'jv-toggle')];
+    $(el, '.row[data-id="doc"]').click();
+    await settle(el);
+    expect(selects.map((d) => (d as { id: string }).id)).toEqual(['doc']);
+    expect(toggles).toMatchObject([{ id: 'doc', open: true }]);
+    expect($$(el, '.row')).toHaveLength(4);
+    $(el, '.row[data-id="doc"]').click();
+    await settle(el);
+    expect($$(el, '.row')).toHaveLength(2);
+
+    const box = await mount<JvTree>('<jv-tree checkable></jv-tree>', { items: ITEMS, expanded: ['doc'] });
+    const checks = listen(box, 'jv-change');
+    $(box, '.row[data-id="con"]').click();
+    $(box, '.row[data-id="fac"]').click();
+    await settle(box);
+    expect(checks).toEqual([{ checked: ['con'] }]);
+    expect($$(box, '.row')).toHaveLength(6);
+  });
+
   it('carga los hijos al desplegar y reintenta si falla', async () => {
     const loadChildren = vi.fn().mockRejectedValueOnce(new Error()).mockResolvedValue([{ id: 'h', label: 'Hijo' }]);
     const el = await mount<JvTree>('<jv-tree></jv-tree>', { items: [{ id: 'x', label: 'X', lazy: true }], loadChildren });

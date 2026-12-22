@@ -1,9 +1,14 @@
 import { CARD_IMAGE } from './stories-carousel.js';
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { jvToast } from '../components/alert/jv-alert.js';
 import { jvConfirm } from '../components/modal/confirm.js';
 import type { JvTableColumn } from '../components/table/table-types.js';
 import type { ComponentStory } from './types.js';
+
+/** Logo de ejemplo para la cabecera de la tarjeta: una marca inventada, en SVG. */
+const CARD_LOGO = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#0f766e"/><path d="M9 28l7-9 5 6 4-4 6 7z" fill="#fff"/><circle cx="27" cy="13" r="3" fill="#fde68a"/></svg>'
+)}`;
 
 export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
   {
@@ -17,6 +22,9 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
       { key: 'subtitle', label: 'Subtitle', type: 'text' },
       { key: 'variant', label: 'Variant', type: 'select', options: ['surface', 'outline', 'plain', 'alt', 'accent', 'primary'] },
       { key: 'icon', label: 'Icon', type: 'text' },
+      { key: 'headerImage', label: 'Header image (logo)', type: 'boolean' },
+      { key: 'iconPosition', label: 'Icon position', type: 'select', options: ['start', 'end'] },
+      { key: 'actionsAlign', label: 'Actions align', type: 'select', options: ['end', 'start', 'between', 'stretch', 'ninguno'] },
       { key: 'image', label: 'Image', type: 'boolean' },
       { key: 'imagePosition', label: 'Image position', type: 'select', options: ['top', 'start', 'end'] },
       { key: 'padding', label: 'Padding', type: 'select', options: ['none', 'sm', 'md', 'lg'] },
@@ -30,6 +38,9 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
       variant: 'surface',
       padding: 'md',
       icon: 'chart-column',
+      headerImage: false,
+      iconPosition: 'start',
+      actionsAlign: 'end',
       image: true,
       imagePosition: 'top',
       interactive: true,
@@ -44,6 +55,10 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
           variant=${args.variant as string}
           padding=${args.padding as string}
           icon=${args.icon as string}
+          header-image=${args.headerImage ? CARD_LOGO : ''}
+          header-image-alt=${args.headerImage ? 'Logo de Norte Analítica' : ''}
+          icon-position=${args.iconPosition as string}
+          actions-align=${args.actionsAlign === 'ninguno' ? 'end' : (args.actionsAlign as string)}
           image=${CARD_IMAGE(args.image)}
           image-alt="Montañas al atardecer"
           image-position=${args.imagePosition as string}
@@ -56,14 +71,21 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
           <p style="margin:0;line-height:1.55;">
             Métricas consolidadas de rendimiento, conversión y SLA operativo listas para exportar.
           </p>
-          <div slot="footer" style="display:flex;justify-content:flex-end;gap:0.5rem;">
-            <jv-button size="sm" variant="neutral">Ver detalle</jv-button>
-          </div>
+          ${args.actionsAlign === 'ninguno'
+            ? nothing
+            : html`<jv-button slot="actions" size="sm" variant="neutral" @jv-click=${() => log('Compartir')}>
+                  <jv-icon slot="prefix" name="share-2" size="sm"></jv-icon>Compartir
+                </jv-button>
+                <jv-button slot="actions" size="sm" variant="primary" @jv-click=${() => log('Ver detalle')}>Ver detalle</jv-button>`}
         </jv-card>
       </div>
     `,
-    getCode: (args) =>
-      `<jv-card title="${args.title}" subtitle="${args.subtitle}" variant="${args.variant}" padding="${args.padding}"${args.icon ? ` icon="${args.icon}"` : ''}${args.image ? ` image="foto.jpg" image-alt="Montañas"${args.imagePosition === 'top' ? '' : ` image-position="${args.imagePosition}"`}` : ''}${args.interactive ? ' interactive' : ''}${args.selectable ? ' selectable' : ''}${args.loading ? ' loading' : ''}>\n  Contenido de la tarjeta.\n  <div slot="footer"><jv-button size="sm">Acción</jv-button></div>\n</jv-card>`,
+    getCode: (args) => {
+      const head = `${args.icon ? ` icon="${args.icon}"` : ''}${args.headerImage ? ' header-image="logo.png" header-image-alt="Logo de la empresa"' : ''}${args.iconPosition === 'end' ? ' icon-position="end"' : ''}`;
+      const align = args.actionsAlign && args.actionsAlign !== 'end' && args.actionsAlign !== 'ninguno' ? ` actions-align="${args.actionsAlign}"` : '';
+      const actions = args.actionsAlign === 'ninguno' ? '' : `\n  <jv-button slot="actions" size="sm" variant="neutral">Compartir</jv-button>\n  <jv-button slot="actions" size="sm" variant="primary">Ver detalle</jv-button>`;
+      return `<jv-card title="${args.title}" subtitle="${args.subtitle}" variant="${args.variant}" padding="${args.padding}"${head}${align}${args.image ? ` image="foto.jpg" image-alt="Montañas"${args.imagePosition === 'top' ? '' : ` image-position="${args.imagePosition}"`}` : ''}${args.interactive ? ' interactive' : ''}${args.selectable ? ' selectable' : ''}${args.loading ? ' loading' : ''}>\n  Contenido de la tarjeta.${actions}\n</jv-card>`;
+    },
     props: [
       { name: 'variant', type: 'surface | outline | plain | alt | accent | primary', defaultVal: 'surface', description: 'Estilo. outline no lleva sombra; plain, ni sombra ni borde.' },
       { name: 'image / image-alt', type: 'string', defaultVal: "''", description: 'Dirección de la imagen y qué se ve en ella.' },
@@ -74,6 +96,9 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
       { name: 'href / target', type: 'string', defaultVal: "''", description: 'Toda la tarjeta es un enlace.' },
       { name: 'selectable / selected', type: 'boolean', defaultVal: 'false', description: 'Se puede marcar como una opción.' },
       { name: 'icon', type: 'string', defaultVal: "''", description: 'Icono junto al título.' },
+      { name: 'header-image / header-image-alt', type: 'string', defaultVal: "''", description: 'Imagen pequeña junto al título (logo, foto) en lugar del icono. Si no carga, se ve el icono.' },
+      { name: 'icon-position', type: 'start | end', defaultVal: 'start', description: 'Lado del título en el que va el icono o la imagen.' },
+      { name: 'actions-align', type: 'end | start | between | stretch', defaultVal: 'end', description: 'Cómo se colocan los botones del slot actions.' },
       { name: 'loading', type: 'boolean', defaultVal: 'false', description: 'Muestra huecos animados.' },
       { name: 'disabled', type: 'boolean', defaultVal: 'false', description: 'No se puede pulsar ni marcar.' },
     ],
@@ -85,7 +110,8 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
       { name: '(default)', description: 'Cuerpo principal.' },
       { name: 'media', description: 'Para otra cosa que no sea una imagen: un jv-carousel, un vídeo…' },
       { name: 'header / header-actions', description: 'Cabecera personalizada y acciones a la derecha.' },
-      { name: 'footer', description: 'Pie con separación superior.' },
+      { name: 'actions', description: 'Botones de acción abajo, en fila. Pon slot="actions" en cada botón.' },
+      { name: 'footer', description: 'Pie libre con fondo, encima de las acciones.' },
     ],
   },
   {
