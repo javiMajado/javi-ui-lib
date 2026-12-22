@@ -112,6 +112,8 @@ export const es: JvStrings = {
     skip: 'Saltar al contenido',
     breadcrumb: 'Ruta de navegación',
     more: 'Mostrar la ruta completa',
+    back: 'Volver',
+    sections: (title) => (title ? `Secciones de ${title}` : 'Secciones'),
   },
   scheduler: {
     today: 'Hoy',

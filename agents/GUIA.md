@@ -17,7 +17,7 @@ La API exacta de cada componente está en [API.md](API.md), junto a este archivo
 **Haz**
 
 - Usa el componente `jv-*` siempre que exista. Nada de `<button>`, `<input>`, `<select>`, `<table>` o modales propios.
-- Coloca los componentes con CSS grid o flex normal: la librería no tiene componente de rejilla. Separaciones habituales: `1rem` entre campos y `1.5rem` entre bloques.
+- Monta cada página con `jv-page` (ver [Página de administración](#página-de-administración)). Dentro, apila los bloques con `jv-stack` y reparte tarjetas con `jv-grid`; no inventes márgenes ni rejillas propias.
 - Toma colores, radios y sombras de las variables `--jv-*` (`color: var(--jv-ink-muted)`). Así el modo oscuro funciona solo.
 - Cubre los tres estados de cualquier dato remoto: cargando (`loading`, `jv-skeleton`), vacío (`jv-empty`) y error (`jv-alert variant="danger"`).
 - Pide confirmación con `jvConfirm` antes de borrar, y avisa del resultado con `jvToast`.
@@ -70,7 +70,13 @@ Para los colores de la marca, cambia `--jv-primary` (y `--jv-secondary` si hace 
 | Necesitas | Usa |
 | --- | --- |
 | Estructura de la aplicación con menú | `jv-app-shell` con `jv-sidebar` y `jv-topbar` |
-| Saber dónde está el usuario | `jv-breadcrumb` |
+| Una página cualquiera: cabecera con título, descripción y migas | `jv-page` (siempre, ver [Página de administración](#página-de-administración)) |
+| Varias herramientas en una página (Resumen, Listado, Ajustes) | `jv-page-section` dentro de `jv-page`, una por herramienta y cada una una ruta |
+| Bloques uno debajo de otro con la separación estándar | `jv-stack` |
+| Tarjetas o KPIs en columnas que se ajustan al ancho | `jv-grid` (`min`, `data-span` en los hijos) |
+| Bloque de ajustes con título y explicación a la izquierda | `jv-form-section` |
+| Guardar y Cancelar al pie de un formulario, siempre a la vista | `jv-action-bar` |
+| Saber dónde está el usuario | `jv-breadcrumb` (en una página, `breadcrumb` de `jv-page`) |
 | Listado con búsqueda, orden, páginas o acciones | `jv-table` |
 | Buscador, filtros y botones encima de un listado | `jv-toolbar` (acciones en el slot `end`) |
 | Cifra destacada (KPI) | `jv-stat` |
@@ -81,11 +87,11 @@ Para los colores de la marca, cambia `--jv-primary` (y `--jv-secondary` si hace 
 | Organigrama o cualquier jerarquía con líneas (personas, departamentos, sedes, plataformas, servicios) | `jv-org-chart` (`orientation="horizontal"` de izquierda a derecha, `avatars` para personas, `renderNode` para tarjetas propias, `collapsible`) |
 | Relaciones n-n entre columnas (sedes → plataformas → servicios, dependencias): un elemento con varios orígenes o destinos | `jv-relation-map` (`columns`, `nodes` con `column`, `links` `{ from, to }`; `isolate` para ver solo lo relacionado) |
 | Gráfico | `jv-chart`; en miniatura, `jv-sparkline` |
-| Agrupar contenido suelto | `jv-card` (`image` si lleva una foto) |
+| Agrupar contenido suelto | `jv-card` (`image` si lleva una foto, `header-image` para un logo junto al título, botones abajo con `slot="actions"`) |
 | Varias fotos o tarjetas en fila | `jv-carousel`; dentro de una tarjeta, en su slot `media` |
 | Sección de página con acciones o plegable | `jv-panel` |
 | Varias secciones que se abren y cierran | `jv-accordion` |
-| Vistas alternativas de lo mismo | `jv-tabs` |
+| Vistas alternativas de lo mismo dentro de un bloque | `jv-tabs` (para las herramientas de una página, `jv-page-section`) |
 | Proceso por pasos | `jv-stepper` |
 | Lista y detalle a la vez | `jv-splitter` |
 | Formulario corto o decisión | `jv-modal`; para confirmar, `jvConfirm()` |
@@ -188,6 +194,56 @@ Adáptalas: los nombres y datos son de ejemplo.
 ```
 
 Para navegar con el router, escucha `jv-navigate` en `jv-app-shell`, llama a `event.preventDefault()` y navega a `event.detail.href`. Da a `value` de `jv-sidebar` la ruta actual. El contenido ya tiene margen y scroll propios: no los añadas.
+
+### Página de administración
+
+**Toda página empieza por `jv-page`**, aunque solo tenga una cosa: así todas tienen la misma cabecera, márgenes y separaciones. Lleva `title`, una `description` de una frase y `breadcrumb` (o `back-href` si es una página de detalle). Si la página reúne varias herramientas, cada una va en un `jv-page-section` y sale como pestaña bajo la cabecera. No uses `jv-tabs` para esto: `jv-tabs` es para vistas alternativas dentro de un bloque.
+
+Cada sección es una ruta (`/usuarios/:seccion`): la URL manda, la página no cambia sola.
+
+```html
+<!-- usuarios.component.html -->
+<jv-page
+  title="Usuarios"
+  description="Quién tiene acceso a la plataforma, con qué rol y cómo entra."
+  [breadcrumb]="[{ label: 'Inicio', href: '/inicio' }, { label: 'Usuarios' }]"
+  [value]="seccion()"
+  (jv-section-change)="irASeccion($event)"
+>
+  <jv-page-section name="resumen" label="Resumen" icon="layout-dashboard">
+    @if (seccion() === 'resumen') { <app-usuarios-resumen /> }
+  </jv-page-section>
+  <jv-page-section name="listado" label="Listado" icon="list" [badge]="total()">
+    @if (seccion() === 'listado') { <app-usuarios-listado /> }
+  </jv-page-section>
+  <jv-page-section name="ajustes" label="Ajustes" icon="settings">
+    @if (seccion() === 'ajustes') { <app-usuarios-ajustes /> }
+  </jv-page-section>
+</jv-page>
+```
+
+```ts
+// usuarios.component.ts
+seccion = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('seccion') ?? 'resumen')), { initialValue: 'resumen' });
+private router = inject(Router);
+
+irASeccion(e: Event) {
+  e.preventDefault(); // manda la URL
+  this.router.navigate(['/usuarios', (e as CustomEvent<{ name: string }>).detail.name]);
+}
+
+// app.routes.ts
+{ path: 'usuarios', redirectTo: 'usuarios/resumen', pathMatch: 'full' },
+{ path: 'usuarios/:seccion', component: UsuariosComponent },
+```
+
+El contenido de cada sección sigue una de tres plantillas, siempre con `jv-stack` como raíz para que la separación entre bloques sea la misma en todas:
+
+- **Panel de resumen**: `jv-grid` con los `jv-stat` y debajo otro `jv-grid` con tarjetas de gráficos (`data-span="2"` para la ancha). Ver [Panel de indicadores](#panel-de-indicadores).
+- **Listado con filtros**: `jv-toolbar` (buscador y filtros a la izquierda, botones en `slot="end"`) y `jv-table` debajo. Ver [Listado con alta y borrado](#listado-con-alta-y-borrado-angular).
+- **Formulario de ajustes**: un `jv-form-section` por bloque y `jv-action-bar` con Cancelar y Guardar al final. Ver [Formulario](#formulario).
+
+No pongas márgenes entre bloques ni un `h1` propio: los dan `jv-page` y `jv-stack`.
 
 ### Listado con alta y borrado (Angular)
 
@@ -294,22 +350,24 @@ En un proyecto sin zone.js o con `OnPush`, guarda el estado en `signal()`. Si lo
 
 ```html
 <form id="alta">
-  <jv-card title="Datos del cliente">
-    <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))">
+  <jv-stack>
+    <jv-form-section title="Datos del cliente" description="Cómo aparece en facturas y avisos.">
       <jv-input name="nombre" label="Nombre" required></jv-input>
       <jv-input name="email" type="email" label="Correo" required></jv-input>
       <jv-select name="plan" label="Plan" required>
         <option value="basico">Básico</option>
         <option value="pro">Pro</option>
       </jv-select>
+    </jv-form-section>
+    <jv-form-section title="Facturación" description="Cuándo empieza y cuánto paga.">
       <jv-date-picker name="alta" label="Fecha de alta"></jv-date-picker>
       <jv-number-input name="cuota" label="Cuota" format="currency" min="0"></jv-number-input>
-    </div>
-    <div slot="footer" style="display: flex; justify-content: flex-end; gap: 0.5rem">
+    </jv-form-section>
+    <jv-action-bar>
       <jv-button type="reset" variant="neutral">Vaciar</jv-button>
       <jv-button type="submit">Guardar</jv-button>
-    </div>
-  </jv-card>
+    </jv-action-bar>
+  </jv-stack>
 </form>
 ```
 
@@ -321,19 +379,23 @@ form.addEventListener('submit', (evento) => {
 });
 ```
 
+Para un formulario corto dentro de un modal o una tarjeta, pon los campos en un `jv-card` y los botones en su `slot="actions"`.
+
 Los campos se validan solos al enviar y muestran su mensaje. `error` pinta un mensaje (el de tu API) pero no bloquea; `setCustomValidity()` sí. En Angular, los formularios llevan `novalidate`: valida con `Validators` y pasa el texto por `[error]`.
 
 ### Panel de indicadores
 
 ```html
-<div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
-  <jv-stat label="Ingresos" value="48250" value-format="currency" trend="12.4"
-           trend-label="vs. mes anterior" series="12,18,15,22,27,31"></jv-stat>
-  <jv-stat label="Bajas" value="0.031" value-format="percent" trend="-0.4" invert-trend></jv-stat>
-</div>
-<jv-panel title="Ingresos por mes" style="margin-top: 1.5rem">
-  <jv-chart id="ingresos" type="bar" value-format="currency" label="Ingresos por mes"></jv-chart>
-</jv-panel>
+<jv-stack>
+  <jv-grid min="220px">
+    <jv-stat label="Ingresos" value="48250" value-format="currency" trend="12.4"
+             trend-label="vs. mes anterior" series="12,18,15,22,27,31"></jv-stat>
+    <jv-stat label="Bajas" value="0.031" value-format="percent" trend="-0.4" invert-trend></jv-stat>
+  </jv-grid>
+  <jv-panel title="Ingresos por mes">
+    <jv-chart id="ingresos" type="bar" value-format="currency" label="Ingresos por mes"></jv-chart>
+  </jv-panel>
+</jv-stack>
 ```
 
 ```ts

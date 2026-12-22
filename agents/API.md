@@ -6,7 +6,7 @@ Es una referencia para consultar, no para leer entera: busca `## jv-…` o el no
 
 Cada prop aparece como `nombre: tipo = valor por defecto`. El atributo HTML se llama igual salvo que se indique otro. «Solo propiedad» significa que no se puede escribir en el HTML: se asigna desde código o con el enlace del framework. Todos los eventos son `CustomEvent`, burbujean y atraviesan el Shadow DOM.
 
-**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-carousel`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-color-picker`, `jv-command`, `jv-context-menu`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-listbox`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-org-chart`, `jv-otp-input`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-relation-map`, `jv-scheduler`, `jv-segmented`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-split-button`, `jv-splitter`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-toolbar`, `jv-tooltip`, `jv-topbar`, `jv-tree`, `jv-tree-select`
+**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-action-bar`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-carousel`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-color-picker`, `jv-command`, `jv-context-menu`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-form-section`, `jv-grid`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-listbox`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-org-chart`, `jv-otp-input`, `jv-page`, `jv-page-section`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-relation-map`, `jv-scheduler`, `jv-segmented`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-split-button`, `jv-splitter`, `jv-stack`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-toolbar`, `jv-tooltip`, `jv-topbar`, `jv-tree`, `jv-tree-select`
 
 ## Campos de formulario
 
@@ -45,6 +45,18 @@ Props y métodos comunes a `jv-autocomplete`, `jv-checkbox`, `jv-checkbox-group`
 - `jv-toggle` — detail: `{ open: boolean; item: HTMLElement; }`.
 
 **Slots:** contenido por defecto, `title`
+
+## jv-action-bar
+
+Barra de acciones fija abajo mientras se ve su bloque: Guardar, Cancelar… Funciona dentro de
+cualquier componente (por ejemplo, el de una sección), sin depender de dónde esté.
+Los botones van a la derecha; el slot `start`, a la izquierda (un «Cambios sin guardar»).
+
+**Props**
+
+- `sticky: boolean = true` — Se queda pegada abajo al hacer scroll. Sin él, es una fila normal al final del bloque.
+
+**Slots:** contenido por defecto, `start`
 
 ## jv-alert
 
@@ -237,6 +249,9 @@ Tarjeta con imagen, cabecera, cuerpo y pie.
 - `selectable`: se marca y desmarca; emite `jv-card-select` con `{ selected }`.
 - `image`: imagen a todo el ancho o a un lado (`image-position`). Para varias, pon un `jv-carousel` en
   el slot `media`.
+- Cabecera: `icon` o `header-image` (un logo, una foto) junto al título, a la izquierda o a la derecha
+  (`icon-position`).
+- Botones de acción abajo: ponlos con `slot="actions"`; se colocan solos en fila (`actions-align`).
 - Los botones y enlaces de dentro siguen funcionando por su cuenta.
 
 **Props**
@@ -244,6 +259,10 @@ Tarjeta con imagen, cabecera, cuerpo y pie.
 - `title: string`
 - `subtitle: string`
 - `icon: string` — Icono junto al título.
+- `headerImage: string` (atributo `header-image`) — Imagen pequeña junto al título (un logo, una foto), en lugar del icono.
+- `headerImageAlt: string` (atributo `header-image-alt`) — Qué se ve en la imagen de la cabecera. Vacío si solo adorna.
+- `iconPosition: 'start' | 'end' = 'start'` (atributo `icon-position`) — Lado del título en el que va el icono o la imagen de la cabecera.
+- `actionsAlign: 'end' | 'start' | 'between' | 'stretch' = 'end'` (atributo `actions-align`) — Cómo se colocan los botones del slot `actions`: a la derecha, a la izquierda, repartidos o a todo el ancho.
 - `image: string` — Dirección de la imagen.
 - `imageAlt: string` (atributo `image-alt`) — Qué se ve en la imagen. Vacío si solo adorna.
 - `imageRatio: string = '16/9'` (atributo `image-ratio`) — Proporción de la imagen de arriba: `16/9`, `4/3`, `1`… Se recorta lo que sobre.
@@ -263,7 +282,7 @@ Tarjeta con imagen, cabecera, cuerpo y pie.
 - `jv-card-click` — detail: `{ originalEvent: Event; }`. Cancelable con `preventDefault()`.
 - `jv-card-select` — detail: `{ selected: boolean; }`.
 
-**Slots:** contenido por defecto, `footer`, `header`, `header-actions`, `media`
+**Slots:** contenido por defecto, `actions`, `footer`, `header`, `header-actions`, `media`
 
 ## jv-carousel
 
@@ -618,6 +637,34 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 - `setProgress(file: File, percent: number | null): void` — Avance de la subida, de 0 a 100; null para ocultarlo.
 - `setFileError(file: File, message: string): void` — Marca el archivo como fallido. Cadena vacía para quitar el error.
 
+## jv-form-section
+
+Bloque de un formulario de ajustes: título y explicación a la izquierda, campos a la derecha.
+Si no hay sitio (menos de ~640 px), la explicación pasa arriba. Varios seguidos dentro de una
+`jv-page-section` mantienen la misma columna, así todos los formularios se ven igual.
+Los botones Guardar / Cancelar van en el slot `footer` de la sección o de la página.
+
+**Props**
+
+- `title: string`
+- `description: string`
+- `variant: 'card' | 'plain' = 'card'` — `card`: los campos van en una tarjeta. `plain`: sin ella.
+
+**Slots:** contenido por defecto, `intro`
+
+## jv-grid
+
+Rejilla que reparte sus hijos en tantas columnas como quepan, cada una de `min` como mínimo:
+KPIs, tarjetas, gráficos. Un hijo con `data-span="2"` o `"3"` ocupa más columnas cuando hay sitio
+(desde unos 520 y 780 px de ancho); con `data-span="full"`, toda la fila.
+
+**Props**
+
+- `min: string = '240px'` — Ancho mínimo de cada columna.
+- `gap: 'sm' | 'md' | 'lg' = 'md'`
+
+**Slots:** contenido por defecto
+
 ## jv-icon
 
 `<jv-icon name="check" size="sm" label="Correcto"></jv-icon>`
@@ -896,6 +943,57 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 - `jv-input` — detail: `{ value: string; }`.
 - `jv-complete` — detail: `{ value: string; }`.
 - `jv-change` — detail: `{ value: string; }`.
+
+## jv-page
+
+Página de la aplicación, siempre con la misma forma: migas de pan o «Volver», título, descripción,
+acciones a la derecha y, si tiene varias herramientas (`jv-page-section`), pestañas debajo que se
+quedan pegadas arriba al hacer scroll.
+
+Cada sección puede ser una ruta: la página emite `jv-section-change` (cancelable) al pulsar una
+pestaña; cancélalo, navega con tu router y pasa la sección de la URL en `value`. Si nadie lo cancela,
+la página cambia de sección por su cuenta.
+
+```html
+<jv-page title="Usuarios" description="Accesos y permisos" value="roles">
+  <jv-page-section name="listado" label="Listado">…</jv-page-section>
+  <jv-page-section name="roles" label="Roles">…</jv-page-section>
+</jv-page>
+```
+
+**Props**
+
+- `title: string`
+- `description: string`
+- `breadcrumb: JvBreadcrumbItem[] = []` (solo propiedad) — Ruta de la página. Si se pasa, el título no se puede pulsar: es solo para el lector.
+- `backHref: string` (atributo `back-href`) — Enlace «← Volver» encima del título, en lugar de las migas de pan.
+- `backLabel: string` (atributo `back-label`)
+- `value: string` — Sección activa. Vacío o desconocido: la primera que no esté deshabilitada.
+
+**Eventos**
+
+- `jv-section-change` — detail: `JvSectionChangeDetail`. Cancelable con `preventDefault()`.
+- `jv-navigate` — detail: `JvNavigateDetail`. Cancelable con `preventDefault()`.
+
+**Slots:** contenido por defecto, `actions`, `breadcrumb`, `header`
+
+## jv-page-section
+
+Una herramienta de la página: su pestaña sale de `label` (con `icon` y `badge` opcionales) y su
+contenido solo se ve cuando está activa. Lo que pongas dentro se apila con la separación de la página;
+si el contenido es un componente tuyo, envuélvelo en `jv-stack` para tener la misma separación.
+
+**Props**
+
+- `name: string` — Identificador: el valor de `value` en la página y lo que llega en `jv-section-change`.
+- `label: string`
+- `icon: string`
+- `badge: string | number`
+- `href: string` — Ruta de la sección: la pestaña es un enlace de verdad (se abre en otra pestaña, se copia…).
+- `disabled: boolean = false`
+- `active: boolean = false` — La pone la página.
+
+**Slots:** contenido por defecto
 
 ## jv-paginator
 
@@ -1380,6 +1478,18 @@ Emite `jv-resize` con `{ position }` al soltar. Doble clic vuelve a la posición
 
 **Slots:** `end`, `start`
 
+## jv-stack
+
+Apila sus hijos en vertical con la separación de la página (`--jv-page-gap`). Úsalo como raíz del
+contenido de cada sección cuando ese contenido sea un componente tuyo: así todas las secciones
+respiran igual, las monte quien las monte.
+
+**Props**
+
+- `gap: 'sm' | 'md' | 'page' | 'lg' = 'page'` — Separación: `page` (la de la página), o más pequeña o más grande.
+
+**Slots:** contenido por defecto
+
 ## jv-stat
 
 Indicador (KPI): cifra grande con etiqueta, variación y tendencia.
@@ -1733,9 +1843,11 @@ derecha (`end`). `menu` muestra el botón de menú, que emite `jv-menu-click`; d
 
 Árbol de elementos anidados: carpetas, categorías, permisos…
 
-- Al pulsar un elemento se elige (`selected`) y avisa con `jv-select`.
+- Al pulsar un elemento se elige (`selected`) y avisa con `jv-select`. Si es una carpeta, además se
+  despliega o se pliega (`jv-toggle`).
 - Con `checkable`, cada uno tiene una casilla. `checked` guarda solo los del último nivel: marcar una
-  carpeta marca todo lo que hay dentro.
+  carpeta marca todo lo que hay dentro. Pulsar el nombre de un elemento sin hijos lo marca; el de una
+  carpeta, la despliega.
 - `filter` deja a la vista lo que coincide y sus carpetas; conéctalo a un `jv-input`.
 - Para cargar los hijos al desplegar, marca el elemento como `lazy` y define `loadChildren`.
 
@@ -1768,10 +1880,12 @@ Teclado: flechas para moverse, desplegar y plegar; Enter para elegir; Espacio pa
 Selector cuyas opciones forman un árbol: departamentos, categorías, ubicaciones…
 Usa los mismos elementos que `jv-tree` (`JvTreeItem`), carga perezosa incluida.
 
-- Sin `multiple` se elige un elemento (`value`). Con `leaf-only`, solo los del último nivel:
-  pulsar una carpeta la despliega.
+- Pulsar una carpeta la despliega o la pliega.
+- Sin `multiple` se elige un elemento (`value`): al pulsar una carpeta queda elegida y el menú sigue
+  abierto para bajar más; al pulsar algo sin hijos, se elige y se cierra. Con `leaf-only`, solo se
+  eligen los del último nivel: pulsar una carpeta solo la despliega.
 - Con `multiple` cada elemento tiene casilla y `values` guarda los del último nivel marcados:
-  marcar una carpeta marca todo lo que hay dentro.
+  marcar una carpeta marca todo lo que hay dentro; pulsar el nombre de un elemento sin hijos lo marca.
 - `searchable` añade un buscador que deja a la vista lo que coincide y sus carpetas.
 - Teclado: flecha abajo, Enter o espacio para abrir; dentro, el teclado del árbol; Escape para cerrar.
 
@@ -1814,7 +1928,7 @@ Se importan de `'jv-ui-kit'`.
 
 ## Iconos ya registrados
 
-`arrow-down`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `eye`, `eye-off`, `file`, `image`, `inbox`, `info`, `map-pin`, `maximize-2`, `menu`, `minus`, `pause`, `pipette`, `play`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
+`arrow-down`, `arrow-left`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `eye`, `eye-off`, `file`, `image`, `inbox`, `info`, `map-pin`, `maximize-2`, `menu`, `minus`, `pause`, `pipette`, `play`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
 
 ## Variables CSS
 
@@ -2464,6 +2578,15 @@ type JvSchedulerView =
   | 'timeline-month';
 ```
 
+### JvSectionChangeDetail
+
+```ts
+interface JvSectionChangeDetail {
+  name: string;
+  href: string;
+}
+```
+
 ### JvSegmentedChangeDetail
 
 ```ts
@@ -2690,6 +2813,8 @@ interface JvStrings {
     skip: string;
     breadcrumb: string;
     more: string;
+    back: string;
+    sections: (title: string) => string;
   };
   scheduler: {
     today: string;

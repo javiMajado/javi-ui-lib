@@ -123,6 +123,8 @@ export interface JvStrings {
     skip: string;
     breadcrumb: string;
     more: string;
+    back: string;
+    sections: (title: string) => string;
   };
   scheduler: {
     today: string;

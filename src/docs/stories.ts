@@ -9,6 +9,7 @@ import { SCHEDULER_STORIES } from './stories-scheduler.js';
 import { CAROUSEL_STORIES } from './stories-carousel.js';
 import { MENU_STORIES } from './stories-menus.js';
 import { PICKER_STORIES } from './stories-pickers.js';
+import { PAGE_STORIES } from './stories-page.js';
 import type { ComponentStory } from './types.js';
 
 export * from './types.js';
@@ -17,6 +18,7 @@ export const ALL_STORIES: ComponentStory[] = [
   ...FOUNDATION_AND_FORM_STORIES,
   ...FORM_STORIES,
   ...LAYOUT_AND_FEEDBACK_STORIES,
+  ...PAGE_STORIES,
   ...MENU_STORIES,
   ...PICKER_STORIES,
   ...CAROUSEL_STORIES,

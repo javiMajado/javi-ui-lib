@@ -1,0 +1,206 @@
+import { html, type TemplateResult } from 'lit';
+import type { JvTableColumn } from '../components/table/table-types.js';
+
+/** Datos inventados para las plantillas. */
+const USERS = [
+  { id: 1, name: 'Lucía Martín', email: 'lucia.martin@empresa.es', role: 'Administración', status: 'Activo' },
+  { id: 2, name: 'Pablo Ortega', email: 'pablo.ortega@empresa.es', role: 'Edición', status: 'Activo' },
+  { id: 3, name: 'Marta Gil', email: 'marta.gil@empresa.es', role: 'Lectura', status: 'Invitado' },
+  { id: 4, name: 'Andrés Vidal', email: 'andres.vidal@empresa.es', role: 'Edición', status: 'Bloqueado' },
+  { id: 5, name: 'Sara Romero', email: 'sara.romero@empresa.es', role: 'Lectura', status: 'Activo' },
+  { id: 6, name: 'Iván Castro', email: 'ivan.castro@empresa.es', role: 'Administración', status: 'Activo' },
+];
+
+const USER_COLUMNS: JvTableColumn[] = [
+  { key: 'name', label: 'Nombre', type: 'avatar', sortable: true },
+  { key: 'email', label: 'Correo' },
+  { key: 'role', label: 'Rol', sortable: true },
+  { key: 'status', label: 'Estado', type: 'badge', badge: { Activo: 'success', Invitado: 'info', Bloqueado: 'danger' } },
+];
+
+const ROLES = [
+  { label: 'Todos los roles', value: '' },
+  { label: 'Administración', value: 'Administración' },
+  { label: 'Edición', value: 'Edición' },
+  { label: 'Lectura', value: 'Lectura' },
+];
+
+const ACCESS_CHART = {
+  labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+  datasets: [{ label: 'Accesos', data: [182, 204, 197, 221, 168, 42, 31] }],
+};
+
+const ROLE_CHART = {
+  labels: ['Administración', 'Edición', 'Lectura'],
+  datasets: [{ label: 'Personas', data: [8, 31, 103] }],
+};
+
+export const summarySection = (): TemplateResult => html`<jv-stack>
+  <jv-grid min="200px">
+    <jv-stat label="Personas con acceso" value="142" value-format="number" icon="users" .trend=${4.2} trend-label="vs. mes pasado"></jv-stat>
+    <jv-stat label="Accesos esta semana" value="1045" value-format="number" icon="log-in" .trend=${-2.1}></jv-stat>
+    <jv-stat label="Con doble factor" value="0.87" value-format="percent" icon="shield-check" tone="success"></jv-stat>
+    <jv-stat label="Invitaciones pendientes" value="6" icon="mail" tone="warning"></jv-stat>
+  </jv-grid>
+  <jv-grid min="320px">
+    <jv-card title="Accesos por día" subtitle="Últimos 7 días" data-span="2">
+      <jv-chart type="bar" height="220px" .data=${ACCESS_CHART} label="Accesos por día"></jv-chart>
+    </jv-card>
+    <jv-card title="Personas por rol">
+      <jv-chart type="doughnut" height="220px" .data=${ROLE_CHART} label="Personas por rol"></jv-chart>
+    </jv-card>
+  </jv-grid>
+</jv-stack>`;
+
+export const listSection = (): TemplateResult => html`<jv-stack>
+  <jv-toolbar label="Filtros de usuarios">
+    <jv-input size="sm" type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar usuarios" style="width:260px"></jv-input>
+    <jv-select size="sm" placeholder="Rol" aria-label="Rol" .options=${ROLES} style="width:180px"></jv-select>
+    <jv-button slot="end" size="sm" variant="neutral"><jv-icon slot="prefix" name="download" size="sm"></jv-icon>Exportar</jv-button>
+    <jv-button slot="end" size="sm" variant="primary"><jv-icon slot="prefix" name="user-plus" size="sm"></jv-icon>Nuevo usuario</jv-button>
+  </jv-toolbar>
+  <jv-table .columns=${USER_COLUMNS} .data=${USERS} selectable="multiple" page-size="5" caption="Usuarios"></jv-table>
+</jv-stack>`;
+
+export const settingsSection = (): TemplateResult => html`<jv-stack>
+  <jv-form-section title="Acceso" description="Cómo entran las personas y cuánto dura su sesión.">
+    <jv-switch label="Pedir doble factor a todo el mundo" checked></jv-switch>
+    <jv-select
+      label="Cerrar la sesión tras"
+      value="8h"
+      .options=${[
+        { label: '1 hora sin actividad', value: '1h' },
+        { label: '8 horas sin actividad', value: '8h' },
+        { label: '7 días', value: '7d' },
+      ]}
+    ></jv-select>
+  </jv-form-section>
+  <jv-form-section title="Invitaciones" description="Quién puede invitar y a qué dominios.">
+    <jv-input label="Dominios permitidos" value="empresa.es" hint="Separados por comas."></jv-input>
+    <jv-checkbox label="Solo administración puede invitar" checked></jv-checkbox>
+  </jv-form-section>
+  <jv-action-bar>
+    <span slot="start">Los cambios se aplican a toda la organización.</span>
+    <jv-button variant="neutral">Cancelar</jv-button>
+    <jv-button variant="primary">Guardar cambios</jv-button>
+  </jv-action-bar>
+</jv-stack>`;
+
+/** La página de ejemplo entera, dentro de la estructura de app. */
+export const templatesDemo = (value: string, onSection: (name: string) => void): TemplateResult => html`
+  <jv-app-shell style="--jv-shell-height:720px;" @jv-navigate=${(e: Event) => e.preventDefault()}>
+    <jv-sidebar slot="sidebar" value="/usuarios" .breakpoint=${700}>
+      <strong slot="header">Iberia Tech</strong>
+      <strong slot="header-collapsed">IT</strong>
+      <jv-nav-item icon="house" label="Inicio" href="/inicio"></jv-nav-item>
+      <jv-nav-group label="Administración">
+        <jv-nav-item icon="users" label="Usuarios" href="/usuarios"></jv-nav-item>
+        <jv-nav-item icon="server" label="Servicios" href="/servicios"></jv-nav-item>
+        <jv-nav-item icon="settings" label="Ajustes" href="/ajustes"></jv-nav-item>
+      </jv-nav-group>
+    </jv-sidebar>
+    <jv-topbar slot="topbar">
+      <span></span>
+      <jv-avatar slot="end" name="Ana Ruiz" size="sm" shape="circle"></jv-avatar>
+    </jv-topbar>
+    <jv-page
+      title="Usuarios"
+      description="Quién tiene acceso a la plataforma, con qué rol y cómo entra."
+      .breadcrumb=${[{ label: 'Inicio', href: '/inicio' }, { label: 'Administración' }, { label: 'Usuarios' }]}
+      value=${value}
+      @jv-section-change=${(e: CustomEvent<{ name: string }>) => {
+        e.preventDefault();
+        onSection(e.detail.name);
+      }}
+    >
+      <jv-page-section name="resumen" label="Resumen" icon="layout-dashboard">${summarySection()}</jv-page-section>
+      <jv-page-section name="listado" label="Listado" icon="list" badge="142">${listSection()}</jv-page-section>
+      <jv-page-section name="ajustes" label="Ajustes" icon="settings">${settingsSection()}</jv-page-section>
+    </jv-page>
+  </jv-app-shell>
+`;
+
+/** Código para copiar, en Angular (lo que usa el equipo). */
+export const TEMPLATE_CODE = {
+  page: `<!-- usuarios.component.html: TODAS las páginas empiezan así -->
+<jv-page
+  title="Usuarios"
+  description="Quién tiene acceso a la plataforma, con qué rol y cómo entra."
+  [breadcrumb]="[{ label: 'Inicio', href: '/inicio' }, { label: 'Administración' }, { label: 'Usuarios' }]"
+  [value]="seccion()"
+  (jv-section-change)="irASeccion($event)"
+>
+  <jv-page-section name="resumen" label="Resumen" icon="layout-dashboard">
+    @if (seccion() === 'resumen') { <app-usuarios-resumen /> }
+  </jv-page-section>
+  <jv-page-section name="listado" label="Listado" icon="list" [badge]="total()">
+    @if (seccion() === 'listado') { <app-usuarios-listado /> }
+  </jv-page-section>
+  <jv-page-section name="ajustes" label="Ajustes" icon="settings">
+    @if (seccion() === 'ajustes') { <app-usuarios-ajustes /> }
+  </jv-page-section>
+</jv-page>
+
+// usuarios.component.ts — cada sección es una ruta: /usuarios/:seccion
+private route = inject(ActivatedRoute);
+private router = inject(Router);
+seccion = toSignal(this.route.paramMap.pipe(map((p) => p.get('seccion') ?? 'resumen')), { initialValue: 'resumen' });
+
+irASeccion(e: Event) {
+  e.preventDefault(); // la página no cambia sola: manda la URL
+  const { name } = (e as CustomEvent<{ name: string }>).detail;
+  this.router.navigate(['/usuarios', name]);
+}
+
+// app.routes.ts
+{ path: 'usuarios', redirectTo: 'usuarios/resumen', pathMatch: 'full' },
+{ path: 'usuarios/:seccion', component: UsuariosComponent },`,
+  summary: `<!-- usuarios-resumen.component.html — Panel de resumen: KPIs arriba, gráficos debajo -->
+<jv-stack>
+<jv-grid min="200px">
+  <jv-stat label="Personas con acceso" [value]="kpis.personas" value-format="number" icon="users" [trend]="kpis.tendencia"></jv-stat>
+  <jv-stat label="Accesos esta semana" [value]="kpis.accesos" value-format="number" icon="log-in"></jv-stat>
+  <jv-stat label="Con doble factor" [value]="kpis.dobleFactor" value-format="percent" icon="shield-check" tone="success"></jv-stat>
+  <jv-stat label="Invitaciones pendientes" [value]="kpis.invitaciones" icon="mail" tone="warning"></jv-stat>
+</jv-grid>
+<jv-grid min="320px">
+  <jv-card title="Accesos por día" subtitle="Últimos 7 días" data-span="2">
+    <jv-chart type="bar" height="220px" [data]="accesosPorDia" label="Accesos por día"></jv-chart>
+  </jv-card>
+  <jv-card title="Personas por rol">
+    <jv-chart type="doughnut" height="220px" [data]="personasPorRol" label="Personas por rol"></jv-chart>
+  </jv-card>
+</jv-grid>
+</jv-stack>`,
+  list: `<!-- usuarios-listado.component.html — Listado con filtros: barra de herramientas + tabla -->
+<jv-stack>
+<jv-toolbar label="Filtros de usuarios">
+  <jv-input size="sm" type="search" placeholder="Buscar por nombre o correo" aria-label="Buscar usuarios"
+    [value]="busqueda()" (jv-input)="busqueda.set($any($event).detail.value)"></jv-input>
+  <jv-select size="sm" placeholder="Rol" aria-label="Rol" [options]="roles"
+    (jv-change)="rol.set($any($event).detail.value)"></jv-select>
+  <jv-button slot="end" size="sm" variant="neutral" (jv-click)="exportar()">Exportar</jv-button>
+  <jv-button slot="end" size="sm" variant="primary" (jv-click)="nuevo()">Nuevo usuario</jv-button>
+</jv-toolbar>
+<jv-table [columns]="columnas" [data]="filtrados()" selectable="multiple" page-size="10" caption="Usuarios"
+  (jv-selection-change)="seleccion.set($any($event).detail.keys)"></jv-table>
+</jv-stack>`,
+  settings: `<!-- usuarios-ajustes.component.html — Formulario de ajustes: bloques con título a la izquierda, Guardar/Cancelar fijos abajo -->
+<jv-stack>
+<form [formGroup]="form" (ngSubmit)="guardar()" style="display:contents">
+  <jv-form-section title="Acceso" description="Cómo entran las personas y cuánto dura su sesión.">
+    <jv-switch label="Pedir doble factor a todo el mundo" formControlName="dobleFactor"></jv-switch>
+    <jv-select label="Cerrar la sesión tras" formControlName="sesion" [options]="duraciones"></jv-select>
+  </jv-form-section>
+  <jv-form-section title="Invitaciones" description="Quién puede invitar y a qué dominios.">
+    <jv-input label="Dominios permitidos" formControlName="dominios" hint="Separados por comas."></jv-input>
+    <jv-checkbox label="Solo administración puede invitar" formControlName="soloAdmin"></jv-checkbox>
+  </jv-form-section>
+  <jv-action-bar>
+    <span slot="start">Los cambios se aplican a toda la organización.</span>
+    <jv-button variant="neutral" (jv-click)="form.reset()">Cancelar</jv-button>
+    <jv-button variant="primary" type="submit" [disabled]="form.pristine">Guardar cambios</jv-button>
+  </jv-action-bar>
+</form>
+</jv-stack>`,
+};

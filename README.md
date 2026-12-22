@@ -76,6 +76,7 @@ Los componentes emiten eventos con prefijo `jv-` (`jv-click`, `jv-change`, `jv-i
 | --- | --- |
 | **Fundamentos** | `jv-button` · `jv-split-button` · `jv-icon` · `jv-badge` · `jv-avatar` / `jv-avatar-group` · `jv-spinner` · `jv-divider` · `jv-sparkline` · `jv-skeleton` |
 | **Formularios** | `jv-input` · `jv-textarea` · `jv-select` · `jv-autocomplete` · `jv-number-input` · `jv-date-picker` · `jv-time-picker` · `jv-calendar` · `jv-slider` · `jv-rating` · `jv-checkbox` · `jv-checkbox-group` · `jv-switch` · `jv-radio-group` / `jv-radio` · `jv-segmented` · `jv-listbox` · `jv-tree-select` · `jv-color-picker` · `jv-otp-input` · `jv-file-upload` |
+| **Página** | `jv-page` / `jv-page-section` · `jv-form-section` · `jv-grid` · `jv-stack` · `jv-action-bar` |
 | **Layout** | `jv-card` · `jv-panel` · `jv-stat` · `jv-descriptions` · `jv-modal` · `jv-drawer` · `jv-tabs` · `jv-accordion` · `jv-stepper` · `jv-splitter` · `jv-toolbar` · `jv-carousel` |
 | **Navegación** | `jv-app-shell` · `jv-sidebar` / `jv-nav-item` / `jv-nav-group` · `jv-topbar` · `jv-breadcrumb` · `jv-command` |
 | **Datos y feedback** | `jv-table` · `jv-paginator` · `jv-scheduler` · `jv-kanban` · `jv-tree` · `jv-org-chart` · `jv-relation-map` · `jv-timeline` · `jv-alert` · `jv-empty` · `jv-progress` · `jvToast()` · `jvConfirm()` · `jv-tooltip` · `jv-popover` · `jv-dropdown` · `jv-context-menu` |

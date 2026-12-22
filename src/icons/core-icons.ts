@@ -1,5 +1,6 @@
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowUp,
   ArrowUpDown,
   Calendar,
@@ -65,6 +66,7 @@ export const CORE_ICONS: JvIconSet = {
   info: Info,
   'map-pin': MapPin,
   'maximize-2': Maximize2,
+  'arrow-left': ArrowLeft,
   menu: Menu,
   minus: Minus,
   pause: Pause,

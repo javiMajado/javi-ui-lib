@@ -49,6 +49,9 @@ export class JvAppShell extends LitElement {
         min-height: 0;
         padding: var(--jv-shell-padding, 1.5rem);
         overflow: auto;
+        /* Las pestañas y la barra fija de jv-page se pegan al borde, por encima del margen. */
+        --jv-page-top-gap: var(--jv-shell-padding, 1.5rem);
+        --jv-page-bottom-gap: var(--jv-shell-padding, 1.5rem);
       }
 
       main:focus {

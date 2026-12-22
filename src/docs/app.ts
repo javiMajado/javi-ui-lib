@@ -8,6 +8,7 @@ import { ALL_STORIES, type ComponentStory, type DocCategory } from './stories.js
 import './install-view.js';
 import './tokens-view.js';
 import './theme-view.js';
+import './templates-view.js';
 import { DEFAULT_THEME, setDocsTheme } from './docs-theme.js';
 import logo from './brand/favicon.svg';
 
@@ -356,6 +357,13 @@ export class JvDocsApp extends LitElement {
             >
               Design Tokens
             </button>
+            <button
+              type="button"
+              class="nav-item ${this.activePage === 'templates' ? 'active' : ''}"
+              @click=${() => this.selectPage('templates')}
+            >
+              Plantillas de página
+            </button>
           </div>
         </div>
 
@@ -398,6 +406,7 @@ export class JvDocsApp extends LitElement {
         </div>
         <jv-badge variant="secondary">&lt;${story.tag}&gt;</jv-badge>
       </div>
+
 
       <!-- Canvas & Controls -->
       <jv-card title="Canvas Interactivo" subtitle="Prueba las propiedades y eventos en tiempo real">
@@ -566,7 +575,9 @@ export class JvDocsApp extends LitElement {
           ? 'Tema'
           : this.activePage === 'tokens'
             ? 'Design Tokens'
-            : currentStory?.title ?? '';
+            : this.activePage === 'templates'
+              ? 'Plantillas de página'
+              : currentStory?.title ?? '';
 
     return html`
       <div class="layout">
@@ -618,7 +629,9 @@ export class JvDocsApp extends LitElement {
                 ? html`<jv-docs-theme></jv-docs-theme>`
                 : this.activePage === 'tokens'
                   ? html`<jv-docs-tokens></jv-docs-tokens>`
-                  : currentStory
+                  : this.activePage === 'templates'
+                    ? html`<jv-docs-templates></jv-docs-templates>`
+                    : currentStory
                     ? this.renderStory(currentStory)
                     : nothing}
           </main>

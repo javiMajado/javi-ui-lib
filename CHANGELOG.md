@@ -2,6 +2,21 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [1.4.0] — 2026-12-23
+
+### Añadido
+- **Estructura de página**, para que todas las pantallas tengan el mismo formato:
+  - **`jv-page`**: cabecera común con migas de pan (`breadcrumb`) o «Volver» (`back-href`), título y descripción. Con varios **`jv-page-section`** dentro, cada uno sale como pestaña bajo la cabecera (con icono y contador), y la barra se queda arriba al desplazar. Pensado para que cada sección sea una ruta: `jv-section-change` es cancelable y `value` dice cuál se ve.
+  - **`jv-form-section`**: bloque de ajustes con título y explicación a la izquierda y los campos a la derecha; en pantallas estrechas se apilan.
+  - **`jv-grid`**: rejilla de columnas que se ajustan al ancho (`min`), con `data-span` para que un hijo ocupe más.
+  - **`jv-stack`**: bloques uno debajo de otro con la separación estándar de página.
+  - **`jv-action-bar`**: pie de formulario con Guardar y Cancelar que queda pegado abajo mientras se desplaza.
+- **Documentación**: nueva página «Plantillas de página» con las tres plantillas (panel de resumen, listado con filtros, formulario de ajustes) funcionando y su código de Angular, rutas incluidas.
+- **`jv-card`**: slot `actions` para los botones de acción de abajo, que se colocan solos en fila; `actions-align` los pone a la derecha (por defecto), a la izquierda, repartidos o a todo el ancho. En la cabecera, `header-image` pone una imagen pequeña (un logo, una foto) junto al título, en lugar del icono, e `icon-position="end"` pasa el icono o la imagen a la derecha del título.
+
+### Cambiado
+- **`jv-tree`** y **`jv-tree-select`**: pulsar una carpeta también la despliega o la pliega, no solo su flecha. En `jv-tree-select` sin `multiple`, la carpeta queda elegida y el menú sigue abierto para poder bajar más; al elegir algo sin hijos se cierra. Con casillas, pulsar el nombre de un elemento sin hijos lo marca.
+
 ## [1.3.0] — 2026-12-19
 
 ### Añadido
@@ -202,6 +217,7 @@ Primera versión publicada como **`jv-ui-kit`** (antes `@javimajado1/jv-ui`). Pa
 
 - Primera versión: 20 componentes (botones, formularios, tarjetas, modal, drawer, pestañas, acordeón, alertas y toasts, tooltip, dropdown, tabla), design tokens con modo claro y oscuro y helpers para Angular.
 
+[1.4.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.4.0
 [1.3.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.3.0
 [1.2.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.2.0
 [1.1.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.1.0
