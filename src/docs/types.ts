@@ -1,7 +1,5 @@
 import type { TemplateResult } from 'lit';
 
-export type DocCategory = 'Fundamentos' | 'Formularios' | 'Layout y Superficies' | 'Feedback y Navegación' | 'Gráficos';
-
 export type ControlDef =
   | {
       key: string;
@@ -43,7 +41,6 @@ export interface ComponentStory {
   id: string;
   tag: string;
   title: string;
-  category: DocCategory;
   description: string;
   controls: ControlDef[];
   defaultArgs: Record<string, unknown>;

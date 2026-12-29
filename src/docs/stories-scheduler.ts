@@ -195,7 +195,6 @@ export const SCHEDULER_STORIES: ComponentStory[] = [
     id: 'scheduler',
     tag: 'jv-scheduler',
     title: 'Calendario',
-    category: 'Feedback y Navegación',
     description: 'El mismo componente para reuniones, horarios de servicios o vacaciones. Elige un tipo para ver cómo se monta.',
     controls: [
       { key: 'view', label: 'View', type: 'select', options: (args) => kindOf(args.kind).views },

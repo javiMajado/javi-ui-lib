@@ -21,7 +21,6 @@ export const PAGE_STORIES: ComponentStory[] = [
     id: 'page',
     tag: 'jv-page',
     title: 'Página',
-    category: 'Layout y Superficies',
     description:
       'El esqueleto de toda página: migas de pan o «Volver», título, descripción y, si hay varias herramientas, pestañas de sección bajo la cabecera. Cada `<jv-page-section>` es una pestaña y, en la aplicación, una ruta.',
     controls: [
@@ -108,7 +107,6 @@ export const PAGE_STORIES: ComponentStory[] = [
     id: 'form-section',
     tag: 'jv-form-section',
     title: 'Sección de formulario',
-    category: 'Layout y Superficies',
     description:
       'Bloque de ajustes: título y explicación a la izquierda, campos a la derecha. Por debajo de 640 px se apilan. Varias seguidas, en un `<jv-stack>`, forman la plantilla «Formulario de ajustes».',
     controls: [{ key: 'variant', label: 'Variante', type: 'select', options: ['card', 'plain'] }],
@@ -138,7 +136,6 @@ export const PAGE_STORIES: ComponentStory[] = [
     id: 'grid',
     tag: 'jv-grid',
     title: 'Rejilla y pila',
-    category: 'Layout y Superficies',
     description:
       '`<jv-grid>` reparte tarjetas en columnas que se ajustan solas al ancho disponible; un hijo con `data-span="2"`, `"3"` o `"full"` ocupa más. `<jv-stack>` apila bloques con la separación estándar de página: úsalo como raíz de cada sección.',
     controls: [
@@ -175,7 +172,6 @@ export const PAGE_STORIES: ComponentStory[] = [
     id: 'action-bar',
     tag: 'jv-action-bar',
     title: 'Barra de acciones',
-    category: 'Layout y Superficies',
     description:
       'El pie de un formulario: queda pegado al borde inferior mientras se desplaza la página, con los botones a la derecha y un texto opcional a la izquierda.',
     controls: [

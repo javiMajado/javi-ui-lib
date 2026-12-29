@@ -33,7 +33,6 @@ export const CHART_STORIES: ComponentStory[] = [
     id: 'chart',
     tag: 'jv-chart',
     title: 'Chart',
-    category: 'Gráficos',
     description:
       'Gráficos sobre Chart.js con el tema de jv-ui: paleta --jv-chart-1…8, tipografía y rejilla con los tokens, tooltips formateados en español y cambio automático claro/oscuro. Entrada aparte (jv-ui-kit/charts) con chart.js como dependencia opcional.',
     controls: [
@@ -129,7 +128,6 @@ ingresos = {
     id: 'sparkline',
     tag: 'jv-sparkline',
     title: 'Sparkline',
-    category: 'Gráficos',
     description: 'Mini gráfico SVG sin dependencias (incluido en el paquete principal) para tarjetas de KPIs y celdas de tablas.',
     controls: [
       { key: 'type', label: 'Type', type: 'select', options: ['area', 'line', 'bar'] },

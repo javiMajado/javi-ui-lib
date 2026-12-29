@@ -64,7 +64,6 @@ export const MENU_STORIES: ComponentStory[] = [
     id: 'split-button',
     tag: 'jv-split-button',
     title: 'Split button',
-    category: 'Fundamentos',
     description: 'Una acción principal y una flecha con las alternativas: «Guardar» y, al lado, «Guardar y cerrar» o «Exportar».',
     controls: [
       { key: 'label', label: 'Texto', type: 'text' },
@@ -123,7 +122,6 @@ export const MENU_STORIES: ComponentStory[] = [
     id: 'segmented',
     tag: 'jv-segmented',
     title: 'Segmented',
-    category: 'Formularios',
     description: 'Unas pocas opciones pegadas y siempre a la vista: cambiar de vista, de periodo o filtrar con un toque. Una sola opción o varias.',
     controls: [
       { key: 'multiple', label: 'Multiple', type: 'boolean' },
@@ -206,7 +204,6 @@ export const MENU_STORIES: ComponentStory[] = [
     id: 'listbox',
     tag: 'jv-listbox',
     title: 'Listbox',
-    category: 'Formularios',
     description: 'Lista siempre visible, con buscador y grupos opcionales: asignar permisos o roles viendo todas las opciones a la vez.',
     controls: [
       { key: 'multiple', label: 'Multiple', type: 'boolean' },
@@ -260,7 +257,6 @@ export const MENU_STORIES: ComponentStory[] = [
     id: 'otp-input',
     tag: 'jv-otp-input',
     title: 'OTP input',
-    category: 'Formularios',
     description: 'Código de verificación con una casilla por carácter. Pegar el código lo reparte; en móvil sale el teclado numérico y el autorrelleno del SMS.',
     controls: [
       { key: 'length', label: 'Length', type: 'select', options: ['4', '6', '8'] },
@@ -308,7 +304,6 @@ export const MENU_STORIES: ComponentStory[] = [
     id: 'toolbar',
     tag: 'jv-toolbar',
     title: 'Toolbar',
-    category: 'Layout y Superficies',
     description: 'Barra de acciones y filtros encima de una tabla o un formulario, con zonas a la izquierda, al centro y a la derecha.',
     controls: [
       { key: 'variant', label: 'Variant', type: 'select', options: ['surface', 'plain'] },
@@ -355,7 +350,6 @@ export const MENU_STORIES: ComponentStory[] = [
     id: 'context-menu',
     tag: 'jv-context-menu',
     title: 'Context menu',
-    category: 'Feedback y Navegación',
     description: 'Menú con el botón derecho sobre cualquier contenido, con submenús. Sobre una tabla, sabe en qué fila se pulsó.',
     controls: [{ key: 'disabled', label: 'Disabled', type: 'boolean' }],
     defaultArgs: { disabled: false },

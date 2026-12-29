@@ -15,7 +15,6 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     id: 'card',
     tag: 'jv-card',
     title: 'Card',
-    category: 'Layout y Superficies',
     description: 'Superficie con imagen, cabecera y pie. Puede ser un enlace, un botón o una opción seleccionable.',
     controls: [
       { key: 'title', label: 'Title', type: 'text' },
@@ -118,7 +117,6 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     id: 'modal',
     tag: 'jv-modal',
     title: 'Modal',
-    category: 'Layout y Superficies',
     description:
       'Diálogo modal con botones integrados de confirmar y cancelar, cierre con X / Escape / fondo, confirmación asíncrona con carga, foco atrapado y devuelto al cerrar. jvConfirm() lo abre desde código y devuelve una promesa.',
     controls: [
@@ -211,7 +209,6 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     id: 'drawer',
     tag: 'jv-drawer',
     title: 'Drawer',
-    category: 'Layout y Superficies',
     description: 'Panel lateral o inferior deslizable para filtros, formularios secundarios o detalles.',
     controls: [
       { key: 'title', label: 'Title', type: 'text' },
@@ -262,7 +259,6 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     id: 'tabs',
     tag: 'jv-tabs',
     title: 'Tabs',
-    category: 'Layout y Superficies',
     description:
       'Pestañas accesibles (patrón WAI-ARIA): flechas, Inicio y Fin, foco itinerante, variantes segmented / underline / pills, vertical, ancho completo, pestañas cerrables, scroll con muchas pestañas y carga diferida de paneles.',
     controls: [
@@ -375,7 +371,6 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     id: 'accordion',
     tag: 'jv-accordion',
     title: 'Accordion',
-    category: 'Layout y Superficies',
     description: 'Bloques colapsables con modo exclusivo o apertura múltiple.',
     controls: [{ key: 'multiple', label: 'Multiple open', type: 'boolean' }],
     defaultArgs: { multiple: false },
@@ -406,7 +401,6 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     id: 'alert',
     tag: 'jv-alert',
     title: 'Alert & Toast',
-    category: 'Feedback y Navegación',
     description: 'Avisos contextuales en página (`<jv-alert>`) y notificaciones flotantes globales (`jvToast()`).',
     controls: [
       { key: 'title', label: 'Title', type: 'text' },
@@ -459,7 +453,6 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     id: 'tooltip',
     tag: 'jv-tooltip',
     title: 'Tooltip',
-    category: 'Feedback y Navegación',
     description:
       'Etiqueta flotante al pasar el ratón o enfocar con teclado. Se pinta en la capa superior (no la recortan contenedores), cambia de lado si no cabe, se cierra con Escape y admite contenido rico.',
     controls: [
@@ -512,7 +505,6 @@ export const LAYOUT_AND_FEEDBACK_STORIES: ComponentStory[] = [
     id: 'stepper',
     tag: 'jv-stepper',
     title: 'Stepper',
-    category: 'Feedback y Navegación',
     description:
       'Asistente por pasos con modo lineal, estados (completado, error, deshabilitado), iconos, orientación horizontal o vertical y un evento cancelable para validar antes de avanzar.',
     controls: [
@@ -599,7 +591,6 @@ onStep(e: CustomEvent) {
     id: 'dropdown',
     tag: 'jv-dropdown',
     title: 'Dropdown',
-    category: 'Feedback y Navegación',
     description: 'Menú de acciones con iconos, atajos, submenús, divisores e ítems destructivos. El disparador se puede cambiar.',
     controls: [
       { key: 'label', label: 'Default Trigger Label', type: 'text' },
@@ -645,7 +636,6 @@ onStep(e: CustomEvent) {
     id: 'table',
     tag: 'jv-table',
     title: 'Table',
-    category: 'Feedback y Navegación',
     description:
       'Tabla de datos con buscador (sin acentos), filtros por columna, orden, paginación, selección y celdas con iconos, badges, avatares y botones de acción. Modo lazy para paginar en servidor.',
     controls: [
@@ -789,7 +779,6 @@ columnas: JvTableColumn[] = [
     id: 'paginator',
     tag: 'jv-paginator',
     title: 'Paginator',
-    category: 'Feedback y Navegación',
     description: 'Paginador independiente (lo usa la tabla, pero sirve para cualquier listado): rango visible, elipsis estable y selector de filas.',
     controls: [
       { key: 'total', label: 'Total', type: 'select', options: ['0', '8', '57', '230', '5000'] },

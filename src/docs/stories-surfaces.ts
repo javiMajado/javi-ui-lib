@@ -9,7 +9,6 @@ export const SURFACE_STORIES: ComponentStory[] = [
     id: 'panel',
     tag: 'jv-panel',
     title: 'Panel',
-    category: 'Layout y Superficies',
     description: 'Sección de página con icono, acciones en la cabecera y contenido plegable.',
     controls: [
       { key: 'title', label: 'Title', type: 'text' },
@@ -74,7 +73,6 @@ export const SURFACE_STORIES: ComponentStory[] = [
     id: 'stat',
     tag: 'jv-stat',
     title: 'Stat (KPI)',
-    category: 'Layout y Superficies',
     description: 'Indicador con cifra, variación respecto al periodo anterior y mini gráfico.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -129,7 +127,6 @@ export const SURFACE_STORIES: ComponentStory[] = [
     id: 'empty',
     tag: 'jv-empty',
     title: 'Empty',
-    category: 'Feedback y Navegación',
     description: 'Estado vacío: explica qué falta y ofrece el siguiente paso.',
     controls: [
       { key: 'title', label: 'Title', type: 'text' },
@@ -177,7 +174,6 @@ export const SURFACE_STORIES: ComponentStory[] = [
     id: 'skeleton',
     tag: 'jv-skeleton',
     title: 'Skeleton',
-    category: 'Feedback y Navegación',
     description: 'Hueco animado que ocupa el sitio del contenido mientras carga.',
     controls: [
       { key: 'variant', label: 'Variant', type: 'select', options: ['text', 'rect', 'circle'] },

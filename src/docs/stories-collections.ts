@@ -203,7 +203,6 @@ const FIELDS: ComponentStory[] = [
     id: 'time-picker',
     tag: 'jv-time-picker',
     title: 'Selector de hora',
-    category: 'Formularios',
     description: 'Una hora: se escribe («930», «9:30 pm») o se elige en la lista.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -245,7 +244,6 @@ const FIELDS: ComponentStory[] = [
     id: 'slider',
     tag: 'jv-slider',
     title: 'Deslizador',
-    category: 'Formularios',
     description: 'Un número o un intervalo, para filtros y valores aproximados.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -296,7 +294,6 @@ const FIELDS: ComponentStory[] = [
     id: 'rating',
     tag: 'jv-rating',
     title: 'Valoración',
-    category: 'Formularios',
     description: 'Estrellas para valorar o, en solo lectura, para mostrar una media.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -336,7 +333,6 @@ const REST: ComponentStory[] = [
     id: 'descriptions',
     tag: 'jv-descriptions',
     title: 'Ficha de datos',
-    category: 'Layout y Superficies',
     description: 'Pares de etiqueta y valor para las pantallas de detalle.',
     controls: [
       { key: 'columns', label: 'Columns', type: 'select', options: ['1', '2', '3', '4'] },
@@ -369,7 +365,6 @@ const REST: ComponentStory[] = [
     id: 'timeline',
     tag: 'jv-timeline',
     title: 'Línea de tiempo',
-    category: 'Feedback y Navegación',
     description: 'Historial de actividad, con fechas relativas que se actualizan solas.',
     controls: [],
     defaultArgs: {},
@@ -403,7 +398,6 @@ const REST: ComponentStory[] = [
     id: 'kanban',
     tag: 'jv-kanban',
     title: 'Tablero',
-    category: 'Feedback y Navegación',
     description: 'Columnas con tarjetas que se arrastran con ratón o dedo, o se mueven con el teclado.',
     controls: [
       { key: 'addable', label: 'Addable', type: 'boolean' },
@@ -450,7 +444,6 @@ const REST: ComponentStory[] = [
     id: 'tree',
     tag: 'jv-tree',
     title: 'Árbol',
-    category: 'Feedback y Navegación',
     description: 'Elementos anidados con selección, casillas, filtro y carga bajo demanda.',
     controls: [
       { key: 'checkable', label: 'Checkable', type: 'boolean' },
@@ -491,7 +484,6 @@ const REST: ComponentStory[] = [
     id: 'org-chart',
     tag: 'jv-org-chart',
     title: 'Organigrama',
-    category: 'Feedback y Navegación',
     description: 'Cualquier jerarquía con líneas, de arriba abajo o de izquierda a derecha: personas, sedes, plataformas, servicios… o tarjetas con tu propio contenido.',
     controls: [
       { key: 'data', label: 'Ejemplo', type: 'select', options: Object.keys(ORG_DATA) },
@@ -549,7 +541,6 @@ const REST: ComponentStory[] = [
     id: 'relation-map',
     tag: 'jv-relation-map',
     title: 'Mapa de relaciones',
-    category: 'Feedback y Navegación',
     description: 'Elementos en columnas con relaciones n-n (sedes, plataformas, servicios…): resalta los caminos de cada uno y ordena las columnas para que se crucen menos líneas.',
     controls: [
       { key: 'ordering', label: 'Ordering', type: 'select', options: ['auto', 'none'] },
@@ -600,7 +591,6 @@ const REST: ComponentStory[] = [
     id: 'popover',
     tag: 'jv-popover',
     title: 'Popover',
-    category: 'Feedback y Navegación',
     description: 'Panel flotante con cualquier contenido, como unos filtros.',
     controls: [
       { key: 'placement', label: 'Placement', type: 'select', options: ['bottom-start', 'bottom-end'] },
@@ -641,7 +631,6 @@ const REST: ComponentStory[] = [
     id: 'command',
     tag: 'jv-command',
     title: 'Buscador de comandos',
-    category: 'Feedback y Navegación',
     description: 'Busca pantallas y acciones desde cualquier sitio con Ctrl+K.',
     controls: [{ key: 'placeholder', label: 'Placeholder', type: 'text' }],
     defaultArgs: { placeholder: '' },
@@ -677,7 +666,6 @@ const REST: ComponentStory[] = [
     id: 'avatar-group',
     tag: 'jv-avatar-group',
     title: 'Grupo de avatares',
-    category: 'Fundamentos',
     description: 'Avatares superpuestos, con «+N» para los que no caben.',
     controls: [
       { key: 'max', label: 'Max', type: 'select', options: ['0', '2', '3', '4'] },

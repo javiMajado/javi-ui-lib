@@ -7,7 +7,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'i18n',
     tag: 'configureJvUi()',
     title: 'Idioma (i18n)',
-    category: 'Fundamentos',
     description:
       'Textos y formato de números en español (por defecto) o inglés, con cambio en vivo. El idioma elegido aquí se aplica a todo el explorador.',
     controls: [
@@ -58,7 +57,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'icon',
     tag: 'jv-icon',
     title: 'Icon',
-    category: 'Fundamentos',
     description:
       'Iconos SVG en línea con currentColor (heredan color y tamaño). Set completo de Lucide (+2.500, licencia ISC) bajo demanda mediante registerIcons() o registerAllIcons().',
     controls: [
@@ -117,7 +115,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'button',
     tag: 'jv-button',
     title: 'Button',
-    category: 'Fundamentos',
     description: 'Botón corporativo con variantes semánticas, tamaños, estado de carga y soporte de formularios.',
     controls: [
       { key: 'label', label: 'Texto', type: 'text' },
@@ -199,7 +196,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'badge',
     tag: 'jv-badge',
     title: 'Badge',
-    category: 'Fundamentos',
     description: 'Etiqueta de estado o categoría con indicador de punto opcional y botón de cierre.',
     controls: [
       { key: 'text', label: 'Texto', type: 'text' },
@@ -271,7 +267,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'avatar',
     tag: 'jv-avatar',
     title: 'Avatar',
-    category: 'Fundamentos',
     description: 'Avatar de usuario con imagen, fallback automático a iniciales e indicador de estado.',
     controls: [
       { key: 'name', label: 'Name', type: 'text' },
@@ -320,7 +315,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'spinner',
     tag: 'jv-spinner',
     title: 'Spinner',
-    category: 'Fundamentos',
     description: 'Indicador de carga animado para botones, tarjetas y peticiones asíncronas.',
     controls: [
       { key: 'size', label: 'Size', type: 'select', options: ['sm', 'md', 'lg'] },
@@ -344,7 +338,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'divider',
     tag: 'jv-divider',
     title: 'Divider',
-    category: 'Fundamentos',
     description: 'Separador horizontal o vertical con estilo sólido o discontinuo y etiqueta centrada.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -376,7 +369,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'input',
     tag: 'jv-input',
     title: 'Input',
-    category: 'Formularios',
     description:
       'Campo de texto accesible con etiqueta, ayuda, validación de error, botón limpiar y ElementInternals. Para contraseñas, botón para ver lo escrito e indicador de seguridad.',
     controls: [
@@ -466,7 +458,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'textarea',
     tag: 'jv-textarea',
     title: 'Textarea',
-    category: 'Formularios',
     description: 'Área de texto multilínea con validación, filas configurables y control de redimensión.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -516,7 +507,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'select',
     tag: 'jv-select',
     title: 'Select',
-    category: 'Formularios',
     description: 'Selector de una o varias opciones, con buscador, grupos, iconos y carga desde el servidor.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -599,7 +589,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'checkbox',
     tag: 'jv-checkbox',
     title: 'Checkbox',
-    category: 'Formularios',
     description: 'Casilla de verificación con estado indeterminado, error y asociación a formularios.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -644,7 +633,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'switch',
     tag: 'jv-switch',
     title: 'Switch',
-    category: 'Formularios',
     description: 'Interruptor binario para activar o desactivar ajustes en tiempo real.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -680,7 +668,6 @@ export const FOUNDATION_AND_FORM_STORIES: ComponentStory[] = [
     id: 'radio',
     tag: 'jv-radio-group',
     title: 'Radio Group',
-    category: 'Formularios',
     description: 'Grupo de botones de selección exclusiva vertical u horizontal.',
     controls: [
       { key: 'label', label: 'Group Label', type: 'text' },

@@ -49,7 +49,6 @@ export const PICKER_STORIES: ComponentStory[] = [
     id: 'tree-select',
     tag: 'jv-tree-select',
     title: 'Selector en árbol',
-    category: 'Formularios',
     description: 'Un desplegable cuyas opciones forman un árbol: departamentos, categorías o ubicaciones. Uno o varios, con buscador.',
     controls: [
       { key: 'multiple', label: 'Multiple', type: 'boolean' },
@@ -107,7 +106,6 @@ export const PICKER_STORIES: ComponentStory[] = [
     id: 'color-picker',
     tag: 'jv-color-picker',
     title: 'Selector de color',
-    category: 'Formularios',
     description: 'Color en hexadecimal: se escribe o se elige en el panel, con colores predefinidos y cuentagotas en Chrome y Edge.',
     controls: [
       { key: 'swatches', label: 'Colores predefinidos', type: 'boolean' },

@@ -26,7 +26,6 @@ export const FORM_STORIES: ComponentStory[] = [
     id: 'number-input',
     tag: 'jv-number-input',
     title: 'Campo numérico',
-    category: 'Formularios',
     description: 'Número, importe o porcentaje con el formato del idioma, botones y flechas del teclado.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -70,7 +69,6 @@ export const FORM_STORIES: ComponentStory[] = [
     id: 'date-picker',
     tag: 'jv-date-picker',
     title: 'Selector de fecha',
-    category: 'Formularios',
     description: 'Una fecha o un rango: se escribe a mano o se elige en el calendario.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -118,7 +116,6 @@ export const FORM_STORIES: ComponentStory[] = [
     id: 'autocomplete',
     tag: 'jv-autocomplete',
     title: 'Autocompletar',
-    category: 'Formularios',
     description: 'Texto libre con sugerencias, locales o del servidor.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -166,7 +163,6 @@ export const FORM_STORIES: ComponentStory[] = [
     id: 'checkbox-group',
     tag: 'jv-checkbox-group',
     title: 'Grupo de casillas',
-    category: 'Formularios',
     description: 'Varias casillas como un solo campo, con mínimo y máximo.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -206,7 +202,6 @@ export const FORM_STORIES: ComponentStory[] = [
     id: 'file-upload',
     tag: 'jv-file-upload',
     title: 'Subida de archivos',
-    category: 'Formularios',
     description: 'Elegir o arrastrar archivos, con límites, vista previa y progreso.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },
@@ -247,7 +242,6 @@ export const FORM_STORIES: ComponentStory[] = [
     id: 'progress',
     tag: 'jv-progress',
     title: 'Barra de progreso',
-    category: 'Feedback y Navegación',
     description: 'Avance de una tarea. Sin valor, indica que está en curso.',
     controls: [
       { key: 'label', label: 'Label', type: 'text' },

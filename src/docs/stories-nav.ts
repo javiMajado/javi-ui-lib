@@ -14,7 +14,6 @@ export const NAV_STORIES: ComponentStory[] = [
     id: 'app-shell',
     tag: 'jv-app-shell',
     title: 'Estructura de app',
-    category: 'Feedback y Navegación',
     description: 'Barra lateral, barra superior y contenido, ya conectados. En pantallas pequeñas, la lateral pasa a un menú.',
     controls: [
       { key: 'collapsed', label: 'Contraída', type: 'boolean' },
@@ -98,7 +97,6 @@ export const NAV_STORIES: ComponentStory[] = [
     id: 'breadcrumb',
     tag: 'jv-breadcrumb',
     title: 'Migas de pan',
-    category: 'Feedback y Navegación',
     description: 'Dónde está el usuario y cómo volver atrás.',
     controls: [{ key: 'max', label: 'Max', type: 'select', options: ['0', '3', '4'] }],
     defaultArgs: { max: '4' },
@@ -130,7 +128,6 @@ export const NAV_STORIES: ComponentStory[] = [
     id: 'splitter',
     tag: 'jv-splitter',
     title: 'Divisor',
-    category: 'Layout y Superficies',
     description: 'Dos paneles cuyo tamaño cambia el usuario, con el ratón o el teclado.',
     controls: [
       { key: 'orientation', label: 'Orientation', type: 'select', options: ['horizontal', 'vertical'] },

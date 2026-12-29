@@ -1,5 +1,5 @@
-import { LitElement, css, html } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { LitElement, css, html, type PropertyValues } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../styles/shared.js';
 import { jvToast } from '../components/alert/jv-alert.js';
 import { TEMPLATE_CODE, templatesDemo } from './page-templates.js';
@@ -11,11 +11,18 @@ const CODE_TABS: Array<{ id: keyof typeof TEMPLATE_CODE; label: string; hint: st
   { id: 'summary', label: 'Panel de resumen', hint: 'KPIs en una fila y gráficos o tarjetas debajo.' },
 ];
 
+const SECTION_CODE: Record<string, keyof typeof TEMPLATE_CODE> = { resumen: 'summary', listado: 'list', ajustes: 'settings' };
+
 /** Plantillas de página: la forma común de todas las pantallas del equipo. */
 @customElement('jv-docs-templates')
 export class JvDocsTemplates extends LitElement {
-  @state() private section = 'resumen';
+  /** Pestaña de la demo; el código muestra la plantilla de esa pestaña. */
+  @property() section = 'resumen';
   @state() private code: keyof typeof TEMPLATE_CODE = 'page';
+
+  protected willUpdate(changed: PropertyValues<this>) {
+    if (changed.has('section')) this.code = SECTION_CODE[this.section] ?? 'page';
+  }
 
   static styles = [
     baseStyles,

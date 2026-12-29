@@ -4,7 +4,8 @@ import { customElement, state } from 'lit/decorators.js';
 import { baseStyles } from '../styles/shared.js';
 import { toggleTheme, getTheme, type JvThemeMode } from '../utils/theme.js';
 import { jvToast } from '../components/alert/jv-alert.js';
-import { ALL_STORIES, type ComponentStory, type DocCategory } from './stories.js';
+import { ALL_STORIES, type ComponentStory } from './stories.js';
+import { COMPONENT_GROUPS, DOC_LINKS, EXAMPLES, groupOf } from './menu.js';
 import './install-view.js';
 import './tokens-view.js';
 import './theme-view.js';
@@ -16,13 +17,6 @@ import logo from './brand/favicon.svg';
 
 type PageId = 'install' | 'theme' | 'tokens' | string;
 
-const CATEGORIES: DocCategory[] = [
-  'Fundamentos',
-  'Formularios',
-  'Layout y Superficies',
-  'Feedback y Navegación',
-  'Gráficos',
-];
 
 @customElement('jv-docs-app')
 export class JvDocsApp extends LitElement {
@@ -32,6 +26,8 @@ export class JvDocsApp extends LitElement {
   @state() private codeLang: 'html' | 'angular' = 'angular';
   @state() private storyArgs: Record<string, Record<string, unknown>> = {};
   @state() private eventLogs: Array<{ time: string; name: string; detail: string }> = [];
+  /** Grupos del menú abiertos a mano; el de la página activa se abre solo. */
+  @state() private openGroups = new Set<string>();
 
   static styles = [
     baseStyles,
@@ -92,6 +88,16 @@ export class JvDocsApp extends LitElement {
       }
 
       .nav-group-title {
+        appearance: none;
+        width: 100%;
+        border: none;
+        background: none;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        border-radius: var(--jv-radius-sm);
         font-size: 0.7rem;
         font-weight: 700;
         text-transform: uppercase;
@@ -99,6 +105,37 @@ export class JvDocsApp extends LitElement {
         color: var(--jv-ink-subtle);
         padding: 0 0.5rem;
         margin: 0 0 0.35rem;
+      }
+
+      .nav-group-title.static {
+        cursor: default;
+      }
+
+      .nav-list[hidden] {
+        display: none;
+      }
+
+      .nav-group-title:not(.static):hover {
+        color: var(--jv-ink);
+      }
+
+      .nav-group-title:focus-visible {
+        outline: 2px solid var(--jv-primary);
+        outline-offset: 1px;
+      }
+
+      .nav-group-title .count {
+        font-weight: 500;
+        letter-spacing: 0;
+        opacity: 0.8;
+      }
+
+      .nav-group-title jv-icon {
+        transition: transform 0.15s ease;
+      }
+
+      .nav-group-title[aria-expanded='true'] jv-icon {
+        transform: rotate(90deg);
       }
 
       .nav-list {
@@ -272,6 +309,8 @@ export class JvDocsApp extends LitElement {
 
   private selectPage(id: PageId) {
     this.activePage = id;
+    const group = groupOf(id);
+    if (group && !this.openGroups.has(group)) this.openGroups = new Set(this.openGroups).add(group);
     this.eventLogs = [];
   }
 
@@ -316,7 +355,7 @@ export class JvDocsApp extends LitElement {
         !q ||
         s.title.toLowerCase().includes(q) ||
         s.tag.toLowerCase().includes(q) ||
-        s.category.toLowerCase().includes(q) ||
+        groupOf(s.id).toLowerCase().includes(q) ||
         s.description.toLowerCase().includes(q)
     );
 
@@ -335,47 +374,37 @@ export class JvDocsApp extends LitElement {
           @jv-input=${(e: CustomEvent<{ value: string }>) => (this.searchQuery = e.detail.value)}
         ></jv-input>
 
-        <div>
-          <div class="nav-group-title">Documentación</div>
-          <div class="nav-list">
-            <button
-              type="button"
-              class="nav-item ${this.activePage === 'install' ? 'active' : ''}"
-              @click=${() => this.selectPage('install')}
-            >
-              Guía de Instalación
-            </button>
-            <button
-              type="button"
-              class="nav-item ${this.activePage === 'theme' ? 'active' : ''}"
-              @click=${() => this.selectPage('theme')}
-            >
-              Tema
-            </button>
-            <button
-              type="button"
-              class="nav-item ${this.activePage === 'tokens' ? 'active' : ''}"
-              @click=${() => this.selectPage('tokens')}
-            >
-              Design Tokens
-            </button>
-            <button
-              type="button"
-              class="nav-item ${this.activePage === 'templates' ? 'active' : ''}"
-              @click=${() => this.selectPage('templates')}
-            >
-              Plantillas de página
-            </button>
-          </div>
-        </div>
-
-        ${CATEGORIES.map((cat) => {
-          const items = filtered.filter((s) => s.category === cat);
+        ${q
+          ? nothing
+          : html`
+              <div>
+                <div class="nav-group-title static">Documentación</div>
+                <div class="nav-list">${DOC_LINKS.map((l) => this.renderLink(l.id, l.title))}</div>
+              </div>
+              <div>
+                <div class="nav-group-title static">Ejemplos</div>
+                <div class="nav-list">${EXAMPLES.map((e) => this.renderLink(e.id, e.title))}</div>
+              </div>
+            `}
+        ${COMPONENT_GROUPS.map((group) => {
+          const items = group.ids.map((id) => filtered.find((s) => s.id === id)).filter((s): s is ComponentStory => !!s);
           if (!items.length) return nothing;
+          // Al buscar se ven todos los resultados, sin plegar.
+          const open = Boolean(q) || this.openGroups.has(group.title);
+          const listId = `group-${group.title.toLowerCase().replace(/[^a-z]+/g, '-')}`;
           return html`
             <div>
-              <div class="nav-group-title">${cat}</div>
-              <div class="nav-list">
+              <button
+                type="button"
+                class="nav-group-title"
+                aria-expanded=${open ? 'true' : 'false'}
+                aria-controls=${listId}
+                @click=${() => this.toggleGroup(group.title)}
+              >
+                <span>${group.title} <span class="count">· ${items.length}</span></span>
+                <jv-icon name="chevron-right" size="sm"></jv-icon>
+              </button>
+              <div class="nav-list" id=${listId} ?hidden=${!open}>
                 ${items.map(
                   (story) => html`
                     <button
@@ -394,6 +423,22 @@ export class JvDocsApp extends LitElement {
         })}
       </aside>
     `;
+  }
+
+  private renderLink(id: string, title: string) {
+    return html`<button
+      type="button"
+      class="nav-item ${this.activePage === id ? 'active' : ''}"
+      @click=${() => this.selectPage(id)}
+    >
+      ${title}
+    </button>`;
+  }
+
+  private toggleGroup(title: string) {
+    const next = new Set(this.openGroups);
+    if (!next.delete(title)) next.add(title);
+    this.openGroups = next;
   }
 
   private renderStory(story: ComponentStory) {
@@ -571,16 +616,10 @@ export class JvDocsApp extends LitElement {
 
   render() {
     const currentStory = this.getCurrentStory();
+    const example = EXAMPLES.find((e) => e.id === this.activePage);
     const pageTitle =
-      this.activePage === 'install'
-        ? 'Guía de Instalación'
-        : this.activePage === 'theme'
-          ? 'Tema'
-          : this.activePage === 'tokens'
-            ? 'Design Tokens'
-            : this.activePage === 'templates'
-              ? 'Plantillas de página'
-              : currentStory?.title ?? '';
+      DOC_LINKS.find((l) => l.id === this.activePage)?.title ?? example?.title ?? currentStory?.title ?? '';
+    const group = groupOf(this.activePage);
 
     return html`
       <div class="layout">
@@ -590,7 +629,7 @@ export class JvDocsApp extends LitElement {
             <div class="breadcrumb">
               <span>jv-ui-kit</span>
               <span>/</span>
-              ${currentStory ? html`<span>${currentStory.category}</span><span>/</span>` : nothing}
+              ${group && group !== 'Documentación' ? html`<span>${group}</span><span>/</span>` : nothing}
               <strong>${pageTitle}</strong>
             </div>
 
@@ -632,8 +671,8 @@ export class JvDocsApp extends LitElement {
                 ? html`<jv-docs-theme></jv-docs-theme>`
                 : this.activePage === 'tokens'
                   ? html`<jv-docs-tokens></jv-docs-tokens>`
-                  : this.activePage === 'templates'
-                    ? html`<jv-docs-templates></jv-docs-templates>`
+                  : example
+                    ? html`<jv-docs-templates .section=${example.section}></jv-docs-templates>`
                     : currentStory
                     ? this.renderStory(currentStory)
                     : nothing}

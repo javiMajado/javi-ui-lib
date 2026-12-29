@@ -21,7 +21,6 @@ export const CAROUSEL_STORIES: ComponentStory[] = [
     id: 'carousel',
     tag: 'jv-carousel',
     title: 'Carrusel',
-    category: 'Layout y Superficies',
     description: 'Imágenes, tarjetas o cualquier contenido en fila. Se pasa con el dedo, las flechas o los puntos.',
     controls: [
       { key: 'content', label: 'Contenido', type: 'select', options: ['imágenes', 'tarjetas'] },
