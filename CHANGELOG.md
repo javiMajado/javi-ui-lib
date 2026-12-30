@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [1.4.1] — 2026-12-30
+
+### Cambiado
+- **Guía para agentes de IA** (`agents/GUIA.md`): nueva receta «Dashboard» que explica cómo se monta cualquier panel de administración (estructura de app una vez, una `jv-page` por ruta y las tres plantillas), y la tabla de qué componente usar la recoge. Las migas de pan van en cada `jv-page`, no en la barra superior.
+- **`npx jv-ui-kit init`**: el bloque que añade a `AGENTS.md` y `CLAUDE.md` remite a la receta «Dashboard» para las pantallas nuevas.
+- **README**: nueva sección «Dashboards» con la estructura de página y cómo pedírsela a un agente.
+
 ## [1.4.0] — 2026-12-23
 
 ### Añadido
@@ -217,6 +224,7 @@ Primera versión publicada como **`jv-ui-kit`** (antes `@javimajado1/jv-ui`). Pa
 
 - Primera versión: 20 componentes (botones, formularios, tarjetas, modal, drawer, pestañas, acordeón, alertas y toasts, tooltip, dropdown, tabla), design tokens con modo claro y oscuro y helpers para Angular.
 
+[1.4.1]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.4.1
 [1.4.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.4.0
 [1.3.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.3.0
 [1.2.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.2.0

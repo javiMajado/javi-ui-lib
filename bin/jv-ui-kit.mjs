@@ -18,6 +18,7 @@ const BLOCK = `${START}
 Las pantallas se montan con la librería \`jv-ui-kit\`.
 
 - Antes de crear o cambiar interfaz, lee \`${GUIDE}/GUIA.md\` y síguela.
+- Para un dashboard o una pantalla nueva, sigue su receta «Dashboard»: todas las páginas tienen el mismo formato.
 - Antes de usar un componente, busca su sección (\`## jv-…\`) en \`${GUIDE}/API.md\`. No inventes props ni eventos.
 - Al terminar, haz la «Inspección» de la guía y di qué has comprobado.
 ${END}`;

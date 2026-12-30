@@ -382,7 +382,7 @@ export class JvDocsApp extends LitElement {
                 <div class="nav-list">${DOC_LINKS.map((l) => this.renderLink(l.id, l.title))}</div>
               </div>
               <div>
-                <div class="nav-group-title static">Ejemplos</div>
+                <div class="nav-group-title static">Dashboards</div>
                 <div class="nav-list">${EXAMPLES.map((e) => this.renderLink(e.id, e.title))}</div>
               </div>
             `}

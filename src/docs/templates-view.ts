@@ -5,6 +5,7 @@ import { jvToast } from '../components/alert/jv-alert.js';
 import { TEMPLATE_CODE, templatesDemo } from './page-templates.js';
 
 const CODE_TABS: Array<{ id: keyof typeof TEMPLATE_CODE; label: string; hint: string }> = [
+  { id: 'shell', label: 'Estructura de app', hint: 'El menú lateral plegable y la barra superior, una sola vez en el componente raíz.' },
   { id: 'page', label: 'Página y rutas', hint: 'La estructura que comparten todas las páginas, con una ruta por sección.' },
   { id: 'list', label: 'Listado con filtros', hint: 'Barra de herramientas con búsqueda y filtros, y la tabla debajo.' },
   { id: 'settings', label: 'Formulario de ajustes', hint: 'Bloques con su explicación a la izquierda y la barra de guardar fija abajo.' },
@@ -128,7 +129,7 @@ export class JvDocsTemplates extends LitElement {
     const current = CODE_TABS.find((t) => t.id === this.code)!;
     return html`
       <div>
-        <h2>Plantillas de página</h2>
+        <h2>Dashboards: el formato de todas las páginas</h2>
         <p class="lead">
           Todas las pantallas tienen la misma forma, las haga quien las haga. Cabecera, pestañas, separaciones y barra
           de guardar salen de los componentes: no hay que decidirlas en cada página.

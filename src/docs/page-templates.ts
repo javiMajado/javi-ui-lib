@@ -89,7 +89,7 @@ export const settingsSection = (): TemplateResult => html`<jv-stack>
 /** La página de ejemplo entera, dentro de la estructura de app. */
 export const templatesDemo = (value: string, onSection: (name: string) => void): TemplateResult => html`
   <jv-app-shell style="--jv-shell-height:720px;" @jv-navigate=${(e: Event) => e.preventDefault()}>
-    <jv-sidebar slot="sidebar" value="/usuarios" .breakpoint=${700}>
+    <jv-sidebar slot="sidebar" value="/usuarios" collapsible .breakpoint=${700}>
       <strong slot="header">Iberia Tech</strong>
       <strong slot="header-collapsed">IT</strong>
       <jv-nav-item icon="house" label="Inicio" href="/inicio"></jv-nav-item>
@@ -100,7 +100,6 @@ export const templatesDemo = (value: string, onSection: (name: string) => void):
       </jv-nav-group>
     </jv-sidebar>
     <jv-topbar slot="topbar">
-      <span></span>
       <jv-avatar slot="end" name="Ana Ruiz" size="sm" shape="circle"></jv-avatar>
     </jv-topbar>
     <jv-page
@@ -122,6 +121,33 @@ export const templatesDemo = (value: string, onSection: (name: string) => void):
 
 /** Código para copiar, en Angular (lo que usa el equipo). */
 export const TEMPLATE_CODE = {
+  shell: `<!-- app.component.html: la estructura de app va UNA vez, en el componente raíz -->
+<jv-app-shell (jv-navigate)="navegar($event)">
+  <jv-sidebar slot="sidebar" [value]="ruta()" collapsible>
+    <strong slot="header">Iberia Tech</strong>
+    <strong slot="header-collapsed">IT</strong>
+    <jv-nav-item icon="house" label="Inicio" href="/inicio"></jv-nav-item>
+    <jv-nav-group label="Administración">
+      <jv-nav-item icon="users" label="Usuarios" href="/usuarios"></jv-nav-item>
+      <jv-nav-item icon="server" label="Servicios" href="/servicios"></jv-nav-item>
+      <jv-nav-item icon="settings" label="Ajustes" href="/ajustes"></jv-nav-item>
+    </jv-nav-group>
+  </jv-sidebar>
+  <jv-topbar slot="topbar">
+    <!-- las migas de pan las pone cada jv-page, no la barra superior -->
+    <jv-avatar slot="end" [name]="usuario.nombre" size="sm" shape="circle"></jv-avatar>
+  </jv-topbar>
+  <router-outlet />
+</jv-app-shell>
+
+// app.component.ts
+private router = inject(Router);
+ruta = toSignal(this.router.events.pipe(filter((e) => e instanceof NavigationEnd), map(() => this.router.url)), { initialValue: this.router.url });
+
+navegar(e: Event) {
+  e.preventDefault(); // el router navega, sin recargar la página
+  this.router.navigateByUrl((e as CustomEvent<{ href: string }>).detail.href);
+}`,
   page: `<!-- usuarios.component.html: TODAS las páginas empiezan así -->
 <jv-page
   title="Usuarios"

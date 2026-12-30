@@ -7,7 +7,7 @@ La API exacta de cada componente está en [API.md](API.md), junto a este archivo
 ## Cómo trabajar
 
 1. Comprueba que el proyecto tiene la [instalación](#instalación) hecha. Si falta algo, complétalo.
-2. Elige componentes con la [tabla de abajo](#qué-componente-usar) y parte de la [receta](#recetas) más parecida.
+2. Elige componentes con la [tabla de abajo](#qué-componente-usar) y parte de la [receta](#recetas) más parecida. Si te piden un **dashboard**, un panel de administración o una pantalla nueva de la aplicación, empieza por la receta [Dashboard](#dashboard).
 3. Lee en `API.md` la sección de **cada** componente que vayas a usar. No supongas props, valores, eventos ni slots por lo que hacen otras librerías: un atributo inventado no da error, simplemente no hace nada.
 4. Registra los [iconos](#iconos) que uses.
 5. Haz la [inspección](#inspección) antes de dar la pantalla por terminada.
@@ -17,7 +17,7 @@ La API exacta de cada componente está en [API.md](API.md), junto a este archivo
 **Haz**
 
 - Usa el componente `jv-*` siempre que exista. Nada de `<button>`, `<input>`, `<select>`, `<table>` o modales propios.
-- Monta cada página con `jv-page` (ver [Página de administración](#página-de-administración)). Dentro, apila los bloques con `jv-stack` y reparte tarjetas con `jv-grid`; no inventes márgenes ni rejillas propias.
+- Monta cada página con `jv-page` (ver [Dashboard](#dashboard)). Dentro, apila los bloques con `jv-stack` y reparte tarjetas con `jv-grid`; no inventes márgenes ni rejillas propias.
 - Toma colores, radios y sombras de las variables `--jv-*` (`color: var(--jv-ink-muted)`). Así el modo oscuro funciona solo.
 - Cubre los tres estados de cualquier dato remoto: cargando (`loading`, `jv-skeleton`), vacío (`jv-empty`) y error (`jv-alert variant="danger"`).
 - Pide confirmación con `jvConfirm` antes de borrar, y avisa del resultado con `jvToast`.
@@ -70,7 +70,8 @@ Para los colores de la marca, cambia `--jv-primary` (y `--jv-secondary` si hace 
 | Necesitas | Usa |
 | --- | --- |
 | Estructura de la aplicación con menú | `jv-app-shell` con `jv-sidebar` y `jv-topbar` |
-| Una página cualquiera: cabecera con título, descripción y migas | `jv-page` (siempre, ver [Página de administración](#página-de-administración)) |
+| Un dashboard o panel de administración completo | Receta [Dashboard](#dashboard): `jv-app-shell` + `jv-page` con `jv-page-section` + las tres plantillas |
+| Una página cualquiera: cabecera con título, descripción y migas | `jv-page` (siempre, ver [Dashboard](#dashboard)) |
 | Varias herramientas en una página (Resumen, Listado, Ajustes) | `jv-page-section` dentro de `jv-page`, una por herramienta y cada una una ruta |
 | Bloques uno debajo de otro con la separación estándar | `jv-stack` |
 | Tarjetas o KPIs en columnas que se ajustan al ancho | `jv-grid` (`min`, `data-span` en los hijos) |
@@ -186,16 +187,23 @@ Adáptalas: los nombres y datos son de ejemplo.
     </jv-nav-group>
   </jv-sidebar>
   <jv-topbar slot="topbar">
-    <jv-breadcrumb items='[{"label":"Inicio","href":"/"},{"label":"Clientes"}]'></jv-breadcrumb>
     <jv-avatar slot="end" name="Ana Ruiz" size="sm" shape="circle"></jv-avatar>
   </jv-topbar>
   <!-- aquí va la página: <router-outlet>, <Outlet />, <RouterView />… -->
 </jv-app-shell>
 ```
 
-Para navegar con el router, escucha `jv-navigate` en `jv-app-shell`, llama a `event.preventDefault()` y navega a `event.detail.href`. Da a `value` de `jv-sidebar` la ruta actual. El contenido ya tiene margen y scroll propios: no los añadas.
+Va **una sola vez**, en el componente raíz; cada ruta pinta su `jv-page` dentro. Para navegar con el router, escucha `jv-navigate` en `jv-app-shell`, llama a `event.preventDefault()` y navega a `event.detail.href`. Da a `value` de `jv-sidebar` la ruta actual. Las migas de pan no van en la barra superior: las pone cada `jv-page`. El contenido ya tiene margen y scroll propios: no los añadas.
 
-### Página de administración
+### Dashboard
+
+Un dashboard (o panel de administración) se monta siempre igual, en tres capas:
+
+1. **Estructura de app**, una vez en el componente raíz: `jv-app-shell` con `jv-sidebar collapsible` y `jv-topbar` (receta [Estructura de la aplicación](#estructura-de-la-aplicación)).
+2. **Una `jv-page` por ruta**, con migas, título y descripción. Si la página reúne varias herramientas, una `jv-page-section` por herramienta, y cada una con su ruta.
+3. **Cada sección sigue una de las tres plantillas**: panel de resumen, listado con filtros o formulario de ajustes (abajo).
+
+No inventes otra disposición: así todas las pantallas del equipo se ven iguales. La web de la librería tiene las tres funcionando en el apartado «Dashboards».
 
 **Toda página empieza por `jv-page`**, aunque solo tenga una cosa: así todas tienen la misma cabecera, márgenes y separaciones. Lleva `title`, una `description` de una frase y `breadcrumb` (o `back-href` si es una página de detalle). Si la página reúne varias herramientas, cada una va en un `jv-page-section` y sale como pestaña bajo la cabecera. No uses `jv-tabs` para esto: `jv-tabs` es para vistas alternativas dentro de un bloque.
 

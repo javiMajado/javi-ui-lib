@@ -17,7 +17,7 @@ describe('menú de la web', () => {
   it('da el grupo de cada página', () => {
     expect([groupOf('tokens'), groupOf('example-listado'), groupOf('input'), groupOf('nada')]).toEqual([
       'Documentación',
-      'Ejemplos',
+      'Dashboards',
       'Formularios',
       '',
     ]);

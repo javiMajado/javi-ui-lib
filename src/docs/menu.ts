@@ -9,7 +9,7 @@ export interface DocsLink {
   title: string;
 }
 
-/** Ejemplos completos: abren la página de plantillas con esa sección delante. */
+/** Dashboards completos: abren la página de plantillas con esa sección delante. */
 export interface DocsExample extends DocsLink {
   section: 'resumen' | 'listado' | 'ajustes';
 }
@@ -85,6 +85,6 @@ export const COMPONENT_GROUPS: DocsGroup[] = [
 /** Nombre del grupo de una página, para la miga de pan y el buscador. */
 export function groupOf(id: string): string {
   if (DOC_LINKS.some((l) => l.id === id)) return 'Documentación';
-  if (EXAMPLES.some((e) => e.id === id)) return 'Ejemplos';
+  if (EXAMPLES.some((e) => e.id === id)) return 'Dashboards';
   return COMPONENT_GROUPS.find((g) => g.ids.includes(id))?.title ?? '';
 }

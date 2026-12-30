@@ -20,7 +20,7 @@ Funcionan igual en Angular, React, Vue o HTML sin framework.
 
 </div>
 
-> **🤖 ¿Eres un agente de IA?** Antes de montar interfaz con esta librería, lee [`agents/GUIA.md`](https://github.com/javiMajado/javi-ui-lib/blob/main/agents/GUIA.md): reglas, qué componente usar, recetas e inspección final. Para las props, eventos y slots exactos, busca `## jv-…` en [`agents/API.md`](https://github.com/javiMajado/javi-ui-lib/blob/main/agents/API.md). Con el paquete instalado, usa las copias de `node_modules/jv-ui-kit/agents/`, que corresponden a tu versión.
+> **🤖 ¿Eres un agente de IA?** Antes de montar interfaz con esta librería, lee [`agents/GUIA.md`](https://github.com/javiMajado/javi-ui-lib/blob/main/agents/GUIA.md): reglas, qué componente usar, recetas (dashboards incluidos) e inspección final. Para las props, eventos y slots exactos, busca `## jv-…` en [`agents/API.md`](https://github.com/javiMajado/javi-ui-lib/blob/main/agents/API.md). Con el paquete instalado, usa las copias de `node_modules/jv-ui-kit/agents/`, que corresponden a tu versión.
 
 ---
 
@@ -357,9 +357,9 @@ Barra lateral, barra superior y contenido ya conectados. En pantallas pequeñas,
     </jv-nav-item>
   </jv-sidebar>
   <jv-topbar slot="topbar">
-    <jv-breadcrumb items='[{"label":"Inicio","href":"/"},{"label":"Clientes"}]'></jv-breadcrumb>
+    <jv-avatar slot="end" name="Ana Ruiz" size="sm" shape="circle"></jv-avatar>
   </jv-topbar>
-  Contenido de la página
+  <!-- aquí va la página de cada ruta: <router-outlet>, <Outlet />, <RouterView />… -->
 </jv-app-shell>
 ```
 
@@ -373,6 +373,40 @@ shell.addEventListener('jv-navigate', (e) => {
 ```
 
 Los iconos como `house` hay que registrarlos (ver [Iconos](#iconos)).
+
+### Dashboards
+
+Todas las páginas comparten formato. Cada ruta pinta una `jv-page` con migas, título y descripción; si reúne varias herramientas, cada una va en una `jv-page-section`, que sale como pestaña y tiene su propia ruta:
+
+```html
+<jv-page title="Usuarios" description="Quién tiene acceso y con qué rol." value="listado">
+  <jv-page-section name="resumen" label="Resumen" icon="layout-dashboard">
+    <jv-stack>
+      <jv-grid min="200px">
+        <jv-stat label="Personas con acceso" value="142"></jv-stat>
+        <jv-stat label="Accesos esta semana" value="1045"></jv-stat>
+      </jv-grid>
+    </jv-stack>
+  </jv-page-section>
+  <jv-page-section name="listado" label="Listado" icon="list" badge="142">
+    <jv-stack>
+      <jv-toolbar label="Filtros">…</jv-toolbar>
+      <jv-table caption="Usuarios" selectable="multiple" page-size="10"></jv-table>
+    </jv-stack>
+  </jv-page-section>
+  <jv-page-section name="ajustes" label="Ajustes" icon="settings">
+    <jv-stack>
+      <jv-form-section title="Acceso" description="Cómo entran las personas.">…</jv-form-section>
+      <jv-action-bar>
+        <jv-button variant="neutral">Cancelar</jv-button>
+        <jv-button type="submit">Guardar</jv-button>
+      </jv-action-bar>
+    </jv-stack>
+  </jv-page-section>
+</jv-page>
+```
+
+Al pulsar una pestaña, `jv-page` emite `jv-section-change`: cancélalo y navega a la ruta de esa sección. Las tres plantillas (panel de resumen, listado con filtros y formulario de ajustes), con su código de Angular, están en el apartado «Dashboards» de la [web de componentes](https://javimajado.github.io/javi-ui-lib/). Para que un agente de IA los monte igual, ver [Uso con agentes de IA](#uso-con-agentes-de-ia).
 
 ### Confirmaciones
 
@@ -597,7 +631,7 @@ Para que tu agente (Claude Code, Cursor, Codex…) monte pantallas con la librer
 npx jv-ui-kit init
 ```
 
-Añade a `AGENTS.md` y `CLAUDE.md` unas líneas que le indican dónde está la guía, sin tocar lo que ya tengas. Después, pídele la pantalla con tus palabras.
+Añade a `AGENTS.md` y `CLAUDE.md` unas líneas que le indican dónde está la guía, sin tocar lo que ya tengas. Después, pídele la pantalla con tus palabras, por ejemplo: «monta el dashboard de clientes con resumen, listado y ajustes». La guía le dice cómo: estructura de app, una `jv-page` por ruta y las tres plantillas, para que todas las pantallas salgan con el mismo formato.
 
 La guía viene dentro del paquete y corresponde siempre a la versión instalada:
 
