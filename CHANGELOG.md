@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [1.6.0] — 2026-12-30
+
+### Añadido
+- **`jv-context-switcher`**: selector del contexto de trabajo (marca, cliente, sede) para la cabecera de `jv-sidebar`. Muestra el actual con su logotipo y abre un panel con buscador (sin distinguir acentos), recientes, favoritos con estrella y el resto en orden alfabético. Se maneja con el teclado, se abre desde cualquier sitio con un atajo (`hotkey`), recuerda recientes y favoritos con `storage-key` y tiene modo `compact` para la barra contraída, con un tooltip que dice qué marca es (nombre y descripción) para no confundir logotipos o iniciales parecidos. `jv-change` es cancelable, para preguntar si hay cambios sin guardar.
+
 ## [1.5.0] — 2026-12-30
 
 ### Cambiado
@@ -230,6 +235,7 @@ Primera versión publicada como **`jv-ui-kit`** (antes `@javimajado1/jv-ui`). Pa
 
 - Primera versión: 20 componentes (botones, formularios, tarjetas, modal, drawer, pestañas, acordeón, alertas y toasts, tooltip, dropdown, tabla), design tokens con modo claro y oscuro y helpers para Angular.
 
+[1.6.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.6.0
 [1.5.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.5.0
 [1.4.1]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.4.1
 [1.4.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.4.0

@@ -28,6 +28,7 @@ export * from './components/skeleton/jv-skeleton.js';
 export * from './components/input/jv-input.js';
 export * from './components/textarea/jv-textarea.js';
 export * from './components/select/jv-select.js';
+export * from './components/context-switcher/jv-context-switcher.js';
 export * from './components/checkbox/jv-checkbox.js';
 export * from './components/switch/jv-switch.js';
 export * from './components/radio/jv-radio.js';

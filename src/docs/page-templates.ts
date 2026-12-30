@@ -1,5 +1,169 @@
 import { html, type TemplateResult } from 'lit';
+import type { JvContextChangeDetail, JvContextItem } from '../components/context-switcher/jv-context-switcher.js';
 import type { JvTableColumn } from '../components/table/table-types.js';
+
+/** Marcas inventadas para el selector de contexto. */
+export const BRANDS: JvContextItem[] = [
+  {
+    "id": "alba",
+    "label": "Alba Moda",
+    "description": "España"
+  },
+  {
+    "id": "altia",
+    "label": "Altia Hogar",
+    "description": "España"
+  },
+  {
+    "id": "aqua",
+    "label": "Aqua Vita",
+    "description": "Portugal"
+  },
+  {
+    "id": "brisa",
+    "label": "Brisa Cosmética",
+    "description": "España"
+  },
+  {
+    "id": "cerro",
+    "label": "Cerro Alto",
+    "description": "Chile"
+  },
+  {
+    "id": "cobalto",
+    "label": "Cobalto Tech",
+    "description": "México"
+  },
+  {
+    "id": "delta",
+    "label": "Delta Viajes",
+    "description": "España"
+  },
+  {
+    "id": "duna",
+    "label": "Duna Café",
+    "description": "Marruecos"
+  },
+  {
+    "id": "eco",
+    "label": "Eco Verde",
+    "description": "España"
+  },
+  {
+    "id": "faro",
+    "label": "Faro Seguros",
+    "description": "Portugal"
+  },
+  {
+    "id": "gala",
+    "label": "Gala Eventos",
+    "description": "España"
+  },
+  {
+    "id": "granito",
+    "label": "Granito Obras",
+    "description": "España"
+  },
+  {
+    "id": "halo",
+    "label": "Halo Salud",
+    "description": "Colombia"
+  },
+  {
+    "id": "iberia",
+    "label": "Ibérica Foods",
+    "description": "España"
+  },
+  {
+    "id": "indigo",
+    "label": "Índigo Textil",
+    "description": "Perú"
+  },
+  {
+    "id": "jara",
+    "label": "Jara Vinos",
+    "description": "España"
+  },
+  {
+    "id": "kilo",
+    "label": "Kilo Market",
+    "description": "España"
+  },
+  {
+    "id": "lumen",
+    "label": "Lumen Energía",
+    "description": "España"
+  },
+  {
+    "id": "marea",
+    "label": "Marea Náutica",
+    "description": "España"
+  },
+  {
+    "id": "nova",
+    "label": "Nova Sport",
+    "description": "Argentina"
+  },
+  {
+    "id": "olivo",
+    "label": "Olivo Gourmet",
+    "description": "Italia"
+  },
+  {
+    "id": "pampa",
+    "label": "Pampa Carnes",
+    "description": "Argentina"
+  },
+  {
+    "id": "quinta",
+    "label": "Quinta Rural",
+    "description": "Portugal"
+  },
+  {
+    "id": "roble",
+    "label": "Roble Muebles",
+    "description": "España"
+  },
+  {
+    "id": "sal",
+    "label": "Sal Marina",
+    "description": "España"
+  },
+  {
+    "id": "tierra",
+    "label": "Tierra Bio",
+    "description": "Francia"
+  },
+  {
+    "id": "umbral",
+    "label": "Umbral Diseño",
+    "description": "España"
+  },
+  {
+    "id": "vela",
+    "label": "Vela Telecom",
+    "description": "México"
+  },
+  {
+    "id": "yunque",
+    "label": "Yunque Industrial",
+    "description": "España"
+  },
+  {
+    "id": "zeta",
+    "label": "Zeta Logística",
+    "description": "España"
+  }
+];
+
+/** Estado del selector de marca de la demo (dos instancias: barra abierta y contraída). */
+export interface BrandState {
+  value: string;
+  recent: string[];
+  favorites: string[];
+  onChange: (detail: JvContextChangeDetail, source: HTMLElement) => void;
+  onFavorites: (favorites: string[]) => void;
+}
 
 /** Datos inventados para las plantillas. */
 const USERS = [
@@ -87,11 +251,25 @@ export const settingsSection = (): TemplateResult => html`<jv-stack>
 </jv-stack>`;
 
 /** La página de ejemplo entera, dentro de la estructura de app. */
-export const templatesDemo = (value: string, onSection: (name: string) => void): TemplateResult => html`
+export const templatesDemo = (value: string, onSection: (name: string) => void, brand: BrandState): TemplateResult => {
+  const brandName = BRANDS.find((b) => b.id === brand.value)?.label ?? '';
+  const switcher = (compact: boolean) => html`<jv-context-switcher
+    slot=${compact ? 'header-collapsed' : 'header'}
+    label="Marca"
+    .items=${BRANDS}
+    value=${brand.value}
+    .recent=${brand.recent}
+    .favorites=${brand.favorites}
+    favoritable
+    hotkey=${compact ? '' : 'm'}
+    ?compact=${compact}
+    @jv-change=${(e: CustomEvent<JvContextChangeDetail>) => brand.onChange(e.detail, e.currentTarget as HTMLElement)}
+    @jv-favorites-change=${(e: CustomEvent<{ favorites: string[] }>) => brand.onFavorites(e.detail.favorites)}
+  ></jv-context-switcher>`;
+  return html`
   <jv-app-shell style="--jv-shell-height:720px;" @jv-navigate=${(e: Event) => e.preventDefault()}>
     <jv-sidebar slot="sidebar" value=${`/admin/usuarios/${value}`} collapsible .breakpoint=${700}>
-      <strong slot="header">Iberia Tech</strong>
-      <strong slot="header-collapsed">IT</strong>
+      ${switcher(false)}${switcher(true)}
       <jv-nav-item icon="house" label="Inicio" href="/inicio"></jv-nav-item>
       <jv-nav-item icon="shield-check" label="Administración">
         <jv-nav-item label="Usuarios" href="/admin/usuarios"></jv-nav-item>
@@ -106,7 +284,7 @@ export const templatesDemo = (value: string, onSection: (name: string) => void):
     </jv-topbar>
     <jv-page
       title="Usuarios"
-      description="Quién tiene acceso a la plataforma, con qué rol y cómo entra."
+      description=${`Quién tiene acceso a ${brandName}, con qué rol y cómo entra.`}
       .breadcrumb=${[{ label: 'Inicio', href: '/inicio' }, { label: 'Administración' }, { label: 'Usuarios' }]}
       value=${value}
       @jv-section-change=${(e: CustomEvent<{ name: string }>) => {
@@ -120,6 +298,7 @@ export const templatesDemo = (value: string, onSection: (name: string) => void):
     </jv-page>
   </jv-app-shell>
 `;
+};
 
 /** Código para copiar, en Angular (lo que usa el equipo). */
 export const TEMPLATE_CODE = {
@@ -127,8 +306,11 @@ export const TEMPLATE_CODE = {
 <jv-app-shell (jv-navigate)="navegar($event)">
   <!-- [value] puede ser la URL completa: /admin/usuarios/listado marca «Usuarios» y abre su apartado -->
   <jv-sidebar slot="sidebar" [value]="ruta()" collapsible>
-    <strong slot="header">Iberia Tech</strong>
-    <strong slot="header-collapsed">IT</strong>
+    <!-- la marca con la que se trabaja: buscador, recientes y favoritos. Contraída, solo el logo -->
+    <jv-context-switcher slot="header" label="Marca" [items]="marcas()" [value]="marca()"
+      favoritable storage-key="marcas" hotkey="m" (jv-change)="cambiarMarca($event)"></jv-context-switcher>
+    <jv-context-switcher slot="header-collapsed" label="Marca" [items]="marcas()" [value]="marca()"
+      compact favoritable storage-key="marcas" (jv-change)="cambiarMarca($event)"></jv-context-switcher>
     <jv-nav-item icon="house" label="Inicio" href="/inicio"></jv-nav-item>
     <!-- apartado con submenú: un solo nivel. Contraído, abre sus páginas en un menú flotante -->
     <jv-nav-item icon="shield-check" label="Administración">
@@ -153,6 +335,16 @@ ruta = toSignal(this.router.events.pipe(filter((e) => e instanceof NavigationEnd
 navegar(e: Event) {
   e.preventDefault(); // el router navega, sin recargar la página
   this.router.navigateByUrl((e as CustomEvent<{ href: string }>).detail.href);
+}
+
+// La marca va en la URL (/marca/:marca/...): al cambiarla sigues en la misma pantalla con la otra marca
+marca = toSignal(this.router.events.pipe(filter((e) => e instanceof NavigationEnd), map(() => this.router.url.split('/')[2] ?? '')), { initialValue: '' });
+
+cambiarMarca(e: Event) {
+  e.preventDefault(); // la URL manda
+  if (this.hayCambiosSinGuardar() && !confirm('Hay cambios sin guardar. ¿Cambiar de marca?')) return;
+  const { value } = (e as CustomEvent<{ value: string }>).detail;
+  this.router.navigateByUrl(this.router.url.replace(/^\\/marca\\/[^/]+/, '/marca/' + value));
 }`,
   page: `<!-- usuarios.component.html: TODAS las páginas empiezan así. Las migas repiten el apartado del menú -->
 <jv-page

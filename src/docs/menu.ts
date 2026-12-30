@@ -62,7 +62,7 @@ export const COMPONENT_GROUPS: DocsGroup[] = [
   },
   {
     title: 'Estructura de página',
-    ids: ['app-shell', 'page', 'form-section', 'grid', 'action-bar', 'toolbar', 'breadcrumb', 'stepper', 'splitter'],
+    ids: ['app-shell', 'context-switcher', 'page', 'form-section', 'grid', 'action-bar', 'toolbar', 'breadcrumb', 'stepper', 'splitter'],
   },
   {
     title: 'Paneles y superficies',

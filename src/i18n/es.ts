@@ -53,6 +53,18 @@ export const es: JvStrings = {
     limits: (max) => `Hasta ${max} por archivo`,
   },
   progress: { label: 'Progreso' },
+  switcher: {
+    label: 'Cambiar de contexto',
+    search: (kind) => (kind ? `Buscar ${kind.toLowerCase()}…` : 'Buscar…'),
+    change: (kind, current) => `${kind ? `${kind}: ` : ''}${current}. Cambiar`,
+    none: 'Sin elegir',
+    recent: 'Recientes',
+    favorites: 'Favoritos',
+    all: 'Todos',
+    favorite: (label) => `Añadir ${label} a favoritos`,
+    unfavorite: (label) => `Quitar ${label} de favoritos`,
+    hotkey: 'para abrir',
+  },
   select: {
     placeholder: 'Selecciona una opción…',
     search: 'Buscar…',

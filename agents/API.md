@@ -6,7 +6,7 @@ Es una referencia para consultar, no para leer entera: busca `## jv-…` o el no
 
 Cada prop aparece como `nombre: tipo = valor por defecto`. El atributo HTML se llama igual salvo que se indique otro. «Solo propiedad» significa que no se puede escribir en el HTML: se asigna desde código o con el enlace del framework. Todos los eventos son `CustomEvent`, burbujean y atraviesan el Shadow DOM.
 
-**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-action-bar`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-carousel`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-color-picker`, `jv-command`, `jv-context-menu`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-form-section`, `jv-grid`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-listbox`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-org-chart`, `jv-otp-input`, `jv-page`, `jv-page-section`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-relation-map`, `jv-scheduler`, `jv-segmented`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-split-button`, `jv-splitter`, `jv-stack`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-toolbar`, `jv-tooltip`, `jv-topbar`, `jv-tree`, `jv-tree-select`
+**Componentes:** `jv-accordion`, `jv-accordion-item`, `jv-action-bar`, `jv-alert`, `jv-app-shell`, `jv-autocomplete`, `jv-avatar`, `jv-avatar-group`, `jv-badge`, `jv-breadcrumb`, `jv-button`, `jv-calendar`, `jv-card`, `jv-carousel`, `jv-chart`, `jv-checkbox`, `jv-checkbox-group`, `jv-color-picker`, `jv-command`, `jv-context-menu`, `jv-context-switcher`, `jv-date-picker`, `jv-description`, `jv-descriptions`, `jv-divider`, `jv-drawer`, `jv-dropdown`, `jv-empty`, `jv-file-upload`, `jv-form-section`, `jv-grid`, `jv-icon`, `jv-input`, `jv-kanban`, `jv-listbox`, `jv-modal`, `jv-nav-group`, `jv-nav-item`, `jv-number-input`, `jv-org-chart`, `jv-otp-input`, `jv-page`, `jv-page-section`, `jv-paginator`, `jv-panel`, `jv-popover`, `jv-progress`, `jv-radio`, `jv-radio-group`, `jv-rating`, `jv-relation-map`, `jv-scheduler`, `jv-segmented`, `jv-select`, `jv-sidebar`, `jv-skeleton`, `jv-slider`, `jv-sparkline`, `jv-spinner`, `jv-split-button`, `jv-splitter`, `jv-stack`, `jv-stat`, `jv-step`, `jv-stepper`, `jv-switch`, `jv-tab`, `jv-tab-panel`, `jv-table`, `jv-tabs`, `jv-textarea`, `jv-time-picker`, `jv-timeline`, `jv-timeline-item`, `jv-toolbar`, `jv-tooltip`, `jv-topbar`, `jv-tree`, `jv-tree-select`
 
 ## Campos de formulario
 
@@ -468,6 +468,41 @@ en el punto del clic. Mismo formato de opciones que `jv-dropdown`, submenús inc
 
 - `show(x: number, y: number, target: Element | null = null): void` — Abre el menú en un punto de la pantalla, como si se hubiera pulsado ahí.
 - `close(returnFocus = false): void` — Cierra el menú.
+
+## jv-context-switcher
+
+Selector del contexto de trabajo (marca, cliente, sede) para la cabecera de `jv-sidebar`: muestra
+el actual y, al pulsarlo, un panel con buscador, los recientes, los favoritos y el resto.
+Pensado para «elegir, trabajar, cambiar»: no es un campo de formulario.
+
+Emite `jv-change` (cancelable: si hay cambios sin guardar, cancélalo, pregunta y cambia `value`
+tú). Con `storage-key` recuerda los recientes y favoritos en este navegador. En modo `compact`,
+un tooltip con el nombre y la descripción evita confundir logotipos o iniciales parecidos.
+
+**Props**
+
+- `items: JvContextItem[] = []` (solo propiedad)
+- `value: string` — `id` del contexto actual.
+- `label: string` — Qué se elige («Marca», «Cliente»): aparece sobre el nombre y en el panel.
+- `compact: boolean = false` — Solo el logotipo, para la barra contraída (slot `header-collapsed`).
+- `favoritable: boolean = false` — Permite marcar favoritos con la estrella.
+- `favorites: string[] = []` (solo propiedad) — `id` de los favoritos.
+- `recent: string[] = []` (solo propiedad) — `id` de los usados hace poco, del más reciente al más antiguo. Se actualiza al elegir.
+- `maxRecent: number = 4` (atributo `max-recent`) — Cuántos recientes se muestran.
+- `storageKey: string` (atributo `storage-key`) — Clave para guardar recientes y favoritos en `localStorage`. Sin ella, no se guardan.
+- `hotkey: string` — Letra que, con Ctrl (⌘ en Mac), abre el panel desde cualquier sitio.
+- `open: boolean = false` — Abierto.
+
+**Eventos**
+
+- `jv-toggle` — detail: `{ open: boolean; }`.
+- `jv-change` — detail: `JvContextChangeDetail`. Cancelable con `preventDefault()`.
+- `jv-favorites-change` — detail: `{ favorites: string[]; }`.
+
+**Métodos**
+
+- `show(): void` — Abre el panel con el buscador listo.
+- `hide(): void`
 
 ## jv-date-picker
 
@@ -1914,7 +1949,7 @@ Se importan de `'jv-ui-kit'`.
 
 ## Iconos ya registrados
 
-`arrow-down`, `arrow-left`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `circle-check`, `circle-x`, `clock`, `columns-3`, `eye`, `eye-off`, `file`, `image`, `inbox`, `info`, `map-pin`, `maximize-2`, `menu`, `minus`, `pause`, `pipette`, `play`, `plus`, `search`, `search-x`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
+`arrow-down`, `arrow-left`, `arrow-up`, `arrow-up-down`, `calendar`, `check`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `chevrons-left`, `chevrons-right`, `chevrons-up-down`, `circle-check`, `circle-x`, `clock`, `columns-3`, `eye`, `eye-off`, `file`, `image`, `inbox`, `info`, `map-pin`, `maximize-2`, `menu`, `minus`, `pause`, `pipette`, `play`, `plus`, `search`, `search-x`, `star`, `triangle-alert`, `upload`, `x`. El resto hay que registrarlo con `registerIcons`.
 
 ## Variables CSS
 
@@ -2091,6 +2126,28 @@ interface JvConfirmOptions {
   onConfirm?: () => boolean | void | Promise<boolean | void>;
   /** Diálogo de solo aceptar (sin Cancelar). */
   hideCancel?: boolean;
+}
+```
+
+### JvContextChangeDetail
+
+```ts
+interface JvContextChangeDetail {
+  value: string;
+  item: JvContextItem;
+}
+```
+
+### JvContextItem
+
+```ts
+interface JvContextItem {
+  id: string;
+  label: string;
+  /** Segunda línea: país, tipo, número de cuenta… */
+  description?: string;
+  /** Imagen del logotipo. Sin ella, sus iniciales. */
+  logo?: string;
 }
 ```
 
@@ -2734,6 +2791,21 @@ interface JvStrings {
     limits: (max: string) => string;
   };
   progress: { label: string };
+  switcher: {
+    /** Nombre del panel si no hay `label`. */
+    label: string;
+    /** `kind`: lo que se elige («Marca»); puede venir vacío. */
+    search: (kind: string) => string;
+    change: (kind: string, current: string) => string;
+    none: string;
+    recent: string;
+    favorites: string;
+    all: string;
+    favorite: (label: string) => string;
+    unfavorite: (label: string) => string;
+    /** Tras el atajo de teclado: «para abrir». */
+    hotkey: string;
+  };
   select: {
     placeholder: string;
     search: string;

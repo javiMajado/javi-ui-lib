@@ -58,6 +58,21 @@ export interface JvStrings {
     limits: (max: string) => string;
   };
   progress: { label: string };
+  switcher: {
+    /** Nombre del panel si no hay `label`. */
+    label: string;
+    /** `kind`: lo que se elige («Marca»); puede venir vacío. */
+    search: (kind: string) => string;
+    change: (kind: string, current: string) => string;
+    none: string;
+    recent: string;
+    favorites: string;
+    all: string;
+    favorite: (label: string) => string;
+    unfavorite: (label: string) => string;
+    /** Tras el atajo de teclado: «para abrir». */
+    hotkey: string;
+  };
   select: {
     placeholder: string;
     search: string;

@@ -1,5 +1,6 @@
 import { html, nothing } from 'lit';
 import type { ComponentStory } from './types.js';
+import { BRANDS } from './page-templates.js';
 
 /** Estructura de página: el esqueleto común a todas las pantallas de administración. */
 
@@ -17,6 +18,73 @@ const box = (text: string) =>
   </div>`;
 
 export const PAGE_STORIES: ComponentStory[] = [
+  {
+    id: 'context-switcher',
+    tag: 'jv-context-switcher',
+    title: 'Selector de contexto',
+    description:
+      'Para elegir con qué marca, cliente o sede se trabaja, y cambiar rápido. Va en la cabecera de `jv-sidebar`: muestra el actual y abre un panel con buscador, recientes, favoritos y el resto. No es un campo de formulario: para eso, `jv-select`.',
+    controls: [
+      { key: 'label', label: 'Qué se elige', type: 'text' },
+      { key: 'favoritable', label: 'Favoritos con estrella', type: 'boolean' },
+      { key: 'hotkey', label: 'Atajo Ctrl + M', type: 'boolean' },
+      { key: 'compact', label: 'Compacto (barra contraída)', type: 'boolean' },
+    ],
+    defaultArgs: { label: 'Marca', favoritable: true, hotkey: true, compact: false },
+    renderPreview: (args, _u, log) => html`
+      <div style="width:240px;padding:0.75rem;border:1px solid var(--jv-border-color);border-radius:var(--jv-radius-lg);background:var(--jv-surface);">
+        <jv-context-switcher
+          label=${String(args.label)}
+          .items=${BRANDS}
+          value="iberia"
+          .recent=${['iberia', 'nova', 'olivo']}
+          .favorites=${['jara']}
+          ?favoritable=${Boolean(args.favoritable)}
+          hotkey=${args.hotkey ? 'm' : ''}
+          ?compact=${Boolean(args.compact)}
+          @jv-change=${(e: CustomEvent) => log('jv-change', { value: e.detail.value })}
+          @jv-favorites-change=${(e: CustomEvent) => log('jv-favorites-change', e.detail)}
+        ></jv-context-switcher>
+      </div>
+    `,
+    getCode: (args, lang) =>
+      lang === 'angular'
+        ? `<jv-context-switcher
+  slot="header"
+  label="${args.label}"
+  [items]="marcas()"
+  [value]="marca()"${args.favoritable ? '\n  favoritable' : ''}${args.hotkey ? '\n  hotkey="m"' : ''}${args.compact ? '\n  compact' : ''}
+  storage-key="marcas"
+  (jv-change)="cambiarMarca($event)"
+></jv-context-switcher>`
+        : `<jv-context-switcher label="${args.label}" value="iberia" storage-key="marcas"${args.favoritable ? ' favoritable' : ''}${args.hotkey ? ' hotkey="m"' : ''}${args.compact ? ' compact' : ''}></jv-context-switcher>
+<script>
+  const selector = document.querySelector('jv-context-switcher');
+  selector.items = [{ id: 'iberia', label: 'Ibérica Foods', description: 'España', logo: '/logos/iberica.svg' } /* … */];
+  selector.addEventListener('jv-change', (e) => cargarMarca(e.detail.value));
+</script>`,
+    props: [
+      { name: 'items', type: 'JvContextItem[]', defaultVal: '[]', description: '`{ id, label, description?, logo? }`. Sin `logo`, sus iniciales. Solo por propiedad.' },
+      { name: 'value', type: 'string', defaultVal: "''", description: '`id` del contexto actual.' },
+      { name: 'label', type: 'string', defaultVal: "''", description: 'Qué se elige («Marca»): sale sobre el nombre y en el buscador.' },
+      { name: 'favoritable', type: 'boolean', defaultVal: 'false', description: 'Estrella para marcar favoritos, que salen arriba.' },
+      { name: 'favorites / recent', type: 'string[]', defaultVal: '[]', description: 'Favoritos y recientes (`id`). Los recientes se actualizan solos al elegir.' },
+      { name: 'storage-key', type: 'string', defaultVal: "''", description: 'Guarda recientes y favoritos en este navegador.' },
+      { name: 'max-recent', type: 'number', defaultVal: '4', description: 'Cuántos recientes se muestran.' },
+      { name: 'hotkey', type: 'string', defaultVal: "''", description: 'Letra que con Ctrl (⌘) abre el panel desde cualquier sitio.' },
+      { name: 'compact', type: 'boolean', defaultVal: 'false', description: 'Solo el logotipo, para el slot `header-collapsed` de la barra.' },
+    ],
+    events: [
+      {
+        name: 'jv-change',
+        detail: '{ value: string, item: JvContextItem }',
+        description: 'Al elegir otro. Cancelable: si hay cambios sin guardar, cancélalo, pregunta y cambia `value` tú.',
+      },
+      { name: 'jv-favorites-change', detail: '{ favorites: string[] }', description: 'Al marcar o quitar un favorito.' },
+      { name: 'jv-toggle', detail: '{ open: boolean }', description: 'Al abrir o cerrar el panel.' },
+    ],
+    slots: [],
+  },
   {
     id: 'page',
     tag: 'jv-page',

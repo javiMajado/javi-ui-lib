@@ -70,6 +70,7 @@ Para los colores de la marca, cambia `--jv-primary` (y `--jv-secondary` si hace 
 | Necesitas | Usa |
 | --- | --- |
 | Estructura de la aplicación con menú | `jv-app-shell` con `jv-sidebar` y `jv-topbar` |
+| Elegir con qué marca, cliente o sede se trabaja (cambiar de contexto) | `jv-context-switcher` en el slot `header` de `jv-sidebar` (y otro `compact` en `header-collapsed`); nunca un `jv-select` en la cabecera |
 | Un dashboard o panel de administración completo | Receta [Dashboard](#dashboard): `jv-app-shell` + `jv-page` con `jv-page-section` + las tres plantillas |
 | Una página cualquiera: cabecera con título, descripción y migas | `jv-page` (siempre, ver [Dashboard](#dashboard)) |
 | Varias herramientas en una página (Resumen, Listado, Ajustes) | `jv-page-section` dentro de `jv-page`, una por herramienta y cada una una ruta |
@@ -201,7 +202,14 @@ Va **una sola vez**, en el componente raíz; cada ruta pinta su `jv-page` dentro
 
 Un dashboard (o panel de administración) se monta siempre igual, en tres capas:
 
-1. **Estructura de app**, una vez en el componente raíz: `jv-app-shell` con `jv-sidebar collapsible` y `jv-topbar` (receta [Estructura de la aplicación](#estructura-de-la-aplicación)).
+1. **Estructura de app**, una vez en el componente raíz: `jv-app-shell` con `jv-sidebar collapsible` y `jv-topbar` (receta [Estructura de la aplicación](#estructura-de-la-aplicación)). Si se trabaja sobre una marca, cliente o sede a elegir, `jv-context-switcher` en la cabecera de la barra:
+
+   ```html
+   <jv-context-switcher slot="header" label="Marca" favoritable storage-key="marcas" hotkey="m"></jv-context-switcher>
+   <jv-context-switcher slot="header-collapsed" label="Marca" compact favoritable storage-key="marcas"></jv-context-switcher>
+   ```
+
+   Dales a los dos `items` y el mismo `value`. Pon la marca en la URL (`/marca/:marca/...`): en `jv-change`, llama a `preventDefault()` y navega a la misma pantalla con la otra marca. Si hay cambios sin guardar, pregunta antes.
 2. **Una `jv-page` por ruta**, con migas, título y descripción. Cada página de un submenú es una ruta y una `jv-page`; sus migas incluyen el apartado (`Inicio › Administración › Roles`). Si la página reúne varias herramientas, una `jv-page-section` por herramienta, y cada una con su ruta.
 3. **Cada sección sigue una de las tres plantillas**: panel de resumen, listado con filtros o formulario de ajustes (abajo).
 

@@ -2,7 +2,8 @@ import { LitElement, css, html, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../styles/shared.js';
 import { jvToast } from '../components/alert/jv-alert.js';
-import { TEMPLATE_CODE, templatesDemo } from './page-templates.js';
+import { TEMPLATE_CODE, templatesDemo, type BrandState } from './page-templates.js';
+import type { JvContextChangeDetail } from '../components/context-switcher/jv-context-switcher.js';
 
 const CODE_TABS: Array<{ id: keyof typeof TEMPLATE_CODE; label: string; hint: string }> = [
   { id: 'shell', label: 'Estructura de app', hint: 'El menú lateral plegable y la barra superior, una sola vez en el componente raíz.' },
@@ -20,6 +21,24 @@ export class JvDocsTemplates extends LitElement {
   /** Pestaña de la demo; el código muestra la plantilla de esa pestaña. */
   @property() section = 'resumen';
   @state() private code: keyof typeof TEMPLATE_CODE = 'page';
+  @state() private brand = 'iberia';
+  @state() private recent: string[] = ['iberia', 'nova', 'olivo'];
+  @state() private favorites: string[] = ['jara', 'zeta'];
+
+  private get brandState(): BrandState {
+    return {
+      value: this.brand,
+      recent: this.recent,
+      favorites: this.favorites,
+      onChange: (detail: JvContextChangeDetail) => {
+        this.brand = detail.value;
+        // Las dos instancias (barra abierta y contraída) comparten recientes: se llevan aquí.
+        this.recent = [detail.value, ...this.recent.filter((id) => id !== detail.value)];
+        jvToast({ title: 'Marca cambiada', message: `Ahora trabajas en ${detail.item.label}.`, variant: 'info', duration: 2000 });
+      },
+      onFavorites: (favorites: string[]) => (this.favorites = favorites),
+    };
+  }
 
   protected willUpdate(changed: PropertyValues<this>) {
     if (changed.has('section')) this.code = SECTION_CODE[this.section] ?? 'page';
@@ -152,7 +171,7 @@ export class JvDocsTemplates extends LitElement {
       </ol>
 
       <jv-card title="Así se ve" subtitle="Una página de ejemplo con las tres plantillas, una en cada pestaña. Es interactiva." padding="none">
-        <div class="demo">${templatesDemo(this.section, (name) => (this.section = name))}</div>
+        <div class="demo">${templatesDemo(this.section, (name) => (this.section = name), this.brandState)}</div>
       </jv-card>
 
       <jv-card title="Código" subtitle="Angular, listo para copiar">
