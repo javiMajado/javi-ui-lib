@@ -817,7 +817,8 @@ Título que agrupa entradas de la barra: `<jv-nav-group label="Ventas">…</jv-n
 ## jv-nav-item
 
 Entrada de `<jv-sidebar>`: enlace si tiene `href`, botón si no. Con otros `<jv-nav-item>` dentro
-es un apartado que se despliega (entonces no navega).
+es un apartado que se despliega (entonces no navega). Con la barra contraída, el apartado abre
+sus páginas en un menú flotante al lado del icono. Un solo nivel: apartado → páginas.
 
 **Props**
 
@@ -1319,24 +1320,9 @@ Campo de formulario: tiene además las [props comunes](#campos-de-formulario).
 
 ## jv-sidebar
 
-Barra lateral de navegación. En pantallas pequeñas se convierte en un panel que se abre con `open`
-(dentro de `jv-app-shell`, con el botón de menú de la barra superior).
-
-```html
-<jv-sidebar value="/clientes" collapsible>
-  <b slot="header">Mi empresa</b>
-  <jv-nav-item icon="house" label="Inicio" href="/"></jv-nav-item>
-  <jv-nav-item icon="users" label="Clientes" href="/clientes" badge="12"></jv-nav-item>
-</jv-sidebar>
-```
-
-Contraída, la cabecera muestra el slot `header-collapsed` (por ejemplo, solo el logotipo).
-
-Con un router: escucha `jv-navigate`, llama a `preventDefault()` y navega tú a `detail.href`.
-
 **Props**
 
-- `value: string` — Entrada activa: el `value` o el `href` de uno de los `jv-nav-item`. Cambia al pulsar.
+- `value: string` — Entrada activa: el `value` o el `href` de uno de los `jv-nav-item`. Cambia al pulsar. Puede ser la URL completa: si ninguna coincide exacta, se marca aquella cuyo `href` es el comienzo de la ruta (`/usuarios/listado` marca `/usuarios`).
 - `collapsed: boolean = false` — Solo iconos.
 - `collapsible: boolean = false` — Muestra el botón para contraerla y expandirla.
 - `open: boolean = false` — Abierta en pantallas pequeñas.

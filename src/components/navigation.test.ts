@@ -6,7 +6,7 @@ import './nav/jv-app-shell.js';
 import './splitter/jv-splitter.js';
 import type { JvBreadcrumb } from './breadcrumb/jv-breadcrumb.js';
 import type { JvNavItem } from './nav/jv-nav-item.js';
-import type { JvSidebar } from './nav/jv-sidebar.js';
+import { activeKey, type JvSidebar } from './nav/jv-sidebar.js';
 import type { JvSplitter } from './splitter/jv-splitter.js';
 
 async function mount<T extends LitElement>(html: string): Promise<T> {
@@ -65,15 +65,71 @@ describe('<jv-sidebar>', () => {
     expect(el.value).toBe('/ventas/facturas');
   });
 
-  it('contraída, pulsar un apartado la expande y lo abre', async () => {
+  it('contraída, un apartado abre sus páginas en un menú flotante', async () => {
     const el = await mount<JvSidebar>(SIDEBAR);
     $(el, '.collapse').click();
     await settle(el);
-    expect([el.collapsed, item('ventas').rail]).toEqual([true, true]);
-    expect($(item('ventas'), 'button').classList.contains('active')).toBe(true); // contiene la actual
-    $(item('ventas'), 'button').click();
+    expect([el.collapsed, item('ventas').rail, item('facturas').rail]).toEqual([true, true, false]);
+    const row = $(item('ventas'), 'button');
+    expect(row.classList.contains('active')).toBe(true); // contiene la actual
+    expect($(item('ventas'), '.children').hidden).toBe(true);
+    row.click();
     await settle(el);
-    expect([el.collapsed, item('ventas').open, item('ventas').rail]).toEqual([false, true, false]);
+    const menu = $(item('ventas'), '.children');
+    expect([el.collapsed, menu.hidden, menu.classList.contains('flyout'), row.getAttribute('aria-expanded')]).toEqual([
+      true,
+      false,
+      true,
+      'true',
+    ]);
+    expect(menu.getAttribute('popover')).toBe('manual');
+    // Elegir una página lo cierra, y la barra sigue contraída.
+    el.addEventListener('jv-navigate', (e) => e.preventDefault());
+    $(item('facturas'), 'a').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true }));
+    await settle(el);
+    expect([el.collapsed, $(item('ventas'), '.children').hidden]).toEqual([true, true]);
+  });
+
+  it('el menú flotante se cierra con Escape, al pulsar fuera o al expandir la barra', async () => {
+    const el = await mount<JvSidebar>(SIDEBAR);
+    $(el, '.collapse').click();
+    await settle(el);
+    const open = async () => {
+      $(item('ventas'), 'button').click();
+      await settle(el);
+      expect($(item('ventas'), '.children').hidden).toBe(false);
+    };
+    await open();
+    $(item('ventas'), '.wrap').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await settle(el);
+    expect($(item('ventas'), '.children').hidden).toBe(true);
+    await open();
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await settle(el);
+    expect($(item('ventas'), '.children').hidden).toBe(true);
+    await open();
+    $(el, '.collapse').click();
+    await settle(el);
+    const menu = $(item('ventas'), '.children');
+    expect([el.collapsed, menu.classList.contains('flyout'), menu.hidden]).toEqual([false, false, false]);
+  });
+
+  it('con la URL completa marca la entrada cuya ruta es su comienzo', async () => {
+    const el = await mount<JvSidebar>(SIDEBAR.replace('value="/ventas/facturas"', 'value="/ventas/facturas/2026-001"'));
+    expect(item('facturas').active).toBe(true);
+    el.value = '/inicio?tab=2';
+    await settle(el);
+    expect([item('inicio').active, item('facturas').active]).toEqual([true, false]);
+  });
+
+  it('elige la ruta exacta o el tramo más largo, nunca medio tramo', () => {
+    const keys = ['/', '/usuarios', '/usuarios/roles', 'clientes'];
+    expect(activeKey('/usuarios/roles/7', keys)).toBe('/usuarios/roles');
+    expect(activeKey('/usuarios/listado', keys)).toBe('/usuarios');
+    expect(activeKey('/usuarios-baja', keys)).toBe('');
+    expect(activeKey('/otra', keys)).toBe('');
+    expect(activeKey('/', keys)).toBe('/');
+    expect(activeKey('clientes', keys)).toBe('clientes');
   });
 
   it('las entradas añadidas después también se sincronizan', async () => {

@@ -1,7 +1,9 @@
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
+import { menuStyles } from '../../styles/field.js';
 import { baseStyles } from '../../styles/shared.js';
 import { emitEvent } from '../../utils/events.js';
+import { FloatingController } from '../../utils/floating.js';
 import '../icon/jv-icon.js';
 import '../tooltip/jv-tooltip.js';
 
@@ -23,7 +25,8 @@ export function navigate(host: HTMLElement, e: MouseEvent, detail: JvNavigateDet
 
 /**
  * Entrada de `<jv-sidebar>`: enlace si tiene `href`, botón si no. Con otros `<jv-nav-item>` dentro
- * es un apartado que se despliega (entonces no navega).
+ * es un apartado que se despliega (entonces no navega). Con la barra contraída, el apartado abre
+ * sus páginas en un menú flotante al lado del icono. Un solo nivel: apartado → páginas.
  */
 @customElement('jv-nav-item')
 export class JvNavItem extends LitElement {
@@ -45,8 +48,15 @@ export class JvNavItem extends LitElement {
   /** Lo gestiona la barra: está contraída y solo se ven los iconos. */
   @property({ type: Boolean, reflect: true }) rail = false;
 
+  /** Menú flotante abierto (barra contraída). */
+  @state() private flyout = false;
+  @query('.row') private rowEl!: HTMLElement | null;
+  @query('.children') private childrenEl!: HTMLElement | null;
+  private readonly floating = new FloatingController(this);
+
   static styles = [
     baseStyles,
+    menuStyles,
     css`
       :host,
       jv-tooltip {
@@ -132,6 +142,15 @@ export class JvNavItem extends LitElement {
         border-left: var(--jv-border-width, 1px) solid var(--jv-border-color, #e2e8f0);
       }
 
+      .children.flyout {
+        min-width: 12rem;
+        margin: 0;
+        padding: 0.25rem;
+        gap: 2px;
+        border: var(--jv-border-width, 1px) solid var(--jv-border-color, #e2e8f0);
+        overflow-y: auto;
+      }
+
       .rail {
         justify-content: center;
         padding-inline: 0;
@@ -170,19 +189,87 @@ export class JvNavItem extends LitElement {
     }
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    document.addEventListener('click', this.handleOutsideClick);
+    // Elegir una página del menú flotante lo cierra.
+    this.addEventListener('jv-navigate', this.closeFlyout);
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    document.removeEventListener('click', this.handleOutsideClick);
+    this.removeEventListener('jv-navigate', this.closeFlyout);
+    this.flyout = false;
+  }
+
+  protected updated(changed: PropertyValues): void {
+    if (changed.has('rail') && !this.rail) this.flyout = false;
+    if (!changed.has('flyout') && !changed.has('rail')) return;
+    const menu = this.childrenEl;
+    if (!this.flyout || !this.rail || !menu || !this.rowEl) {
+      this.floating.hide();
+      return;
+    }
+    this.floating.show(this.rowEl, menu, { placement: 'side', onDetach: this.closeFlyout });
+    if (changed.has('flyout')) this.pages[0]?.focus();
+  }
+
+  /** Páginas del apartado. */
+  private get pages(): JvNavItem[] {
+    return Array.from(this.children).filter((c): c is JvNavItem => c instanceof JvNavItem && !c.disabled);
+  }
+
+  private closeFlyout = () => {
+    this.flyout = false;
+  };
+
+  private handleOutsideClick = (e: MouseEvent) => {
+    if (this.flyout && !e.composedPath().includes(this)) this.flyout = false;
+  };
+
+  private handleKeyDown(e: KeyboardEvent) {
+    if (!this.flyout) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      this.flyout = false;
+      this.rowEl?.focus();
+      return;
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const pages = this.pages;
+    const at = pages.findIndex((p) => p === document.activeElement || p.contains(document.activeElement));
+    const next = pages[(at + (e.key === 'ArrowDown' ? 1 : -1) + pages.length) % pages.length];
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+  }
+
+  /** Al salir con Tab del apartado, el menú flotante se cierra. */
+  private handleFocusOut(e: FocusEvent) {
+    const next = e.relatedTarget as Node | null;
+    if (this.flyout && next && !this.contains(next) && !this.renderRoot.contains(next)) this.flyout = false;
+  }
+
   private handleClick(e: MouseEvent) {
     if (!this.isGroup) {
       navigate(this, e, { value: this.key, href: this.href, label: this.label });
       return;
     }
-    // Contraída no hay sitio para el apartado: la barra se expande al recibir este evento.
-    this.open = this.rail || !this.open;
+    // Contraída no hay sitio para el apartado: sus páginas salen en un menú flotante.
+    if (this.rail) {
+      this.flyout = !this.flyout;
+      return;
+    }
+    this.open = !this.open;
     emitEvent(this, 'jv-nav-toggle', { open: this.open });
   }
 
   render() {
     const group = this.isGroup;
     const { rail } = this;
+    const flyout = group && rail && this.flyout;
     // Con el apartado plegado, se marca él si contiene la página actual.
     const hidesActive = group && (rail || !this.open) && Boolean(this.querySelector('jv-nav-item[active]'));
     const classes = [
@@ -202,7 +289,8 @@ export class JvNavItem extends LitElement {
       ${group && !rail ? html`<jv-icon class="chevron" name="chevron-right" size="14"></jv-icon>` : nothing}`;
     const current = this.active ? 'page' : nothing;
     return html`
-      <jv-tooltip placement="right" text=${rail ? this.label : ''} ?disabled=${!rail}>
+      <div class="wrap" @keydown=${this.handleKeyDown} @focusout=${this.handleFocusOut}>
+      <jv-tooltip placement="right" text=${rail ? this.label : ''} ?disabled=${!rail || flyout}>
         ${!group && this.href && !this.disabled
           ? html`<a
               class=${classes}
@@ -218,12 +306,21 @@ export class JvNavItem extends LitElement {
               class=${classes}
               ?disabled=${this.disabled}
               aria-current=${current}
-              aria-expanded=${group ? String(this.open && !rail) : nothing}
+              aria-expanded=${group ? String(rail ? flyout : this.open) : nothing}
+              aria-haspopup=${group && rail ? 'true' : nothing}
               @click=${this.handleClick}
             >${content}</button>`}
       </jv-tooltip>
-      <div class="children" role="group" aria-label=${this.label} ?hidden=${!group || !this.open || rail}>
+      <div
+        class="children ${flyout ? 'menu flyout' : ''}"
+        role="group"
+        aria-label=${this.label}
+        popover=${flyout ? 'manual' : nothing}
+        ?hidden=${!group || (rail ? !flyout : !this.open)}
+      >
+        ${flyout ? html`<div class="group-title" aria-hidden="true">${this.label}</div>` : nothing}
         <slot @slotchange=${() => this.requestUpdate()}></slot>
+      </div>
       </div>
     `;
   }

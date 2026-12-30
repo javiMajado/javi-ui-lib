@@ -193,14 +193,16 @@ Adáptalas: los nombres y datos son de ejemplo.
 </jv-app-shell>
 ```
 
-Va **una sola vez**, en el componente raíz; cada ruta pinta su `jv-page` dentro. Para navegar con el router, escucha `jv-navigate` en `jv-app-shell`, llama a `event.preventDefault()` y navega a `event.detail.href`. Da a `value` de `jv-sidebar` la ruta actual. Las migas de pan no van en la barra superior: las pone cada `jv-page`. El contenido ya tiene margen y scroll propios: no los añadas.
+Un `jv-nav-item` con otros dentro es un **apartado con submenú**: se despliega y no navega. Solo un nivel (apartado → páginas): si una página reúne varias herramientas, van como `jv-page-section`, no como otro nivel de menú. Con la barra contraída, el apartado abre sus páginas en un menú flotante; no hagas nada para eso. Usa `jv-nav-group` solo como título que separa bloques de entradas.
+
+Va **una sola vez**, en el componente raíz; cada ruta pinta su `jv-page` dentro. Para navegar con el router, escucha `jv-navigate` en `jv-app-shell`, llama a `event.preventDefault()` y navega a `event.detail.href`. Da a `value` de `jv-sidebar` la ruta actual, entera: con `/admin/usuarios/listado` marca la entrada `/admin/usuarios` y despliega su apartado. Las migas de pan no van en la barra superior: las pone cada `jv-page`. El contenido ya tiene margen y scroll propios: no los añadas.
 
 ### Dashboard
 
 Un dashboard (o panel de administración) se monta siempre igual, en tres capas:
 
 1. **Estructura de app**, una vez en el componente raíz: `jv-app-shell` con `jv-sidebar collapsible` y `jv-topbar` (receta [Estructura de la aplicación](#estructura-de-la-aplicación)).
-2. **Una `jv-page` por ruta**, con migas, título y descripción. Si la página reúne varias herramientas, una `jv-page-section` por herramienta, y cada una con su ruta.
+2. **Una `jv-page` por ruta**, con migas, título y descripción. Cada página de un submenú es una ruta y una `jv-page`; sus migas incluyen el apartado (`Inicio › Administración › Roles`). Si la página reúne varias herramientas, una `jv-page-section` por herramienta, y cada una con su ruta.
 3. **Cada sección sigue una de las tres plantillas**: panel de resumen, listado con filtros o formulario de ajustes (abajo).
 
 No inventes otra disposición: así todas las pantallas del equipo se ven iguales. La web de la librería tiene las tres funcionando en el apartado «Dashboards».

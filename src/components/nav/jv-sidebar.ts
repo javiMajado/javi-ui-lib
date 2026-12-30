@@ -29,11 +29,32 @@ export interface JvSidebarToggleDetail {
  *
  * Con un router: escucha `jv-navigate`, llama a `preventDefault()` y navega tú a `detail.href`.
  */
+/**
+ * Clave que se marca para la ruta `value`: la que coincide exacta o, si no hay, la más larga que
+ * sea el comienzo de la ruta por un tramo entero (`/usuarios` vale para `/usuarios/listado`, no para
+ * `/usuarios-baja`). `/` solo vale exacta. Función pura.
+ */
+export function activeKey(value: string, keys: string[]): string {
+  if (!value || keys.includes(value)) return value;
+  let best = '';
+  for (const key of keys) {
+    const base = key.replace(/\/+$/, '');
+    if (!base || base.length <= best.length) continue;
+    const next = value.charAt(base.length);
+    if (value.startsWith(base) && (next === '/' || next === '?' || next === '#')) best = key;
+  }
+  return best;
+}
+
 @customElement('jv-sidebar')
 export class JvSidebar extends LitElement {
   private readonly i18n = new I18nController(this);
 
-  /** Entrada activa: el `value` o el `href` de uno de los `jv-nav-item`. Cambia al pulsar. */
+  /**
+   * Entrada activa: el `value` o el `href` de uno de los `jv-nav-item`. Cambia al pulsar. Puede ser la
+   * URL completa: si ninguna coincide exacta, se marca aquella cuyo `href` es el comienzo de la ruta
+   * (`/usuarios/listado` marca `/usuarios`).
+   */
   @property({ type: String }) value = '';
   /** Solo iconos. */
   @property({ type: Boolean, reflect: true }) collapsed = false;
@@ -189,7 +210,6 @@ export class JvSidebar extends LitElement {
   constructor() {
     super();
     this.addEventListener('jv-navigate', this.handleNavigate as EventListener);
-    this.addEventListener('jv-nav-toggle', this.handleGroupToggle);
   }
 
   connectedCallback() {
@@ -235,10 +255,15 @@ export class JvSidebar extends LitElement {
 
   private syncItems(reveal = false) {
     const items = Array.from(this.querySelectorAll('jv-nav-item'));
+    const key = activeKey(
+      this.value,
+      items.map((item) => item.key)
+    );
     items.forEach((item) => {
-      item.rail = this.rail;
+      // Las páginas de un apartado no se ven contraídas: salen con su nombre en el menú flotante.
+      item.rail = this.rail && item.parentElement?.tagName !== 'JV-NAV-ITEM';
       if (!this.value) return;
-      const active = item.key === this.value;
+      const active = item.key === key;
       if (active && reveal) item.active = false; // para que vuelva a desplegar su apartado
       item.active = active;
     });
@@ -267,10 +292,6 @@ export class JvSidebar extends LitElement {
   private handleNavigate = (e: CustomEvent<JvNavigateDetail>) => {
     if (e.detail.value) this.value = e.detail.value;
     this.setOpen(false);
-  };
-
-  private handleGroupToggle = () => {
-    if (this.rail) this.setCollapsed(false);
   };
 
   render() {

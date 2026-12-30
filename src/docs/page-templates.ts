@@ -89,15 +89,17 @@ export const settingsSection = (): TemplateResult => html`<jv-stack>
 /** La página de ejemplo entera, dentro de la estructura de app. */
 export const templatesDemo = (value: string, onSection: (name: string) => void): TemplateResult => html`
   <jv-app-shell style="--jv-shell-height:720px;" @jv-navigate=${(e: Event) => e.preventDefault()}>
-    <jv-sidebar slot="sidebar" value="/usuarios" collapsible .breakpoint=${700}>
+    <jv-sidebar slot="sidebar" value=${`/admin/usuarios/${value}`} collapsible .breakpoint=${700}>
       <strong slot="header">Iberia Tech</strong>
       <strong slot="header-collapsed">IT</strong>
       <jv-nav-item icon="house" label="Inicio" href="/inicio"></jv-nav-item>
-      <jv-nav-group label="Administración">
-        <jv-nav-item icon="users" label="Usuarios" href="/usuarios"></jv-nav-item>
-        <jv-nav-item icon="server" label="Servicios" href="/servicios"></jv-nav-item>
-        <jv-nav-item icon="settings" label="Ajustes" href="/ajustes"></jv-nav-item>
-      </jv-nav-group>
+      <jv-nav-item icon="shield-check" label="Administración">
+        <jv-nav-item label="Usuarios" href="/admin/usuarios"></jv-nav-item>
+        <jv-nav-item label="Roles" href="/admin/roles"></jv-nav-item>
+        <jv-nav-item label="Auditoría" href="/admin/auditoria"></jv-nav-item>
+      </jv-nav-item>
+      <jv-nav-item icon="server" label="Servicios" href="/servicios"></jv-nav-item>
+      <jv-nav-item icon="settings" label="Ajustes" href="/ajustes"></jv-nav-item>
     </jv-sidebar>
     <jv-topbar slot="topbar">
       <jv-avatar slot="end" name="Ana Ruiz" size="sm" shape="circle"></jv-avatar>
@@ -123,15 +125,19 @@ export const templatesDemo = (value: string, onSection: (name: string) => void):
 export const TEMPLATE_CODE = {
   shell: `<!-- app.component.html: la estructura de app va UNA vez, en el componente raíz -->
 <jv-app-shell (jv-navigate)="navegar($event)">
+  <!-- [value] puede ser la URL completa: /admin/usuarios/listado marca «Usuarios» y abre su apartado -->
   <jv-sidebar slot="sidebar" [value]="ruta()" collapsible>
     <strong slot="header">Iberia Tech</strong>
     <strong slot="header-collapsed">IT</strong>
     <jv-nav-item icon="house" label="Inicio" href="/inicio"></jv-nav-item>
-    <jv-nav-group label="Administración">
-      <jv-nav-item icon="users" label="Usuarios" href="/usuarios"></jv-nav-item>
-      <jv-nav-item icon="server" label="Servicios" href="/servicios"></jv-nav-item>
-      <jv-nav-item icon="settings" label="Ajustes" href="/ajustes"></jv-nav-item>
-    </jv-nav-group>
+    <!-- apartado con submenú: un solo nivel. Contraído, abre sus páginas en un menú flotante -->
+    <jv-nav-item icon="shield-check" label="Administración">
+      <jv-nav-item label="Usuarios" href="/admin/usuarios"></jv-nav-item>
+      <jv-nav-item label="Roles" href="/admin/roles"></jv-nav-item>
+      <jv-nav-item label="Auditoría" href="/admin/auditoria"></jv-nav-item>
+    </jv-nav-item>
+    <jv-nav-item icon="server" label="Servicios" href="/servicios"></jv-nav-item>
+    <jv-nav-item icon="settings" label="Ajustes" href="/ajustes"></jv-nav-item>
   </jv-sidebar>
   <jv-topbar slot="topbar">
     <!-- las migas de pan las pone cada jv-page, no la barra superior -->
@@ -148,7 +154,7 @@ navegar(e: Event) {
   e.preventDefault(); // el router navega, sin recargar la página
   this.router.navigateByUrl((e as CustomEvent<{ href: string }>).detail.href);
 }`,
-  page: `<!-- usuarios.component.html: TODAS las páginas empiezan así -->
+  page: `<!-- usuarios.component.html: TODAS las páginas empiezan así. Las migas repiten el apartado del menú -->
 <jv-page
   title="Usuarios"
   description="Quién tiene acceso a la plataforma, con qué rol y cómo entra."
@@ -167,7 +173,7 @@ navegar(e: Event) {
   </jv-page-section>
 </jv-page>
 
-// usuarios.component.ts — cada sección es una ruta: /usuarios/:seccion
+// usuarios.component.ts — cada sección es una ruta: /admin/usuarios/:seccion
 private route = inject(ActivatedRoute);
 private router = inject(Router);
 seccion = toSignal(this.route.paramMap.pipe(map((p) => p.get('seccion') ?? 'resumen')), { initialValue: 'resumen' });
@@ -175,12 +181,14 @@ seccion = toSignal(this.route.paramMap.pipe(map((p) => p.get('seccion') ?? 'resu
 irASeccion(e: Event) {
   e.preventDefault(); // la página no cambia sola: manda la URL
   const { name } = (e as CustomEvent<{ name: string }>).detail;
-  this.router.navigate(['/usuarios', name]);
+  this.router.navigate(['/admin/usuarios', name]);
 }
 
 // app.routes.ts
-{ path: 'usuarios', redirectTo: 'usuarios/resumen', pathMatch: 'full' },
-{ path: 'usuarios/:seccion', component: UsuariosComponent },`,
+{ path: 'admin/usuarios', redirectTo: 'admin/usuarios/resumen', pathMatch: 'full' },
+{ path: 'admin/usuarios/:seccion', component: UsuariosComponent },
+{ path: 'admin/roles', component: RolesComponent },       // cada página del submenú, su jv-page
+{ path: 'admin/auditoria', component: AuditoriaComponent },`,
   summary: `<!-- usuarios-resumen.component.html — Panel de resumen: KPIs arriba, gráficos debajo -->
 <jv-stack>
 <jv-grid min="200px">

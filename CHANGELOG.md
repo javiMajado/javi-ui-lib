@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de `jv-ui-kit`. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [versionado semántico](https://semver.org/lang/es/).
 
+## [1.5.0] — 2026-12-30
+
+### Cambiado
+- **`jv-sidebar`** contraída: un apartado con submenú abre sus páginas en un menú flotante junto al icono, en lugar de expandir la barra entera. Se cierra al elegir una página, con Escape, al pulsar fuera o al salir con Tab, y se recorre con las flechas.
+- **`jv-sidebar`**: `value` puede ser la URL completa. Si ninguna entrada coincide exacta, se marca la que es el comienzo de la ruta por tramos enteros: `/admin/usuarios/listado` marca `/admin/usuarios` (y no `/admin/usuarios-baja`). Así funciona con las secciones de `jv-page` como rutas.
+
 ## [1.4.1] — 2026-12-30
 
 ### Cambiado
@@ -224,6 +230,7 @@ Primera versión publicada como **`jv-ui-kit`** (antes `@javimajado1/jv-ui`). Pa
 
 - Primera versión: 20 componentes (botones, formularios, tarjetas, modal, drawer, pestañas, acordeón, alertas y toasts, tooltip, dropdown, tabla), design tokens con modo claro y oscuro y helpers para Angular.
 
+[1.5.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.5.0
 [1.4.1]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.4.1
 [1.4.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.4.0
 [1.3.0]: https://github.com/javiMajado/javi-ui-lib/releases/tag/v1.3.0
